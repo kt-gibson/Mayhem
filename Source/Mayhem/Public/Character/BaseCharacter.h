@@ -1,0 +1,71 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "AbilitySystemInterface.h"
+#include "Interaction/CombatInterface.h"
+#include "BaseCharacter.generated.h"
+
+class UAbilitySystemComponent;
+class UAttributeSet;
+class UGameplayEffect;
+class UGameplayAbility;
+
+/*
+*	ABaseCharacter
+*	
+*	This class serves as a base for both player and enemy classes. It houses combined functionality that will be common to both child classes
+* 
+*	Main features:
+* 
+*		- Interfaces with gameplay ability system (GAS)
+*		- Initializes core attributes that can be set via blueprints. This allows for differentiation between player/enemy types
+*		- Implements basic socket information for spawning projectiles
+*/
+
+UCLASS(Abstract) //Prevent this class from being dragged into level
+// Any actor using IAbilitySystemInterface interface could be used to identity another actor's GAS abilities. Note, must override it's function
+class MAYHEM_API ABaseCharacter : public ACharacter, public IAbilitySystemInterface, public ICombatInterface
+{
+	GENERATED_BODY()
+
+public:
+	ABaseCharacter();
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override; // MUST override this function when inheriting from IAbilitySystemInterface
+	UAttributeSet* GetAttributeSet() const { return AttributeSet; }
+
+protected:
+	//Functions
+	virtual void BeginPlay() override;
+	virtual FVector GetCombatSocketLocation() override;
+	virtual void InitAbilityActorInfo();
+	void InitializeCoreAttributes() const;
+	void AddCharacterAbilities();
+
+
+	//Variables
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+	UPROPERTY()
+	TObjectPtr<UAttributeSet> AttributeSet;
+
+	//UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	//TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	FName LeftHandSocketName;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	FName RightHandSocketName;
+
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Attributes")
+	TSubclassOf<UGameplayEffect> DefaultCoreAttributes;
+
+
+private:
+	UPROPERTY(EditAnywhere, Category = "Abilities")
+	TArray<TSubclassOf<UGameplayAbility>> StartupAbilities; //Add these in the character BP!
+
+};

@@ -1,0 +1,30 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/Interface.h"
+#include "CombatInterface.generated.h"
+
+// This class does not need to be modified.
+UINTERFACE(MinimalAPI)
+class UCombatInterface : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/**
+ *	ICombatInterface
+ * 
+ *	This class is currently used for combat related items. It's primary purpose is to retrieve combat related info - eg. Combat socket locations
+ * 
+ */
+class MAYHEM_API ICombatInterface
+{
+	GENERATED_BODY()
+
+	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
+public:
+	virtual FVector GetCombatSocketLocation(); //Note - going to have two combat sockets so might do this in two functions or as an array
+
+};

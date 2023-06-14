@@ -1,0 +1,115 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "AbilitySystem/MayhemAttributeSet.h"
+#include "Net/UnrealNetwork.h"
+#include "GameplayEffectExtension.h"
+#include "GameFramework/Character.h"
+#include "AbilitySystemBlueprintLibrary.h"
+
+UMayhemAttributeSet::UMayhemAttributeSet()
+{
+	//InitHealth(100.f); //Derived from ability system macro - note: these are normally changed via gameplay effects
+	//InitMaxHealth(100.f);
+	//InitChaos(0.f);
+	//InitMaxChaos(100.f);
+}
+
+//This function registers variables for replication
+void UMayhemAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, Health, COND_None, REPNOTIFY_Always); // This registers health as replicated. No conditions applied. ALWAYS replicated (can use on changed option if optimzing)
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, MaxHealth, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, Chaos, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, MaxChaos, COND_None, REPNOTIFY_Always);
+}
+
+//This is triggered before an attribute change - this function is basically only used for clamping values
+void UMayhemAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue)
+{
+	Super::PreAttributeChange(Attribute, NewValue);
+
+	if (Attribute == GetHealthAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxHealth());
+	}
+	if (Attribute == GetChaosAttribute())
+	{
+		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxChaos());
+	}
+}
+//This function is used for clamping attributes as they can go past max values after PreAttributeChange is called
+void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
+{
+	Super::PostGameplayEffectExecute(Data);
+
+	FEffectProperties Props;
+	SetEffectProperties(Data, Props);
+
+	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
+	{
+		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth())); //Need to clamp here as well because values can be recalculated after preattributechange runs
+	}
+	if (Data.EvaluatedData.Attribute == GetChaosAttribute())
+	{
+		SetHealth(FMath::Clamp(GetChaos(), 0.f, GetMaxChaos()));
+	}
+}
+
+//Currently this function is used to set Props with relevant info (Basically data packaging) but is not used outside of this class
+void UMayhemAttributeSet::SetEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props) const
+{
+	//Source = causer of the effect, Target = target of the effect (owner of this attribute set)
+
+	Props.EffectContextHandle = Data.EffectSpec.GetContext();
+	Props.SourceASC = Props.EffectContextHandle.GetOriginalInstigatorAbilitySystemComponent();
+
+	if (IsValid(Props.SourceASC) && Props.SourceASC->AbilityActorInfo.IsValid() && Props.SourceASC->AbilityActorInfo->AvatarActor.IsValid())
+	{
+		Props.SourceAvatarActor = Props.SourceASC->AbilityActorInfo->AvatarActor.Get();
+		Props.SourceController = Props.SourceASC->AbilityActorInfo->PlayerController.Get();
+		if (Props.SourceController == nullptr && Props.SourceAvatarActor != nullptr)
+		{
+			if (const APawn* Pawn = Cast<APawn>(Props.SourceAvatarActor))
+			{
+				Props.SourceController = Pawn->GetController();
+			}
+		}
+		if (Props.SourceController)
+		{
+			Props.SourceCharacter = Cast<ACharacter>(Props.SourceController->GetPawn());
+		}
+	}
+
+	if (Data.Target.AbilityActorInfo.IsValid() && Data.Target.AbilityActorInfo->AvatarActor.IsValid())
+	{
+		Props.TargetAvatarActor = Data.Target.AbilityActorInfo->AvatarActor.Get();
+		Props.TargetController = Data.Target.AbilityActorInfo->PlayerController.Get();
+		Props.TargetCharacter = Cast<ACharacter>(Props.TargetAvatarActor);
+		Props.TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(Props.TargetAvatarActor);
+	}
+}
+
+void UMayhemAttributeSet::OnRep_Health(const FGameplayAttributeData& OldHealth) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, Health, OldHealth); //It is necessary to use this macro. It informs GAS about the incoming change to health
+}
+
+void UMayhemAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldMaxHealth) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, MaxHealth, OldMaxHealth);
+}
+
+void UMayhemAttributeSet::OnRep_Chaos(const FGameplayAttributeData& OldChaos) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, Chaos, OldChaos);
+}
+
+void UMayhemAttributeSet::OnRep_MaxChaos(const FGameplayAttributeData& OldMaxChaos) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, MaxChaos, OldMaxChaos);
+}
+
+

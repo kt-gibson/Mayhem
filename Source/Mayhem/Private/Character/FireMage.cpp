@@ -1,0 +1,152 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Character/FireMage.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "Input/MayhemInputComponent.h" //Used for ability input
+#include "GameFramework/CharacterMovementComponent.h"
+#include "Player/MayhemPlayerState.h"
+#include "AbilitySystemComponent.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
+#include "AbilitySystemBlueprintLibrary.h"
+
+AFireMage::AFireMage()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+
+	FirstPersonCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("ViewCamera"));
+	FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
+
+	GetMesh()->SetupAttachment(FirstPersonCamera);
+}
+
+void AFireMage::Tick(float DeltaTime)
+{
+
+}
+
+void AFireMage::BeginPlay()
+{
+	Super::BeginPlay();
+	check(MageContext); //Crash the game if inputs aren't found. This is a fatal error
+
+	if (APlayerController* PlayerController = Cast<APlayerController>(Controller))
+	{
+		UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer());
+		check(Subsystem);
+		Subsystem->AddMappingContext(MageContext, 0);
+	}
+
+	Tags.Add(FName("Player")); //Don't do this in constructor. It's too early. Set the player tag so that projectiles fired don't impact itself on spawn
+}
+
+//This function is used to provide a reasonable access point where abilities can be initialized. It's usually too early to do in the constructor or begin play so this is mainly a safety function.
+void AFireMage::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	//Init ability actor info for the server
+	InitAbilityActorInfo();
+	AddCharacterAbilities(); //Add abilities to character from the startup abilities array
+}
+
+//This function ensures replication occurs on clients. This is future proofing in case MP becomes in scope for project.
+void AFireMage::OnRep_PlayerState()
+{
+	//Init ability actor info for the client
+	InitAbilityActorInfo();
+}
+
+//This function initializes the ability system component and attribute set for the player character
+void AFireMage::InitAbilityActorInfo()
+{
+	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState); //This state should exist
+	MayhemPlayerState->GetAbilitySystemComponent()->InitAbilityActorInfo(MayhemPlayerState, this);
+	Cast<UMayhemAbilitySystemComponent>(MayhemPlayerState->GetAbilitySystemComponent())->AbilityActorInfoSet(); //This is set up in such a manor that we can now bind to delegates without worrying that things haven't loaded yet
+	//Initialize the player character abilities/attributes
+	AbilitySystemComponent = MayhemPlayerState->GetAbilitySystemComponent();
+	AttributeSet = MayhemPlayerState->GetAttributeSet();
+
+	InitializeCoreAttributes();
+}
+
+UMayhemAbilitySystemComponent* AFireMage::GetASC()
+{
+	if (MayhemAbilitySystemComponent == nullptr)
+	{
+		MayhemAbilitySystemComponent = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetController()->GetPawn<APawn>()));
+	}
+
+	return MayhemAbilitySystemComponent;
+}
+
+//This function handles single press actions
+void AFireMage::AbilityInputTagPressed(FGameplayTag InputTag)
+{
+	//GEngine->AddOnScreenDebugMessage(1, 3.f, FColor::Red, *InputTag.ToString());
+}
+
+//This function handles input released
+void AFireMage::AbilityInputTagReleased(FGameplayTag InputTag)
+{
+	//GEngine->AddOnScreenDebugMessage(2, 3.f, FColor::Blue, *InputTag.ToString());
+	if (GetASC() == nullptr) return;
+	GetASC()->AbilityInputTagReleased(InputTag);
+}
+
+//This function handles input being held
+void AFireMage::AbilityInputTagHeld(FGameplayTag InputTag)
+{
+	//GEngine->AddOnScreenDebugMessage(3, 3.f, FColor::Green, *InputTag.ToString());
+	if (GetASC() == nullptr) return;
+	//GEngine->AddOnScreenDebugMessage(3, 3.f, FColor::Green, *InputTag.ToString());
+	GetASC()->AbilityInputTagHeld(InputTag);
+}
+
+//This function binds enhanced input events to delegates
+void AFireMage::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	//if (UEnhancedInputComponent* EnhancedInputComponent = CastChecked<UEnhancedInputComponent>(PlayerInputComponent))
+	//{
+	//	EnhancedInputComponent->BindAction(MovementAction, ETriggerEvent::Triggered, this, &AFireMage::Move);
+	//	EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFireMage::Look);
+	//	EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Triggered, this, &AFireMage::Jump);
+	//}
+
+	//This is applying ability input handling - may need to extract into player controller
+	UMayhemInputComponent* MayhemInputComponent = CastChecked<UMayhemInputComponent>(PlayerInputComponent);
+	MayhemInputComponent->BindAction(MovementAction, ETriggerEvent::Triggered, this, &AFireMage::Move);
+	MayhemInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFireMage::Look);
+	MayhemInputComponent->BindAction(JumpAction, ETriggerEvent::Triggered, this, &AFireMage::Jump);
+	MayhemInputComponent->BindAbilityActions(InputConfig, this, &AFireMage::AbilityInputTagPressed, &AFireMage::AbilityInputTagReleased, &AFireMage::AbilityInputTagHeld);
+}
+
+void AFireMage::Move(const FInputActionValue& InputActionValue)
+{
+	const FVector2D InputAxisVector = InputActionValue.Get<FVector2D>();
+	const FRotator Rotation = Controller->GetControlRotation();
+	const FRotator YawRotation(0.f, Rotation.Yaw, 0.f);
+
+	const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+	AddMovementInput(ForwardDirection, InputAxisVector.Y);
+	const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+	AddMovementInput(RightDirection, InputAxisVector.X);
+}
+
+void AFireMage::Look(const FInputActionValue& InputActionValue)
+{
+	const FVector2D LookAxisVector = InputActionValue.Get<FVector2D>();
+	AddControllerPitchInput(LookAxisVector.Y);
+	AddControllerYawInput(LookAxisVector.X);
+}
+
+void AFireMage::Jump()
+{
+	Super::Jump();
+}

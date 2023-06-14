@@ -1,0 +1,85 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Character/BaseCharacter.h"
+#include "GameplayTagContainer.h" //Used for input tags
+#include "FireMage.generated.h"
+
+class UCameraComponent;
+class UInputMappingContext;
+class UInputComponent;
+class UInputAction;
+class UMayhemInputConfig;
+class UMayhemAbilitySystemComponent;
+struct FInputActionValue;
+
+/*
+*	AFireMage
+*
+*	This class derives from base character and serves as the player character. Note: The name should be changed to something more generic but that can be done later in a refactor.
+*
+*	Main features:
+*
+*		- Interfaces with gameplay ability system (GAS) inherited from ABaseCharacter
+*		- Implements enhanced input for movement logic (Run, Jump, Fire)
+*		- Implements ability input actions that are bound via delegate in MayhemInputComponent
+*		
+*/
+UCLASS()
+class MAYHEM_API AFireMage : public ABaseCharacter
+{
+	GENERATED_BODY()
+	
+public:
+	AFireMage();
+	virtual void Tick(float DeltaTime) override;
+	virtual void PossessedBy(AController* NewController) override; // This is used for ability system replication. Since a player state is being used need to initialize GAS when pawn is possessed. This sets server side
+	virtual void OnRep_PlayerState() override; //Similar to possessedby but is for client
+	virtual void Jump() override;
+
+protected:
+	virtual void BeginPlay() override;
+
+	//Input Functions
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+	void Move(const FInputActionValue& InputActionValue);
+	void Look(const FInputActionValue& InputActionValue);
+
+	//Input Variables
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputMappingContext> MageContext;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> MovementAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> LookAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	TObjectPtr<UInputAction> JumpAction;
+
+private:
+	//Functions
+	virtual void InitAbilityActorInfo() override;
+	//Adding ability inputs to player class. May need to move to player controller
+	void AbilityInputTagPressed(FGameplayTag InputTag);
+	void AbilityInputTagReleased(FGameplayTag InputTag);
+	void AbilityInputTagHeld(FGameplayTag InputTag);
+
+	//Variables
+	//Camera Variables
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UCameraComponent> FirstPersonCamera;
+
+	//Adding ability inputs to player class. May need to move to player controller
+	UPROPERTY(EditDefaultsOnly, Category = "Input")
+	TObjectPtr<UMayhemInputConfig> InputConfig;
+
+	UPROPERTY()
+	TObjectPtr<UMayhemAbilitySystemComponent> MayhemAbilitySystemComponent;
+
+	UMayhemAbilitySystemComponent* GetASC();
+
+};
