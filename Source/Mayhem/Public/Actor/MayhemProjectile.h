@@ -8,6 +8,8 @@
 
 class USphereComponent;
 class UProjectileMovementComponent;
+class UParticleSystem;
+class UParticleSystemComponent;
 
 /*
 *	AMayhemProjectile
@@ -41,6 +43,11 @@ private:
 	TObjectPtr<USphereComponent> Sphere; //Making the assumption that all projectiles will use sphere for collision. If this changes make the class more generic so blueprints can be used to set features
 
 	//TODO: Add particle/niagara effects and sounds
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UParticleSystem> TracerParticles;
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UParticleSystem> ImpactParticles;
+	TObjectPtr<UParticleSystemComponent> TracerParticleSystem;
 
 	float LifeSpan = 10.f;
 	bool bHit = false; //Using this for the edge case that destroy replciates before sphere overlap does to clients. Will only be an issue if MP becomes in scope but getting ahead of that now

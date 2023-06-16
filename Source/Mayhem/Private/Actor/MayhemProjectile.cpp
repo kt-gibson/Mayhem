@@ -29,6 +29,19 @@ void AMayhemProjectile::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	//Spawn particle system and attach to collision sphere
+	if (TracerParticles)
+	{
+		TracerParticleSystem = UGameplayStatics::SpawnEmitterAttached(
+			TracerParticles,
+			Sphere,
+			FName(),
+			GetActorLocation(),
+			GetActorRotation(),
+			EAttachLocation::KeepWorldPosition
+		);
+	}
+
 	SetLifeSpan(LifeSpan);
 	Sphere->OnComponentBeginOverlap.AddDynamic(this, &AMayhemProjectile::OnSphereOverlap);
 }
@@ -42,6 +55,10 @@ void AMayhemProjectile::Destroyed()
 		//UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
 		//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
 		//LoopingSoundComponent->Stop();
+		if (ImpactParticles)
+		{
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, GetActorTransform());
+		}
 	}
 	Super::Destroyed();
 }
@@ -55,6 +72,11 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	if (HasAuthority() && OtherActor && !OtherActor->ActorHasTag(TEXT("Player"))) //This gets around spawning the projectile and it immediately colliding with player
 	{
 		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE DESTROY BLOCK"));
+		//Play hit particles at impact location
+		if (ImpactParticles)
+		{
+			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, GetActorTransform());
+		}
 		Destroy(); //Note: Currently my sphere's are overlapping with character. Need to implement an owner check
 	}
 	else
