@@ -47,9 +47,9 @@ protected:
 
 	//Variables
 	UPROPERTY()
-	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent; //This is the ability system component that child classes need to inherit
 	UPROPERTY()
-	TObjectPtr<UAttributeSet> AttributeSet;
+	TObjectPtr<UAttributeSet> AttributeSet; //This is the attribute set that child classes need to inherit
 
 	//UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	//TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
