@@ -10,6 +10,8 @@ void UOverlayWidgetController::BroadcastInitialValues()
 
 	OnHealthChanged.Broadcast(MayhemAttributeSet->GetHealth());
 	OnMaxHealthChanged.Broadcast(MayhemAttributeSet->GetMaxHealth());
+	OnChaosChanged.Broadcast(MayhemAttributeSet->GetChaos());
+	OnMaxChaosChanged.Broadcast(MayhemAttributeSet->GetMaxChaos());
 
 }
 
@@ -23,6 +25,10 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetHealthAttribute()).AddUObject(this, &UOverlayWidgetController::HealthChanged);
 	//Bind max health changed attribute delegate
 	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxHealthAttribute()).AddUObject(this, &UOverlayWidgetController::MaxHealthChanged);
+	//Bind chaos changed attribute delegate
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetChaosAttribute()).AddUObject(this, &UOverlayWidgetController::ChaosChanged);
+	//Bind max chaos changed attribute delegate
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxChaosAttribute()).AddUObject(this, &UOverlayWidgetController::MaxChaosChanged);
 }
 
 void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const
@@ -33,4 +39,14 @@ void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data)
 void UOverlayWidgetController::MaxHealthChanged(const FOnAttributeChangeData& Data) const
 {
 	OnMaxHealthChanged.Broadcast(Data.NewValue);
+}
+
+void UOverlayWidgetController::ChaosChanged(const FOnAttributeChangeData& Data) const
+{
+	OnChaosChanged.Broadcast(Data.NewValue);
+}
+
+void UOverlayWidgetController::MaxChaosChanged(const FOnAttributeChangeData& Data) const
+{
+	OnMaxChaosChanged.Broadcast(Data.NewValue);
 }
