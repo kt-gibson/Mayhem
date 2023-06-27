@@ -12,6 +12,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "UI/HUD/MayhemHUD.h"
 
 AFireMage::AFireMage()
 {
@@ -62,6 +63,7 @@ void AFireMage::OnRep_PlayerState()
 }
 
 //This function initializes the ability system component and attribute set for the player character
+//This function also builds the HUD components by calling the MayhemHUD class
 void AFireMage::InitAbilityActorInfo()
 {
 	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
@@ -73,6 +75,16 @@ void AFireMage::InitAbilityActorInfo()
 	AttributeSet = MayhemPlayerState->GetAttributeSet();
 
 	InitializeCoreAttributes();
+
+	//Init the HUD
+	//Note - The course I'm referencing has a player controller class that I have not implemented. Going to call the controller directly and ASSUME that it's set by this point for the character
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (AMayhemHUD* MayhemHUD = Cast<AMayhemHUD>(PlayerController->GetHUD()))
+		{
+			MayhemHUD->InitOverlay(MayhemPlayerState, AbilitySystemComponent, AttributeSet);
+		}
+	}
 }
 
 UMayhemAbilitySystemComponent* AFireMage::GetASC()

@@ -9,6 +9,27 @@
 class UAbilitySystemComponent;
 class UAttributeSet;
 
+//Purpose of this struct is to assist initializing the key variables needed by the MVC
+USTRUCT(BlueprintType)
+struct FWidgetControllerParams
+{
+	GENERATED_BODY()
+
+	FWidgetControllerParams() {}
+	FWidgetControllerParams(APlayerState* PS, UAbilitySystemComponent* ASC, UAttributeSet* AS)
+		: PlayerState(PS), AbilitySystemComponent(ASC), AttributeSet(AS) {}
+
+	//Note - Uninitialized variables inside a struct generate warnings so setting them to nullptr to get around this
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<APlayerState> PlayerState = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UAttributeSet> AttributeSet = nullptr;
+};
+
 /**
  *	UMayhemWidgetController
  * 
@@ -19,6 +40,12 @@ UCLASS()
 class MAYHEM_API UMayhemWidgetController : public UObject
 {
 	GENERATED_BODY()
+
+public:
+	UFUNCTION(BlueprintCallable)
+	void SetWidgetControllerParams(const FWidgetControllerParams& WCParams);
+
+	virtual void BroadcastInitialValues();
 	
 protected:
 	//Note - Currently project does NOT have a player controller. I baked in the controller elements into the player class. This may need to change as project progresses
