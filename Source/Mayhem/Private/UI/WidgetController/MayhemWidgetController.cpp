@@ -15,3 +15,9 @@ void UMayhemWidgetController::BroadcastInitialValues()
 {
 
 }
+
+//Note - left empty as child classes will override
+void UMayhemWidgetController::BindCallbacksToDependencies()
+{
+
+}

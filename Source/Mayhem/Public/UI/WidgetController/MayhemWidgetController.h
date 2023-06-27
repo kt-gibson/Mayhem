@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
+#include "AbilitySystemComponent.h"
 #include "MayhemWidgetController.generated.h"
 
 class UAbilitySystemComponent;
@@ -46,6 +47,7 @@ public:
 	void SetWidgetControllerParams(const FWidgetControllerParams& WCParams);
 
 	virtual void BroadcastInitialValues();
+	virtual void BindCallbacksToDependencies();
 	
 protected:
 	//Note - Currently project does NOT have a player controller. I baked in the controller elements into the player class. This may need to change as project progresses

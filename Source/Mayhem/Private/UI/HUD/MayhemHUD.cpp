@@ -14,6 +14,9 @@ UOverlayWidgetController* AMayhemHUD::GetOverlayWidgetController(const FWidgetCo
 		OverlayWidgetController = NewObject<UOverlayWidgetController>(this, OverlayWidgetControllerClass);
 		OverlayWidgetController->SetWidgetControllerParams(WCParams);
 
+		//Now that the controller params are set it's safe to bind the callbacks
+		OverlayWidgetController->BindCallbacksToDependencies();
+
 		return OverlayWidgetController;
 	}
 	return OverlayWidgetController;
@@ -33,7 +36,7 @@ void AMayhemHUD::InitOverlay(APlayerState* PS, UAbilitySystemComponent* ASC, UAt
 	UOverlayWidgetController* WidgetController = GetOverlayWidgetController(WidgetControllerParams); // Build the overlay widget controller if it doesn't already exist
 	OverlayWidget->SetWidgetController(WidgetController); //Set the widget controller for OverlayWidget - Note: OverlayWidget knows its controller but the controller has no idea what Overlays might be subscribed
 
-	//Once OverlayWidget has its' controller set it can now broadcast initial values
+	//Once OverlayWidget has its controller set it can now broadcast initial values
 	WidgetController->BroadcastInitialValues();
 
 	Widget->AddToViewport();
