@@ -5,6 +5,8 @@
 #include "Actor/MayhemProjectile.h"
 #include "Interaction/CombatInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystemComponent.h"
 
 void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
@@ -37,7 +39,10 @@ void UMayhemProjectileSpell::SpawnProjectile()
 			Cast<APawn>(GetOwningActorFromActorInfo()),
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn); //Spawn deferred is super useful when needing to apply attributes (eg. gameplay effects) before actually spawning the actor
 
-		//TODO: Give projectile a gameplay effect spec for causing damage
+		//Give projectile a gameplay effect spec for causing damage
+		const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
+		const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handled (lightweight version of Gameplay Effect)
+		Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
 
 		Projectile->FinishSpawning(SpawnTransform);
 	}

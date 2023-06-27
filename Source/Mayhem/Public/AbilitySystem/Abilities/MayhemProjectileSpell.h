@@ -7,6 +7,7 @@
 #include "MayhemProjectileSpell.generated.h"
 
 class AMayhemProjectile;
+class UGameplayEffect;
 
 /**
  *	UMayhemProjectileSpell
@@ -30,6 +31,8 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TSubclassOf<AMayhemProjectile> ProjectileClass;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UGameplayEffect> DamageEffectClass;
 
 private:
 	void TraceToScreenCenter(FRotator& Rotation, const FVector& SocketLocation);

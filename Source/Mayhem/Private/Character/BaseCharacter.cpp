@@ -4,10 +4,13 @@
 #include "Character/BaseCharacter.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
+#include "Mayhem/Mayhem.h"
 
 ABaseCharacter::ABaseCharacter()
 {
 	PrimaryActorTick.bCanEverTick = false;
+	GetMesh()->SetCollisionResponseToChannel(ECC_Projectile, ECR_Overlap);
+	//GetMesh()->SetGenerateOverlapEvents(true); //Enable later if doing this in BP is unwieldy
 
 	//Weapon = CreateDefaultSubobject<USkeletalMeshComponent>("Weapon");
 	//Weapon->SetupAttachment(GetMesh(), FName("WeaponHandSocket"));

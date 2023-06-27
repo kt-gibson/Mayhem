@@ -41,7 +41,7 @@ protected:
 	virtual void BeginPlay() override;
 	virtual FVector GetCombatSocketLocation() override;
 	virtual void InitAbilityActorInfo();
-	void InitializeCoreAttributes() const;
+	virtual void InitializeCoreAttributes() const;
 	void AddCharacterAbilities();
 
 

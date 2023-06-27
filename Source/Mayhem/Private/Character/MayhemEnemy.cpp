@@ -12,3 +12,17 @@ AMayhemEnemy::AMayhemEnemy()
 
 	AttributeSet = CreateDefaultSubobject<UMayhemAttributeSet>("AttributeSet");
 }
+
+void AMayhemEnemy::BeginPlay()
+{
+	Super::BeginPlay();
+	InitAbilityActorInfo();
+}
+
+void AMayhemEnemy::InitAbilityActorInfo()
+{
+	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+	Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();
+
+	InitializeCoreAttributes();
+}

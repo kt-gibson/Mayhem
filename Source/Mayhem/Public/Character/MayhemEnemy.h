@@ -16,5 +16,9 @@ class MAYHEM_API AMayhemEnemy : public ABaseCharacter
 
 public:
 	AMayhemEnemy();
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void InitAbilityActorInfo() override;
 	
 };
