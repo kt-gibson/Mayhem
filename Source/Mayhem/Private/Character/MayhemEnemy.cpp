@@ -4,6 +4,8 @@
 #include "Character/MayhemEnemy.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
+#include "Components/WidgetComponent.h"
+#include "UI/Widget/MayhemUserWidget.h"
 
 AMayhemEnemy::AMayhemEnemy()
 {
@@ -11,12 +13,44 @@ AMayhemEnemy::AMayhemEnemy()
 	AbilitySystemComponent->SetIsReplicated(true);
 
 	AttributeSet = CreateDefaultSubobject<UMayhemAttributeSet>("AttributeSet");
+
+	HealthBar = CreateDefaultSubobject<UWidgetComponent>("HealthBar");
+	HealthBar->SetupAttachment(GetRootComponent());
 }
 
 void AMayhemEnemy::BeginPlay()
 {
 	Super::BeginPlay();
 	InitAbilityActorInfo();
+
+	//Set the widget controller
+	if (UMayhemUserWidget* MayhemUserWidget = Cast<UMayhemUserWidget>(HealthBar->GetUserWidgetObject()))
+	{
+		MayhemUserWidget->SetWidgetController(this);
+	}
+
+	//Bind delegate callbacks
+	if (const UMayhemAttributeSet* MayhemAS = Cast<UMayhemAttributeSet>(AttributeSet))
+	{
+		//Listen for health changes
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAS->GetHealthAttribute()).AddLambda(
+			[this](const FOnAttributeChangeData& Data)
+			{
+				OnHealthChanged.Broadcast(Data.NewValue);
+			}
+		);
+		//Listen for max health changes
+		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAS->GetMaxHealthAttribute()).AddLambda(
+			[this](const FOnAttributeChangeData& Data)
+			{
+				OnMaxHealthChanged.Broadcast(Data.NewValue);
+			}
+		);
+
+		//Broadcast initial values
+		OnHealthChanged.Broadcast(MayhemAS->GetHealth());
+		OnMaxHealthChanged.Broadcast(MayhemAS->GetMaxHealth());
+	}
 }
 
 void AMayhemEnemy::InitAbilityActorInfo()

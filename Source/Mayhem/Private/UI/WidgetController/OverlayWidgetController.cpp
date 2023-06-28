@@ -22,16 +22,36 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	//Retrieve attribute delegates set up in the MayhemAttributeSet class and bind on change listeners here
 	//Note - This delegate is NOT dynamic multicast so need to use AddUObject
 	//Bind health changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetHealthAttribute()).AddUObject(this, &UOverlayWidgetController::HealthChanged);
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetHealthAttribute()).AddLambda(
+		[this](const FOnAttributeChangeData& Data)
+		{
+			OnHealthChanged.Broadcast(Data.NewValue);
+		}
+	); //Converting from AddUObject to AddLambda
 	//Bind max health changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxHealthAttribute()).AddUObject(this, &UOverlayWidgetController::MaxHealthChanged);
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxHealthAttribute()).AddLambda(
+		[this](const FOnAttributeChangeData& Data)
+		{
+			OnMaxHealthChanged.Broadcast(Data.NewValue);
+		}
+	); //Converting from AddUObject to AddLambda
 	//Bind chaos changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetChaosAttribute()).AddUObject(this, &UOverlayWidgetController::ChaosChanged);
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetChaosAttribute()).AddLambda(
+		[this](const FOnAttributeChangeData& Data)
+		{
+			OnChaosChanged.Broadcast(Data.NewValue);
+		}
+	); //Converting from AddUObject to AddLambda
 	//Bind max chaos changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxChaosAttribute()).AddUObject(this, &UOverlayWidgetController::MaxChaosChanged);
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxChaosAttribute()).AddLambda(
+		[this](const FOnAttributeChangeData& Data)
+		{
+			OnMaxChaosChanged.Broadcast(Data.NewValue);
+		}
+	); //Converting from AddUObject to AddLambda
 }
 
-void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const
+/*void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const
 {
 	OnHealthChanged.Broadcast(Data.NewValue);
 }
@@ -49,4 +69,4 @@ void UOverlayWidgetController::ChaosChanged(const FOnAttributeChangeData& Data) 
 void UOverlayWidgetController::MaxChaosChanged(const FOnAttributeChangeData& Data) const
 {
 	OnMaxChaosChanged.Broadcast(Data.NewValue);
-}
+}*/
