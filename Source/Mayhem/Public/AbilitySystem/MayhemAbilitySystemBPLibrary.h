@@ -1,0 +1,29 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Data/CharacterClassInfo.h" //This is lightweight so the include should be fine
+#include "MayhemAbilitySystemBPLibrary.generated.h"
+
+class UAbilitySystemComponent;
+
+/**
+ *	UMayhemAbilitySystemBPLibrary
+ * 
+ *	Purpose of this class is to house all necessary blueprint functions in a function library. Most will likely be static, meaning they are called without being instanced.
+ */
+UCLASS()
+class MAYHEM_API UMayhemAbilitySystemBPLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+	
+
+public:
+	UFUNCTION(BlueprintCallable, Category="MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
+	static void InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC);
+
+	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
+
+};

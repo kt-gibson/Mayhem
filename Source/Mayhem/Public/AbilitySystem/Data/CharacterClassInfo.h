@@ -1,0 +1,45 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "CharacterClassInfo.generated.h"
+
+class UGameplayEffect;
+
+//Enum to define character classes - Expand this as needed
+UENUM(BlueprintType)
+enum class ECharacterClass : uint8
+{
+	FireMage
+};
+
+USTRUCT(BlueprintType)
+struct FCharacterClassDefaultInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, Category = "Class Defaults")
+	TSubclassOf<UGameplayEffect> CoreAttributes;
+};
+
+/**
+ *	UCharacterClassInfo
+ * 
+ *	This class serves as the base class for a data asset that will be shared among character types, defining their base attribute sets
+ */
+UCLASS()
+class MAYHEM_API UCharacterClassInfo : public UDataAsset
+{
+	GENERATED_BODY()
+	
+public:
+	FCharacterClassDefaultInfo GetClassDefaultInfo(ECharacterClass CharacterClass);
+	
+	//Note - if secondary / side attributes are implemented they need to be added here
+
+	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
+	TMap<ECharacterClass, FCharacterClassDefaultInfo> CharacterClassInfo;
+
+};

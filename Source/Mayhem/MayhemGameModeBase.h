@@ -6,6 +6,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "MayhemGameModeBase.generated.h"
 
+class UCharacterClassInfo;
+
 /**
  * 
  */
@@ -13,5 +15,8 @@ UCLASS()
 class MAYHEM_API AMayhemGameModeBase : public AGameModeBase
 {
 	GENERATED_BODY()
-	
+
+public:
+	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
+	TObjectPtr<UCharacterClassInfo> CharacterClassInfo;
 };

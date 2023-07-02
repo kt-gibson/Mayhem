@@ -4,6 +4,7 @@
 #include "Character/MayhemEnemy.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Components/WidgetComponent.h"
 #include "UI/Widget/MayhemUserWidget.h"
 
@@ -47,7 +48,7 @@ void AMayhemEnemy::BeginPlay()
 			}
 		);
 
-		//Broadcast initial values
+		//Broadcast initial values - Note: this might not be relevant since the BP library class sets initial values based on curve table.
 		OnHealthChanged.Broadcast(MayhemAS->GetHealth());
 		OnMaxHealthChanged.Broadcast(MayhemAS->GetMaxHealth());
 	}
@@ -59,4 +60,9 @@ void AMayhemEnemy::InitAbilityActorInfo()
 	Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();
 
 	InitializeCoreAttributes();
+}
+
+void AMayhemEnemy::InitializeCoreAttributes() const
+{
+	UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(this, CharacterClass, Level, AbilitySystemComponent);
 }
