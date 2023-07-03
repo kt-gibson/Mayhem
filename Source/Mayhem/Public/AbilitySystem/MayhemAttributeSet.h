@@ -64,6 +64,8 @@ public:
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
 
+	//Core attributes (Health / Resource)
+
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_Health, Category = "Core Attributes") //Note: Gameplay Attributes are almost ALWAYS replicated - must specify a repnotify function
 	FGameplayAttributeData Health;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, Health); //Needed to define getter, setter, initter
@@ -81,6 +83,12 @@ public:
 	FGameplayAttributeData MaxChaos;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, MaxChaos);
 
+	//Meta Attributes - Meta attributes are not replicated so no need to build in replication code
+	UPROPERTY(BlueprintReadOnly, Category = "Meta Attributes")
+	FGameplayAttributeData IncomingDamage;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IncomingDamage);
+
+	//Core attributes replication functions
 	UFUNCTION()
 	void OnRep_Health(const FGameplayAttributeData& OldHealth) const; //Note Reps can take 0 or 1 params and param must match datatype of variable being replicated
 	UFUNCTION()
