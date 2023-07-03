@@ -17,7 +17,22 @@ public:
 	static const FMayhemGameplayTags& Get() { return GameplayTags; } //Static function returns static variable, enforcing singleton pattern since only one static item can exist
 	static void InitializeNativeGameplayTags();
 
+	//Core Attributes
+	FGameplayTag Attributes_Core_Health;
+	FGameplayTag Attributes_Core_MaxHealth;
+	FGameplayTag Attributes_Core_Chaos;
+	FGameplayTag Attributes_Core_MaxChaos;
+
+	//Secondary Attributes
+
 	FGameplayTag Attributes_Secondary_FireResist;
+	
+	//Input Attributes
+	FGameplayTag InputTag_RMB;
+
+	FGameplayTag Damage;
+
+	//TODO: Might need to include my event based tags in the CPP as well if I need to do more advanced animation logic
 
 protected:
 
