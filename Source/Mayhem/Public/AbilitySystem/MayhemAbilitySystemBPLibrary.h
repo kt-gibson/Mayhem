@@ -23,6 +23,8 @@ class MAYHEM_API UMayhemAbilitySystemBPLibrary : public UBlueprintFunctionLibrar
 public:
 	UFUNCTION(BlueprintCallable, Category="MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
 	static void InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC);
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
+	static void GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC); //Used by enemy class
 
 	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
 

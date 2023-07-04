@@ -32,6 +32,8 @@ public:
 
 	FGameplayTag Damage;
 
+	FGameplayTag Effects_HitReact;
+
 	//TODO: Might need to include my event based tags in the CPP as well if I need to do more advanced animation logic
 
 protected:

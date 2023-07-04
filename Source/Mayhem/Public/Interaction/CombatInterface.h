@@ -6,8 +6,10 @@
 #include "UObject/Interface.h"
 #include "CombatInterface.generated.h"
 
+class UAnimMontage;
+
 // This class does not need to be modified.
-UINTERFACE(MinimalAPI)
+UINTERFACE(MinimalAPI, BlueprintType)
 class UCombatInterface : public UInterface
 {
 	GENERATED_BODY()
@@ -27,4 +29,6 @@ class MAYHEM_API ICombatInterface
 public:
 	virtual FVector GetCombatSocketLocation(); //Note - going to have two combat sockets so might do this in two functions or as an array
 
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable) //Means we don't have to mark this function as virtual - it's done my the compiler. Also exposes to blueprint
+	UAnimMontage* GetHitReactMontage(); //This is overridden in base character
 };

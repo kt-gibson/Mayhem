@@ -7,6 +7,8 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Components/WidgetComponent.h"
 #include "UI/Widget/MayhemUserWidget.h"
+#include "MayhemGameplayTags.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 AMayhemEnemy::AMayhemEnemy()
 {
@@ -22,7 +24,9 @@ AMayhemEnemy::AMayhemEnemy()
 void AMayhemEnemy::BeginPlay()
 {
 	Super::BeginPlay();
+	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
 	InitAbilityActorInfo();
+	UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(this, AbilitySystemComponent);
 
 	//Set the widget controller
 	if (UMayhemUserWidget* MayhemUserWidget = Cast<UMayhemUserWidget>(HealthBar->GetUserWidgetObject()))
@@ -48,6 +52,12 @@ void AMayhemEnemy::BeginPlay()
 			}
 		);
 
+		//Register a listener for a hit react gameplay tag being added/removed. This enables gameplay logic in response.
+		AbilitySystemComponent->RegisterGameplayTagEvent(FMayhemGameplayTags::Get().Effects_HitReact, EGameplayTagEventType::NewOrRemoved).AddUObject(
+			this,
+			&AMayhemEnemy::HitReactTagChanged
+		);
+
 		//Broadcast initial values - Note: this might not be relevant since the BP library class sets initial values based on curve table.
 		OnHealthChanged.Broadcast(MayhemAS->GetHealth());
 		OnMaxHealthChanged.Broadcast(MayhemAS->GetMaxHealth());
@@ -65,4 +75,10 @@ void AMayhemEnemy::InitAbilityActorInfo()
 void AMayhemEnemy::InitializeCoreAttributes() const
 {
 	UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(this, CharacterClass, Level, AbilitySystemComponent);
+}
+
+void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
+{
+	bHitReacting = NewCount > 0;
+	GetCharacterMovement()->MaxWalkSpeed = bHitReacting ? 0.f : BaseWalkSpeed;
 }
