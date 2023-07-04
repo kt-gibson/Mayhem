@@ -37,6 +37,9 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override; // MUST override this function when inheriting from IAbilitySystemInterface
 	UAttributeSet* GetAttributeSet() const { return AttributeSet; }
 	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
+	virtual void Die() override;
+	UFUNCTION(NetMulticast, Reliable)
+	virtual void MulticastHandleDeath(); //Likely not needed since I'm making SP but will follow the template
 
 protected:
 	//Functions
@@ -45,6 +48,9 @@ protected:
 	virtual void InitAbilityActorInfo();
 	virtual void InitializeCoreAttributes() const;
 	void AddCharacterAbilities();
+	void Dissolve();
+	UFUNCTION(BlueprintImplementableEvent) //Denotes this will be implemented in BP
+	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
 
 
 	//Variables
@@ -64,6 +70,11 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Attributes")
 	TSubclassOf<UGameplayEffect> DefaultCoreAttributes;
+
+	//Dissolve effects
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TObjectPtr<UMaterialInstance> DissolveMaterialInstance;
+	//Note - add weapon dissolve MIs later if needed
 
 
 private:

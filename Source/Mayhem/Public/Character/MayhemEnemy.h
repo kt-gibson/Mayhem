@@ -21,6 +21,7 @@ class MAYHEM_API AMayhemEnemy : public ABaseCharacter
 public:
 	AMayhemEnemy();
 	void HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
+	virtual void Die() override;
 
 	//Health delegate variables
 	UPROPERTY(BlueprintAssignable)
@@ -32,6 +33,8 @@ public:
 	bool bHitReacting = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Combat")
 	float BaseWalkSpeed = 250.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	float LifeSpan = 5.f;
 
 protected:
 	virtual void BeginPlay() override;

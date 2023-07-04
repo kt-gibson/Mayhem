@@ -7,6 +7,7 @@
 #include "GameFramework/Character.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "MayhemGameplayTags.h"
+#include "Interaction/CombatInterface.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -68,7 +69,15 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 			SetHealth(FMath::Clamp(NewHealth, 0.f, GetMaxHealth()));
 			const bool bFatal = NewHealth <= 0.f; //Simple check to see if incoming damage was fatal
 
-			if (!bFatal)
+			if (bFatal)
+			{
+				ICombatInterface* CombatInterface = Cast<ICombatInterface>(Props.TargetAvatarActor);
+				if (CombatInterface)
+				{
+					CombatInterface->Die();
+				}
+			}
+			else
 			{
 				FGameplayTagContainer TagContainer;
 				TagContainer.AddTag(FMayhemGameplayTags::Get().Effects_HitReact);

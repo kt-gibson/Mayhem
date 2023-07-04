@@ -5,6 +5,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "Mayhem/Mayhem.h"
+#include "Components/CapsuleComponent.h"
 
 ABaseCharacter::ABaseCharacter()
 {
@@ -25,6 +26,24 @@ UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
 UAnimMontage* ABaseCharacter::GetHitReactMontage_Implementation()
 {
 	return HitReactMontage;
+}
+
+void ABaseCharacter::Die()
+{
+	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);
+	MulticastHandleDeath();
+}
+
+//Building this for replication but as this is SP won't actually matter. This will use ragdolling instead of animations - consider adding animations later if needed
+//Note: Could be super fun to have ragdolls that go flying when player really blasts foes (could have magnitude set by amount damage went past zero)
+void ABaseCharacter::MulticastHandleDeath_Implementation() //Multicast functions need _Implementation
+{
+	GetMesh()->SetSimulatePhysics(true);
+	GetMesh()->SetEnableGravity(true);
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	GetMesh()->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Dissolve();
 }
 
 void ABaseCharacter::BeginPlay()
@@ -61,5 +80,15 @@ void ABaseCharacter::AddCharacterAbilities()
 	if (!HasAuthority()) return;
 
 	MayhemASC->AddCharacterAbilities(StartupAbilities);
+}
+
+void ABaseCharacter::Dissolve()
+{
+	if (IsValid(DissolveMaterialInstance))
+	{
+		UMaterialInstanceDynamic* DynamicMatInst = UMaterialInstanceDynamic::Create(DissolveMaterialInstance, this);
+		GetMesh()->SetMaterial(0, DynamicMatInst); //Note: If multiple materials used then need to do this for each item
+		StartDissolveTimeline(DynamicMatInst);
+	}
 }
 

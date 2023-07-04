@@ -82,3 +82,9 @@ void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewC
 	bHitReacting = NewCount > 0;
 	GetCharacterMovement()->MaxWalkSpeed = bHitReacting ? 0.f : BaseWalkSpeed;
 }
+
+void AMayhemEnemy::Die()
+{
+	SetLifeSpan(LifeSpan);
+	Super::Die();
+}
