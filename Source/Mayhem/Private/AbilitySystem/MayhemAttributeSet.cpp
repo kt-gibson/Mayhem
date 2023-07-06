@@ -8,6 +8,8 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "MayhemGameplayTags.h"
 #include "Interaction/CombatInterface.h"
+#include "Kismet/GameplayStatics.h"
+#include "Player/MayhemPlayerController.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -83,6 +85,20 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 				TagContainer.AddTag(FMayhemGameplayTags::Get().Effects_HitReact);
 				Props.TargetASC->TryActivateAbilitiesByTag(TagContainer);
 			}
+
+			//Show the damage text - Ignore self damage
+			ShowFloatingText(Props, LocalIncomingDamage);
+		}
+	}
+}
+
+void UMayhemAttributeSet::ShowFloatingText(const FEffectProperties& Props, float Damage) const
+{
+	if (Props.SourceCharacter != Props.TargetCharacter)
+	{
+		if (AMayhemPlayerController* PC = Cast<AMayhemPlayerController>(UGameplayStatics::GetPlayerController(Props.SourceCharacter, 0)))
+		{
+			PC->ShowDamageNumber(Damage, Props.TargetCharacter);
 		}
 	}
 }
