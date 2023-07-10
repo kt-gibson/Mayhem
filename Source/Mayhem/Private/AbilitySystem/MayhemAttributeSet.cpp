@@ -24,10 +24,23 @@ void UMayhemAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	
+	//Core attributes
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, Health, COND_None, REPNOTIFY_Always); // This registers health as replicated. No conditions applied. ALWAYS replicated (can use on changed option if optimzing)
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, MaxHealth, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, Chaos, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, MaxChaos, COND_None, REPNOTIFY_Always);
+
+	//Resistance attributes
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, FireResist, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, ColdResist, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, LightningResist, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, PoisonResist, COND_None, REPNOTIFY_Always);
+
+	//Damage modifying attributes
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, CriticalHitChance, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, CriticalHitDamage, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, CriticalHitResist, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, SpellPenetration, COND_None, REPNOTIFY_Always);
 }
 
 //This is triggered before an attribute change - this function is basically only used for clamping values
@@ -157,4 +170,42 @@ void UMayhemAttributeSet::OnRep_MaxChaos(const FGameplayAttributeData& OldMaxCha
 	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, MaxChaos, OldMaxChaos);
 }
 
+void UMayhemAttributeSet::OnRep_FireResist(const FGameplayAttributeData& OldFireResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, FireResist, OldFireResist);
+}
 
+void UMayhemAttributeSet::OnRep_ColdResist(const FGameplayAttributeData& OldColdResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, ColdResist, OldColdResist);
+}
+
+void UMayhemAttributeSet::OnRep_LightningResist(const FGameplayAttributeData& OldLightningResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, LightningResist, OldLightningResist);
+}
+
+void UMayhemAttributeSet::OnRep_PoisonResist(const FGameplayAttributeData& OldPoisonResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, PoisonResist, OldPoisonResist);
+}
+
+void UMayhemAttributeSet::OnRep_CriticalHitChance(const FGameplayAttributeData& OldCriticalHitChance) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, CriticalHitChance, OldCriticalHitChance);
+}
+
+void UMayhemAttributeSet::OnRep_CriticalHitDamage(const FGameplayAttributeData& OldCriticalHitDamage) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, CriticalHitDamage, OldCriticalHitDamage);
+}
+
+void UMayhemAttributeSet::OnRep_CriticalHitResist(const FGameplayAttributeData& OldCriticalHitResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, CriticalHitResist, OldCriticalHitResist);
+}
+
+void UMayhemAttributeSet::OnRep_SpellPenetration(const FGameplayAttributeData& OldSpellPenetration) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, SpellPenetration, OldSpellPenetration);
+}

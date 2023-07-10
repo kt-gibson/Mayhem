@@ -26,6 +26,14 @@ public:
 	//Secondary Attributes
 
 	FGameplayTag Attributes_Secondary_FireResist;
+	FGameplayTag Attributes_Secondary_ColdResist;
+	FGameplayTag Attributes_Secondary_LightningResist;
+	FGameplayTag Attributes_Secondary_PoisonResist;
+
+	FGameplayTag Attributes_Secondary_CriticalHitChance;
+	FGameplayTag Attributes_Secondary_CriticalHitDamage;
+	FGameplayTag Attributes_Secondary_CriticalHitResist;
+	FGameplayTag Attributes_Secondary_SpellPenetration;
 	
 	//Input Attributes
 	FGameplayTag InputTag_RMB;

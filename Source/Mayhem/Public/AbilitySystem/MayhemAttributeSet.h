@@ -83,6 +83,40 @@ public:
 	FGameplayAttributeData MaxChaos;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, MaxChaos);
 
+	//Damage Resistance Attributes
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_FireResist, Category = "Resistance Attributes")
+	FGameplayAttributeData FireResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, FireResist);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_ColdResist, Category = "Resistance Attributes")
+	FGameplayAttributeData ColdResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, ColdResist);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_LightningResist, Category = "Resistance Attributes")
+	FGameplayAttributeData LightningResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, LightningResist);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_PoisonResist, Category = "Resistance Attributes")
+	FGameplayAttributeData PoisonResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, PoisonResist);
+
+	//Damage Modifying Attributes
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CriticalHitChance, Category = "Damage Modifying Attributes")
+	FGameplayAttributeData CriticalHitChance;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, CriticalHitChance);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CriticalHitDamage, Category = "Damage Modifying Attributes")
+	FGameplayAttributeData CriticalHitDamage;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, CriticalHitDamage);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CriticalHitResist, Category = "Damage Modifying Attributes")
+	FGameplayAttributeData CriticalHitResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, CriticalHitResist);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_SpellPenetration, Category = "Damage Modifying Attributes")
+	FGameplayAttributeData SpellPenetration;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, SpellPenetration);
+
 	//Meta Attributes - Meta attributes are not replicated so no need to build in replication code
 	UPROPERTY(BlueprintReadOnly, Category = "Meta Attributes")
 	FGameplayAttributeData IncomingDamage;
@@ -97,6 +131,26 @@ public:
 	void OnRep_Chaos(const FGameplayAttributeData& OldChaos) const;
 	UFUNCTION()
 	void OnRep_MaxChaos(const FGameplayAttributeData& OldMaxChaos) const;
+
+	//Resistance attributes replication functions
+	UFUNCTION()
+	void OnRep_FireResist(const FGameplayAttributeData& OldFireResist) const;
+	UFUNCTION()
+	void OnRep_ColdResist(const FGameplayAttributeData& OldColdResist) const;
+	UFUNCTION()
+	void OnRep_LightningResist(const FGameplayAttributeData& OldLightningResist) const;
+	UFUNCTION()
+	void OnRep_PoisonResist(const FGameplayAttributeData& OldPoisonResist) const;
+
+	//Damage modifying attributes replication functions
+	UFUNCTION()
+	void OnRep_CriticalHitChance(const FGameplayAttributeData& OldCriticalHitChance) const;
+	UFUNCTION()
+	void OnRep_CriticalHitDamage(const FGameplayAttributeData& OldCriticalHitDamage) const;
+	UFUNCTION()
+	void OnRep_CriticalHitResist(const FGameplayAttributeData& OldCriticalHitResist) const;
+	UFUNCTION()
+	void OnRep_SpellPenetration(const FGameplayAttributeData& OldSpellPenetration) const;
 
 private:
 	void SetEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props) const;

@@ -42,7 +42,7 @@ void UMayhemProjectileSpell::SpawnProjectile()
 
 		//Give projectile a gameplay effect spec for causing damage
 		const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
-		const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handled (lightweight version of Gameplay Effect)
+		const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
 		
 		const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 		const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());

@@ -26,6 +26,28 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Attributes_Secondary_FireResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.FireResist"),
 		FString("Reduces fire based damage.")); //Retrieve the gameplay tags manager to add any desired tags
+	GameplayTags.Attributes_Secondary_ColdResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.ColdResist"),
+		FString("Reduces cold based damage."));
+	GameplayTags.Attributes_Secondary_LightningResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.LightningResist"),
+		FString("Reduces lightning based damage."));
+	GameplayTags.Attributes_Secondary_PoisonResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.PoisonResist"),
+		FString("Reduces poison based damage."));
+
+	GameplayTags.Attributes_Secondary_CriticalHitChance = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.CriticalHitChance"),
+		FString("Chance a character has to score a critical hit."));
+	GameplayTags.Attributes_Secondary_CriticalHitDamage = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.CriticalHitDamage"),
+		FString("Amount of damage done on a critical hit."));
+	GameplayTags.Attributes_Secondary_CriticalHitResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.CriticalHitResist"),
+		FString("Value that reduces the chance of scoring a critical hit."));
+	GameplayTags.Attributes_Secondary_SpellPenetration = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.SpellPenetration"),
+		FString("Amount of damage that ignores resistances."));
 
 	//Input Tags
 	GameplayTags.InputTag_RMB = UGameplayTagsManager::Get().AddNativeGameplayTag(
