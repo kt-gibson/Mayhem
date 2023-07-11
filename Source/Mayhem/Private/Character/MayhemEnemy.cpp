@@ -9,6 +9,9 @@
 #include "UI/Widget/MayhemUserWidget.h"
 #include "MayhemGameplayTags.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "AI/MayhemAIController.h"
+#include "BehaviorTree/BehaviorTree.h"
+#include "BehaviorTree/BlackboardComponent.h"
 
 AMayhemEnemy::AMayhemEnemy()
 {
@@ -19,6 +22,17 @@ AMayhemEnemy::AMayhemEnemy()
 
 	HealthBar = CreateDefaultSubobject<UWidgetComponent>("HealthBar");
 	HealthBar->SetupAttachment(GetRootComponent());
+}
+
+void AMayhemEnemy::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	if (!HasAuthority()) return; //AI is always controlled on the server. Mostly irrelevant in this SP project but might be relevant later
+	MayhemAIController = Cast<AMayhemAIController>(NewController);
+
+	MayhemAIController->GetBlackboardComponent()->InitializeBlackboard(*BehaviorTree->BlackboardAsset);
+	MayhemAIController->RunBehaviorTree(BehaviorTree);
 }
 
 void AMayhemEnemy::BeginPlay()

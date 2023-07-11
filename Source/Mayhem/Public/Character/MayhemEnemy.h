@@ -9,6 +9,8 @@
 #include "MayhemEnemy.generated.h"
 
 class UWidgetComponent;
+class UBehaviorTree;
+class AMayhemAIController;
 
 /**
  * 
@@ -20,6 +22,7 @@ class MAYHEM_API AMayhemEnemy : public ABaseCharacter
 
 public:
 	AMayhemEnemy();
+	virtual void PossessedBy(AController* NewController) override;
 	void HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void Die() override;
 
@@ -49,5 +52,11 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UWidgetComponent> HealthBar;
+
+	//AI
+	UPROPERTY(EditAnywhere, Category = "AI")
+	TObjectPtr<UBehaviorTree> BehaviorTree;
+	UPROPERTY()
+	TObjectPtr<AMayhemAIController> MayhemAIController;
 	
 };
