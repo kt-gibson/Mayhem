@@ -5,6 +5,8 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "MayhemGameplayTags.h"
+#include "MayhemAbilityTypes.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 //Raw internal struct. Not exposed to reflection system (Also why F isn't at the start of the name)
 struct MayhemDamageStatics
@@ -58,9 +60,15 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	EvaluationParamters.TargetTags = TargetTags;
 	
 	//Get damage set by caller magnitude
-	float Damage = Spec.GetSetByCallerMagnitude(FMayhemGameplayTags::Get().Damage);
+	float Damage = 0.f;
+	for (const TTuple<FGameplayTag, FGameplayTag>& Pair : FMayhemGameplayTags::Get().DamageTypesToResistances)
+	{
+		const float DamageTypeValue = Spec.GetSetByCallerMagnitude(Pair.Key);
+		Damage += DamageTypeValue; //By default GetSetByCallerMagnitude returns zero if it can't find a value so this should be fine to do
+	}
+	//float Damage = Spec.GetSetByCallerMagnitude(FMayhemGameplayTags::Get().Damage);
 
-	//Process critical hit logic
+	//Process critical hit logic - Note refactor all this to a private function. Will get very messy with additional damage modifiers
 	float SourceCriticalHitChance = 0.f;
 	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitChanceDef, EvaluationParamters, SourceCriticalHitChance);
 	SourceCriticalHitChance = FMath::Max<float>(SourceCriticalHitChance, 0.f);
@@ -76,6 +84,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	//Current logic is critical hit chance - critical hit resistance - In the future could just say the critical hit resist reduces critical hit damage
 	const float EffectiveCriticalHitChance = SourceCriticalHitChance - TargetCriticalHitResistance * 0.25f;
 	const bool bCriticalHit = FMath::RandRange(1, 100) < EffectiveCriticalHitChance;
+
+	//Assign the critical hit bool in MayhemAbilityTypes Context
+	FGameplayEffectContextHandle EffectContextHandle = Spec.GetContext();
+	UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(EffectContextHandle, bCriticalHit);
 
 	//Apply critical hit damage if applicable
 	Damage = bCriticalHit ? 2.f * Damage + SourceCriticalHitDamage : Damage;

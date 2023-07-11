@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
+#include "AbilitySystem/Abilities/MayhemDamageGameplayAbility.h"
 #include "MayhemProjectileSpell.generated.h"
 
 class AMayhemProjectile;
@@ -19,7 +19,7 @@ class UGameplayEffect;
  * 
  */
 UCLASS()
-class MAYHEM_API UMayhemProjectileSpell : public UMayhemGameplayAbilityBase
+class MAYHEM_API UMayhemProjectileSpell : public UMayhemDamageGameplayAbility
 {
 	GENERATED_BODY()
 	
@@ -31,8 +31,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TSubclassOf<AMayhemProjectile> ProjectileClass;
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TSubclassOf<UGameplayEffect> DamageEffectClass;
 
 private:
 	void TraceToScreenCenter(FRotator& Rotation, const FVector& SocketLocation);

@@ -23,19 +23,6 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FString("Current chaos value"));
 
 	//Secondary Attribute Tags (Resistances, critical hits, etc)
-	GameplayTags.Attributes_Secondary_FireResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
-		FName("Attributes.Secondary.FireResist"),
-		FString("Reduces fire based damage.")); //Retrieve the gameplay tags manager to add any desired tags
-	GameplayTags.Attributes_Secondary_ColdResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
-		FName("Attributes.Secondary.ColdResist"),
-		FString("Reduces cold based damage."));
-	GameplayTags.Attributes_Secondary_LightningResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
-		FName("Attributes.Secondary.LightningResist"),
-		FString("Reduces lightning based damage."));
-	GameplayTags.Attributes_Secondary_PoisonResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
-		FName("Attributes.Secondary.PoisonResist"),
-		FString("Reduces poison based damage."));
-
 	GameplayTags.Attributes_Secondary_CriticalHitChance = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.CriticalHitChance"),
 		FString("Chance a character has to score a critical hit."));
@@ -58,7 +45,41 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Damage = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage"),
 		FString("Damage"));
+	//Damage Types
+	GameplayTags.Damage_Fire = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage.Fire"),
+		FString("Fire damage type"));
+	GameplayTags.Damage_Cold = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage.Cold"),
+		FString("Cold damage type"));
+	GameplayTags.Damage_Lightning = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage.Lightning"),
+		FString("Lightning damage type"));
+	GameplayTags.Damage_Poison = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage.Poison"),
+		FString("Poison damage type"));
+	
+	//Damage Resistances
+	GameplayTags.Attributes_Secondary_FireResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.FireResist"),
+		FString("Reduces fire based damage.")); //Retrieve the gameplay tags manager to add any desired tags
+	GameplayTags.Attributes_Secondary_ColdResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.ColdResist"),
+		FString("Reduces cold based damage."));
+	GameplayTags.Attributes_Secondary_LightningResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.LightningResist"),
+		FString("Reduces lightning based damage."));
+	GameplayTags.Attributes_Secondary_PoisonResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.PoisonResist"),
+		FString("Reduces poison based damage."));
 
+	//Map of damage types to resistances
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Fire, GameplayTags.Attributes_Secondary_FireResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Cold, GameplayTags.Attributes_Secondary_ColdResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Lightning, GameplayTags.Attributes_Secondary_LightningResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Poison, GameplayTags.Attributes_Secondary_PoisonResist);
+
+	//Effects
 	GameplayTags.Effects_HitReact = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Effects.HitReact"),
 		FString("Tag granted when Hit Reacting"));

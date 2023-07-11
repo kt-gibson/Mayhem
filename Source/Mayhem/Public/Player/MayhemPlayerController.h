@@ -23,7 +23,7 @@ class MAYHEM_API AMayhemPlayerController : public APlayerController
 public:
 	AMayhemPlayerController();
 	UFUNCTION(Client, Reliable) //This should work for both server and client. Again, since this is SP, no impact is expected
-	void ShowDamageNumber(float DamageAmount, ACharacter* TargetCharacter);
+	void ShowDamageNumber(float DamageAmount, ACharacter* TargetCharacter, bool bCriticalHit);
 
 protected:
 	virtual void BeginPlay();

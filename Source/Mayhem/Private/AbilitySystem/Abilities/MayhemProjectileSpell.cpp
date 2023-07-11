@@ -45,9 +45,17 @@ void UMayhemProjectileSpell::SpawnProjectile()
 		const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
 		
 		const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
-		const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
+
+		//Loop through damage types
+		for (auto& Pair : DamageTypes)
+		{
+			const float ScaledDamage = Pair.Value.GetValueAtLevel(GetAbilityLevel());
+			UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, Pair.Key, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
+		}
+
+		//const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
 		//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("FireBolt Damage: %f"), ScaledDamage));
-		UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Damage, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
+		//UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Damage, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
 		
 		Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
 

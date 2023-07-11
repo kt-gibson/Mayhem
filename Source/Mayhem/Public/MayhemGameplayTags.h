@@ -39,6 +39,12 @@ public:
 	FGameplayTag InputTag_RMB;
 
 	FGameplayTag Damage;
+	FGameplayTag Damage_Fire;
+	FGameplayTag Damage_Cold;
+	FGameplayTag Damage_Lightning;
+	FGameplayTag Damage_Poison;
+
+	TMap<FGameplayTag, FGameplayTag> DamageTypesToResistances;
 
 	FGameplayTag Effects_HitReact;
 

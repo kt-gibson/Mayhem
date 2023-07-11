@@ -6,6 +6,7 @@
 #include "Mayhem/MayhemGameModeBase.h"
 #include "Player/MayhemPlayerState.h"
 #include "UI/WidgetController/MayhemWidgetController.h" //Widget controller will likely be used here for various UI related functions. It also has an include for ASC
+#include "MayhemAbilityTypes.h"
 
 //This function will initialize default attributes (health, etc) to an actor
 void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC)
@@ -31,5 +32,24 @@ void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldCon
 	{
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1);
 		ASC->GiveAbility(AbilitySpec);
+	}
+}
+
+//This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the getter to see if a hit was critical
+bool UMayhemAbilitySystemBPLibrary::IsCriticalHit(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->IsCriticalHit();
+	}
+	return false;
+}
+
+//This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
+void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetIsCriticalHit(bInIsCriticalHit);
 	}
 }

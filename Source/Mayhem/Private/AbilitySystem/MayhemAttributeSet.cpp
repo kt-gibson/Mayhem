@@ -10,6 +10,7 @@
 #include "Interaction/CombatInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "Player/MayhemPlayerController.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -100,18 +101,19 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 			}
 
 			//Show the damage text - Ignore self damage
-			ShowFloatingText(Props, LocalIncomingDamage);
+			const bool bCriticalHit = UMayhemAbilitySystemBPLibrary::IsCriticalHit(Props.EffectContextHandle);
+			ShowFloatingText(Props, LocalIncomingDamage, bCriticalHit);
 		}
 	}
 }
 
-void UMayhemAttributeSet::ShowFloatingText(const FEffectProperties& Props, float Damage) const
+void UMayhemAttributeSet::ShowFloatingText(const FEffectProperties& Props, float Damage, bool bCriticalHit) const
 {
 	if (Props.SourceCharacter != Props.TargetCharacter)
 	{
 		if (AMayhemPlayerController* PC = Cast<AMayhemPlayerController>(UGameplayStatics::GetPlayerController(Props.SourceCharacter, 0)))
 		{
-			PC->ShowDamageNumber(Damage, Props.TargetCharacter);
+			PC->ShowDamageNumber(Damage, Props.TargetCharacter, bCriticalHit);
 		}
 	}
 }
