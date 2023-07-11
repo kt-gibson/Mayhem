@@ -17,6 +17,8 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitDamage);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitResist);
 
+	TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
+
 	MayhemDamageStatics()
 	{
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, FireResist, Target, false); //This uses macro magic to define an attribute capture def - Needs class, attribute, source/target, bool on whether to snapshot
@@ -24,6 +26,13 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitChance, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitDamage, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitResist, Target, false);
+
+		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
+		const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
+		TagsToCaptureDefs.Add(Tags.Attributes_Secondary_FireResist, FireResistDef);
+		TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitChance, CriticalHitChanceDef);
+		TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitDamage, CriticalHitDamageDef);
+		TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitResist, CriticalHitResistDef);
 	}
 };
 
@@ -55,30 +64,44 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	//Build the FAggregatorEvaluateParameters type for use in AttemptCalculateCapturedAttributeMagnitude - requires the source/target aggregated tags
 	const FGameplayTagContainer* SourceTags = Spec.CapturedSourceTags.GetAggregatedTags();
 	const FGameplayTagContainer* TargetTags = Spec.CapturedTargetTags.GetAggregatedTags();
-	FAggregatorEvaluateParameters EvaluationParamters;
-	EvaluationParamters.SourceTags = SourceTags;
-	EvaluationParamters.TargetTags = TargetTags;
+	FAggregatorEvaluateParameters EvaluationParameters;
+	EvaluationParameters.SourceTags = SourceTags;
+	EvaluationParameters.TargetTags = TargetTags;
 	
 	//Get damage set by caller magnitude
 	float Damage = 0.f;
 	for (const TTuple<FGameplayTag, FGameplayTag>& Pair : FMayhemGameplayTags::Get().DamageTypesToResistances)
 	{
-		const float DamageTypeValue = Spec.GetSetByCallerMagnitude(Pair.Key);
+		const FGameplayTag DamageTypeTag = Pair.Key;
+		const FGameplayTag ResistanceTag = Pair.Value;
+		checkf(MayhemDamageStatics().TagsToCaptureDefs.Contains(ResistanceTag), TEXT("TagsToCaptureDefs doesn't contain tag: [%s] in ExecCalc_Damage"), *ResistanceTag.ToString());
+		const FGameplayEffectAttributeCaptureDefinition CaptureDef = MayhemDamageStatics().TagsToCaptureDefs[ResistanceTag]; //Note - this will crash if an unhandled resist tag is used here
+
+		float DamageTypeValue = Spec.GetSetByCallerMagnitude(Pair.Key);
+
+		//Handle relevant resistance calculations
+		float Resistance = 0.f;
+		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(CaptureDef, EvaluationParameters, Resistance);
+		Resistance = FMath::Clamp(Resistance, 0.f, 100.f); //Note: In the future if I want values past 100% to actually heal damage then this will have to change
+
+		//Modify DamageTypeValue
+		DamageTypeValue *= (100.f - Resistance) / 100.f;
+
 		Damage += DamageTypeValue; //By default GetSetByCallerMagnitude returns zero if it can't find a value so this should be fine to do
 	}
 	//float Damage = Spec.GetSetByCallerMagnitude(FMayhemGameplayTags::Get().Damage);
 
 	//Process critical hit logic - Note refactor all this to a private function. Will get very messy with additional damage modifiers
 	float SourceCriticalHitChance = 0.f;
-	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitChanceDef, EvaluationParamters, SourceCriticalHitChance);
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitChanceDef, EvaluationParameters, SourceCriticalHitChance);
 	SourceCriticalHitChance = FMath::Max<float>(SourceCriticalHitChance, 0.f);
 
 	float TargetCriticalHitResistance = 0.f;
-	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitResistDef, EvaluationParamters, TargetCriticalHitResistance);
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitResistDef, EvaluationParameters, TargetCriticalHitResistance);
 	TargetCriticalHitResistance = FMath::Max<float>(TargetCriticalHitResistance, 0.f);
 
 	float SourceCriticalHitDamage = 0.f;
-	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitDamageDef, EvaluationParamters, SourceCriticalHitDamage);
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().CriticalHitDamageDef, EvaluationParameters, SourceCriticalHitDamage);
 	SourceCriticalHitDamage = FMath::Max<float>(SourceCriticalHitDamage, 0.f);
 
 	//Current logic is critical hit chance - critical hit resistance - In the future could just say the critical hit resist reduces critical hit damage
@@ -98,7 +121,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 
 	//float FireResist = 0.f; //Init variable used to capture actual attribute value
 
-	//ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().FireResistDef, EvaluationParamters, FireResist);
+	//ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(DamageStatics().FireResistDef, EvaluationParameters, FireResist);
 	//NOTE: Must clamp here as this process isn't calling the pre attribute change functions
 	//FireResist = FMath::Max<float>(0.f, FireResist);
 

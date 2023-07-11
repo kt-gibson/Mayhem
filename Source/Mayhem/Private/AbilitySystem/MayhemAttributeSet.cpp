@@ -18,6 +18,13 @@ UMayhemAttributeSet::UMayhemAttributeSet()
 	//InitMaxHealth(100.f);
 	//InitChaos(0.f);
 	//InitMaxChaos(100.f);
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get(); //Get the static reference to GameplayTags singleton
+
+	//Map resistance tags
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_FireResist, GetFireResistAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_ColdResist, GetColdResistAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_LightningResist, GetLightningResistAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_PoisonResist, GetPoisonResistAttribute);
 }
 
 //This function registers variables for replication
