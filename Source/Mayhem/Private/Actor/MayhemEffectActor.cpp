@@ -24,6 +24,8 @@ void AMayhemEffectActor::BeginPlay()
 //This function will take a gameplay effect and attempt to apply it to target actor
 void AMayhemEffectActor::ApplyEffectToTarget(AActor* TargetActor, TSubclassOf<UGameplayEffect> GameplayEffectClass)
 {
+	if (TargetActor->ActorHasTag("Enemy") && !bApplyEffectsToEnemies) return; //Consider making this a macro
+
 	UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(TargetActor); //Super handy method of getting an ability system component. Callable in blueprints
 	if (TargetASC == nullptr) return;
 
@@ -38,11 +40,18 @@ void AMayhemEffectActor::ApplyEffectToTarget(AActor* TargetActor, TSubclassOf<UG
 	{
 		ActiveEffectHandles.Add(ActiveEffectHandle, TargetASC);
 	}
+
+	if (!bIsInfinite)
+	{
+		Destroy();
+	}
 }
 
 //This function handles overlap events for gameplay effects
 void AMayhemEffectActor::OnOverlap(AActor* TargetActor)
 {
+	if (TargetActor->ActorHasTag("Enemy") && !bApplyEffectsToEnemies) return; //Consider making this a macro
+
 	if (InstantEffectApplicationPolicy == EEffectApplicationPolicy::ApplyOnOverlap)
 	{
 		ApplyEffectToTarget(TargetActor, InstantGameplayEffectClass);
@@ -59,6 +68,8 @@ void AMayhemEffectActor::OnOverlap(AActor* TargetActor)
 //This function handles overlap events for gameplay effects (removing an effect if applicable)
 void AMayhemEffectActor::OnEndOverlap(AActor* TargetActor)
 {
+	if (TargetActor->ActorHasTag("Enemy") && !bApplyEffectsToEnemies) return; //Consider making this a macro
+
 	if (InstantEffectApplicationPolicy == EEffectApplicationPolicy::ApplyOnEndOverlap)
 	{
 		ApplyEffectToTarget(TargetActor, InstantGameplayEffectClass);
