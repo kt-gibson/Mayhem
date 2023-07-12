@@ -39,6 +39,8 @@ void AMayhemEnemy::PossessedBy(AController* NewController)
 
 	MayhemAIController->GetBlackboardComponent()->InitializeBlackboard(*BehaviorTree->BlackboardAsset);
 	MayhemAIController->RunBehaviorTree(BehaviorTree);
+	MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("HitReacting"), false);
+	MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("RangedAttacker"), CharacterClass == ECharacterClass::FireMage); //Note - refactor once more AI classes are added. Keep in mind BP settings!
 }
 
 void AMayhemEnemy::BeginPlay()
@@ -101,6 +103,7 @@ void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewC
 {
 	bHitReacting = NewCount > 0;
 	GetCharacterMovement()->MaxWalkSpeed = bHitReacting ? 0.f : BaseWalkSpeed;
+	MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("HitReacting"), bHitReacting);
 }
 
 void AMayhemEnemy::Die()
