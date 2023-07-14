@@ -28,9 +28,12 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static bool IsCriticalHit(const FGameplayEffectContextHandle& EffectContextHandle);
-	UFUNCTION(BlueprintCallable)
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static void SetIsCriticalHit(UPARAM(ref) FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit); //UPARAM(ref) notes that this is a ref input for blueprint. Otherwise it will think it's output
 
 	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
+
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayMechanics")
+	static void GetLivePlayersWithinRadius(const UObject* WorldContextObject, TArray<AActor*>& OutOverlappingActors, const TArray<AActor*>& ActorsToIgnore, float Radius, const FVector& SphereOrigin);
 
 };

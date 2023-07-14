@@ -36,22 +36,25 @@ public:
 	ABaseCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override; // MUST override this function when inheriting from IAbilitySystemInterface
 	UAttributeSet* GetAttributeSet() const { return AttributeSet; }
-	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
 	virtual void Die() override;
 	UFUNCTION(NetMulticast, Reliable)
 	virtual void MulticastHandleDeath(); //Likely not needed since I'm making SP but will follow the template
 
+	//Combat Interface Function
+	virtual FVector GetCombatSocketLocation_Implementation() override;
+	virtual bool IsDead_Implementation() const override;
+	virtual AActor* GetAvatar_Implementation() override;
+	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
+
 protected:
 	//Functions
 	virtual void BeginPlay() override;
-	virtual FVector GetCombatSocketLocation_Implementation() override;
 	virtual void InitAbilityActorInfo();
 	virtual void InitializeCoreAttributes() const;
 	void AddCharacterAbilities();
 	void Dissolve();
 	UFUNCTION(BlueprintImplementableEvent) //Denotes this will be implemented in BP
 	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
-
 
 	//Variables
 	UPROPERTY()
@@ -70,6 +73,8 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Attributes")
 	TSubclassOf<UGameplayEffect> DefaultCoreAttributes;
+
+	bool bDead = false;
 
 	//Dissolve effects
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)

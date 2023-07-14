@@ -29,7 +29,14 @@ class MAYHEM_API ICombatInterface
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	FVector GetCombatSocketLocation(); //Note - going to have two combat sockets so might do this in two functions or as an array
+
 	virtual void Die() = 0; //This notation indicates that a function MUST be implemented by any classes inheriting from ICombatInterface
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	bool IsDead() const;
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	AActor* GetAvatar();
 
 	UFUNCTION(BlueprintNativeEvent)
 	int32 GetPlayerLevel();

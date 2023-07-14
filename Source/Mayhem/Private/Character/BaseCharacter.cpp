@@ -44,6 +44,7 @@ void ABaseCharacter::MulticastHandleDeath_Implementation() //Multicast functions
 	GetMesh()->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Dissolve();
+	bDead = true;
 }
 
 void ABaseCharacter::BeginPlay()
@@ -55,6 +56,16 @@ void ABaseCharacter::BeginPlay()
 FVector ABaseCharacter::GetCombatSocketLocation_Implementation()
 {
 	return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
+}
+
+bool ABaseCharacter::IsDead_Implementation() const
+{
+	return bDead;
+}
+
+AActor* ABaseCharacter::GetAvatar_Implementation()
+{
+	return this;
 }
 
 void ABaseCharacter::InitAbilityActorInfo()
