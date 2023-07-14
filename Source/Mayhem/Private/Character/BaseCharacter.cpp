@@ -52,7 +52,7 @@ void ABaseCharacter::BeginPlay()
 	
 }
 
-FVector ABaseCharacter::GetCombatSocketLocation()
+FVector ABaseCharacter::GetCombatSocketLocation_Implementation()
 {
 	return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 }

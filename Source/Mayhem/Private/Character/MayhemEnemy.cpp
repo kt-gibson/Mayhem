@@ -48,7 +48,7 @@ void AMayhemEnemy::BeginPlay()
 	Super::BeginPlay();
 	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
 	InitAbilityActorInfo();
-	UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(this, AbilitySystemComponent);
+	UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(this, AbilitySystemComponent, CharacterClass);
 
 	//Set the widget controller
 	if (UMayhemUserWidget* MayhemUserWidget = Cast<UMayhemUserWidget>(HealthBar->GetUserWidgetObject()))
@@ -110,4 +110,14 @@ void AMayhemEnemy::Die()
 {
 	SetLifeSpan(LifeSpan);
 	Super::Die();
+}
+
+void AMayhemEnemy::SetCombatTarget_Implementation(AActor* InCombatTarget)
+{
+	CombatTarget = InCombatTarget;
+}
+
+AActor* AMayhemEnemy::GetCombatTarget_Implementation() const
+{
+	return CombatTarget;
 }

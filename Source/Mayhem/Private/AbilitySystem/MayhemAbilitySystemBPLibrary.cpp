@@ -7,6 +7,7 @@
 #include "Player/MayhemPlayerState.h"
 #include "UI/WidgetController/MayhemWidgetController.h" //Widget controller will likely be used here for various UI related functions. It also has an include for ASC
 #include "MayhemAbilityTypes.h"
+#include "Interaction/CombatInterface.h"
 
 //This function will initialize default attributes (health, etc) to an actor
 void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC)
@@ -22,16 +23,30 @@ void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* W
 	//TODO: Apply any relevant secondary or other attributes if they are later implemented
 }
 
-void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC)
+void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC, ECharacterClass CharacterClass)
 {
 	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
 	if (MayhemGM == nullptr) return;
 
+	//Give common abilities
 	UCharacterClassInfo* CharacterClassInfo = MayhemGM->CharacterClassInfo;
+	if (CharacterClassInfo == nullptr) return;
+
 	for (TSubclassOf<UGameplayAbility> AbilityClass : CharacterClassInfo->CommonAbilities)
 	{
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1);
 		ASC->GiveAbility(AbilitySpec);
+	}
+
+	//Give startup abilities
+	const FCharacterClassDefaultInfo& DefaultInfo = CharacterClassInfo->GetClassDefaultInfo(CharacterClass);
+	for (TSubclassOf<UGameplayAbility> AbilityClass : DefaultInfo.StartupAbilities)
+	{
+		if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(ASC->GetAvatarActor()))
+		{
+			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, CombatInterface->GetPlayerLevel()); //This might break as I haven't implemented GetPlayerLevel
+			ASC->GiveAbility(AbilitySpec);
+		}
 	}
 }
 

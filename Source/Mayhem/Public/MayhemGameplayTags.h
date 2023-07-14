@@ -44,6 +44,8 @@ public:
 	FGameplayTag Damage_Lightning;
 	FGameplayTag Damage_Poison;
 
+	FGameplayTag Abilities_Attack;
+
 	TMap<FGameplayTag, FGameplayTag> DamageTypesToResistances;
 
 	FGameplayTag Effects_HitReact;

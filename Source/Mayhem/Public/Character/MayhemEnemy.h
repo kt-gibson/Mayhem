@@ -6,6 +6,7 @@
 #include "Character/BaseCharacter.h"
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AbilitySystem/Data/CharacterClassInfo.h"
+#include "Interaction/EnemyInterface.h"
 #include "MayhemEnemy.generated.h"
 
 class UWidgetComponent;
@@ -16,7 +17,7 @@ class AMayhemAIController;
  * 
  */
 UCLASS()
-class MAYHEM_API AMayhemEnemy : public ABaseCharacter
+class MAYHEM_API AMayhemEnemy : public ABaseCharacter, public IEnemyInterface
 {
 	GENERATED_BODY()
 
@@ -25,6 +26,8 @@ public:
 	virtual void PossessedBy(AController* NewController) override;
 	void HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
 	virtual void Die() override;
+	virtual void SetCombatTarget_Implementation(AActor* InCombatTarget) override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
+	virtual AActor* GetCombatTarget_Implementation() const override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 
 	//Health delegate variables
 	UPROPERTY(BlueprintAssignable)
@@ -38,6 +41,8 @@ public:
 	float BaseWalkSpeed = 250.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	float LifeSpan = 5.f;
+	UPROPERTY(BlueprintReadWrite, Category = "Combat")
+	TObjectPtr<AActor> CombatTarget;
 
 protected:
 	virtual void BeginPlay() override;

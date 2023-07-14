@@ -23,44 +23,40 @@ void UMayhemProjectileSpell::SpawnProjectile()
 	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
 	if (!bIsServer) return;
 
-	ICombatInterface* CombatInterface = Cast<ICombatInterface>(GetAvatarActorFromActorInfo()); //GetAvatarActorFromActorInfo taken from GAS
-	if (CombatInterface)
+	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(GetAvatarActorFromActorInfo()); //Need to use Execute_ because this is BlueprintNativeEvent //GetAvatarActorFromActorInfo taken from GAS
+
+	FTransform SpawnTransform;
+	SpawnTransform.SetLocation(SocketLocation);
+	FRotator Rotation;
+	TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
+	SpawnTransform.SetRotation(Rotation.Quaternion()); //Set the spawn transform rotation
+
+	AMayhemProjectile* Projectile = GetWorld()->SpawnActorDeferred<AMayhemProjectile>(ProjectileClass,
+		SpawnTransform,
+		GetOwningActorFromActorInfo(),
+		Cast<APawn>(GetOwningActorFromActorInfo()),
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn); //Spawn deferred is super useful when needing to apply attributes (eg. gameplay effects) before actually spawning the actor
+
+	//Give projectile a gameplay effect spec for causing damage
+	const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
+	const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
+
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+
+	//Loop through damage types
+	for (auto& Pair : DamageTypes)
 	{
-		const FVector SocketLocation = CombatInterface->GetCombatSocketLocation();
-
-		FTransform SpawnTransform;
-		SpawnTransform.SetLocation(SocketLocation);
-		FRotator Rotation;
-		TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
-		SpawnTransform.SetRotation(Rotation.Quaternion()); //Set the spawn transform rotation
-
-		AMayhemProjectile* Projectile = GetWorld()->SpawnActorDeferred<AMayhemProjectile>(ProjectileClass,
-			SpawnTransform,
-			GetOwningActorFromActorInfo(),
-			Cast<APawn>(GetOwningActorFromActorInfo()),
-			ESpawnActorCollisionHandlingMethod::AlwaysSpawn); //Spawn deferred is super useful when needing to apply attributes (eg. gameplay effects) before actually spawning the actor
-
-		//Give projectile a gameplay effect spec for causing damage
-		const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
-		const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
-		
-		const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
-
-		//Loop through damage types
-		for (auto& Pair : DamageTypes)
-		{
-			const float ScaledDamage = Pair.Value.GetValueAtLevel(GetAbilityLevel());
-			UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, Pair.Key, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
-		}
-
-		//const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
-		//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("FireBolt Damage: %f"), ScaledDamage));
-		//UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Damage, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
-		
-		Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
-
-		Projectile->FinishSpawning(SpawnTransform);
+		const float ScaledDamage = Pair.Value.GetValueAtLevel(GetAbilityLevel());
+		UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, Pair.Key, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
 	}
+
+	//const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
+	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("FireBolt Damage: %f"), ScaledDamage));
+	//UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Damage, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
+
+	Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
+
+	Projectile->FinishSpawning(SpawnTransform);
 }
 
 /*	This function will send a ray trace to center screen and create a vector between socket location and screen center.This will get the rotation needed for spawning a projectile.
