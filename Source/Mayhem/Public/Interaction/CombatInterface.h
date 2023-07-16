@@ -4,9 +4,22 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
+#include "GameplayTagContainer.h"
 #include "CombatInterface.generated.h"
 
 class UAnimMontage;
+
+USTRUCT(BlueprintType)
+struct FTaggedMontage
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UAnimMontage* Montage = nullptr;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	FGameplayTag MontageTag;
+};
 
 // This class does not need to be modified.
 UINTERFACE(MinimalAPI, BlueprintType)
@@ -28,7 +41,7 @@ class MAYHEM_API ICombatInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	FVector GetCombatSocketLocation(); //Note - going to have two combat sockets so might do this in two functions or as an array
+	FVector GetCombatSocketLocation(const FGameplayTag& MontageTag); //Note - going to have two combat sockets so might do this in two functions or as an array
 
 	virtual void Die() = 0; //This notation indicates that a function MUST be implemented by any classes inheriting from ICombatInterface
 
@@ -46,4 +59,7 @@ public:
 
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable) //Means we don't have to mark this function as virtual - it's done my the compiler. Also exposes to blueprint
 	UAnimMontage* GetHitReactMontage(); //This is overridden in base character
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	TArray<FTaggedMontage> GetAttackMontages();
 };

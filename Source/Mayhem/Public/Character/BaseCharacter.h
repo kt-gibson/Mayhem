@@ -40,11 +40,15 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	virtual void MulticastHandleDeath(); //Likely not needed since I'm making SP but will follow the template
 
-	//Combat Interface Function
-	virtual FVector GetCombatSocketLocation_Implementation() override;
+	//Combat Interface Functions
+	virtual FVector GetCombatSocketLocation_Implementation(const FGameplayTag& MontageTag) override;
 	virtual bool IsDead_Implementation() const override;
 	virtual AActor* GetAvatar_Implementation() override;
 	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
+	virtual TArray<FTaggedMontage> GetAttackMontages_Implementation() override;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	TArray<FTaggedMontage> AttackMontages;
 
 protected:
 	//Functions
@@ -62,8 +66,11 @@ protected:
 	UPROPERTY()
 	TObjectPtr<UAttributeSet> AttributeSet; //This is the attribute set that child classes need to inherit
 
-	//UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
-	//TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	FName WeaponSocketName;
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	FName LeftHandSocketName;

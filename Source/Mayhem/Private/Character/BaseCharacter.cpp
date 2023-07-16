@@ -6,6 +6,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "Mayhem/Mayhem.h"
 #include "Components/CapsuleComponent.h"
+#include "Mayhem/Public/MayhemGameplayTags.h"
 
 ABaseCharacter::ABaseCharacter()
 {
@@ -26,6 +27,11 @@ UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
 UAnimMontage* ABaseCharacter::GetHitReactMontage_Implementation()
 {
 	return HitReactMontage;
+}
+
+TArray<FTaggedMontage> ABaseCharacter::GetAttackMontages_Implementation()
+{
+	return AttackMontages;
 }
 
 void ABaseCharacter::Die()
@@ -53,9 +59,25 @@ void ABaseCharacter::BeginPlay()
 	
 }
 
-FVector ABaseCharacter::GetCombatSocketLocation_Implementation()
+FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTag& MontageTag)
 {
-	return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
+	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("MontageTag: %s"), *MontageTag.GetTagName().ToString()));
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+	//return GetMesh()->GetSocketLocation(RightHandSocketName);
+	/*if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().Montage_Attack_Weapon) && IsValid(Weapon))
+	{
+		return GetMesh()->GetSocketLocation(WeaponSocketName); //Currently only using right hand for spawning projectiles. This is for testing
+	}*/
+	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().Montage_Attack_LeftHand))
+	{
+		return GetMesh()->GetSocketLocation(LeftHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
+	}
+	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().Montage_Attack_RightHand))
+	{
+		return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
+	}
+
+	return FVector();
 }
 
 bool ABaseCharacter::IsDead_Implementation() const
