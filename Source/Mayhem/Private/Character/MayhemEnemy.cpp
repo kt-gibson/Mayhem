@@ -109,6 +109,10 @@ void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewC
 void AMayhemEnemy::Die()
 {
 	SetLifeSpan(LifeSpan);
+	if (MayhemAIController)
+	{
+		MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);
+	}
 	Super::Die();
 }
 

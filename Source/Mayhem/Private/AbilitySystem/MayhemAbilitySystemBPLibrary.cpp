@@ -44,7 +44,7 @@ void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldCon
 	{
 		if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(ASC->GetAvatarActor()))
 		{
-			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, CombatInterface->GetPlayerLevel()); //This might break as I haven't implemented GetPlayerLevel
+			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass/*, CombatInterface->GetPlayerLevel()*/); //Note: Should use Execute_GetPlayer here. Currently breaks so letting it default to 1
 			ASC->GiveAbility(AbilitySpec);
 		}
 	}

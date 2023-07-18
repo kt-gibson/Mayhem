@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
+#include "Interaction/CombatInterface.h"
 #include "MayhemDamageGameplayAbility.generated.h"
 
 /**
@@ -19,6 +20,9 @@ public:
 	void CauseDamage(AActor* TargetActor);
 	
 protected:
+	UFUNCTION(BlueprintPure)
+	FTaggedMontage GetRandomTaggedMontageFromArray(const TArray<FTaggedMontage>& TaggedMontages) const;
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TSubclassOf<UGameplayEffect> DamageEffectClass;
 

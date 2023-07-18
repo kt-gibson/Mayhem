@@ -8,6 +8,7 @@
 #include "Mayhem/Mayhem.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 AMayhemProjectile::AMayhemProjectile()
 {
@@ -73,7 +74,11 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
 	//LoopingSoundComponent->Stop();
 	//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE SPHERE OVERLAP - CHECKING COLLISION"));
-	if (HasAuthority() && OtherActor && !OtherActor->ActorHasTag(TEXT("Player"))) //This gets around spawning the projectile and it immediately colliding with player
+	if (DamageEffectSpecHandle.Data.IsValid() && DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser() == OtherActor) return;
+
+	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser(), OtherActor)) return;
+
+	if (HasAuthority() /* && OtherActor && !OtherActor->ActorHasTag(TEXT("Player"))*/) //This gets around spawning the projectile and it immediately colliding with player
 	{
 		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE DESTROY BLOCK"));
 		//Play hit particles at impact location
