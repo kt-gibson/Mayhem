@@ -34,6 +34,19 @@ TArray<FTaggedMontage> ABaseCharacter::GetAttackMontages_Implementation()
 	return AttackMontages;
 }
 
+FTaggedMontage ABaseCharacter::GetTaggedMontageByTag_Implementation(const FGameplayTag& MontageTag)
+{
+	for (FTaggedMontage TaggedMontage : AttackMontages)
+	{
+		if (TaggedMontage.MontageTag == MontageTag)
+		{
+			return TaggedMontage;
+		}
+	}
+
+	return FTaggedMontage();
+}
+
 void ABaseCharacter::Die()
 {
 	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);
@@ -68,11 +81,11 @@ FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTa
 	{
 		return GetMesh()->GetSocketLocation(WeaponSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}*/
-	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().Montage_Attack_LeftHand))
+	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_LeftHand))
 	{
 		return GetMesh()->GetSocketLocation(LeftHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}
-	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().Montage_Attack_RightHand))
+	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_RightHand))
 	{
 		return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}

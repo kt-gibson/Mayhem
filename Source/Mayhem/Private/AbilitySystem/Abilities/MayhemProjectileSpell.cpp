@@ -26,7 +26,7 @@ void UMayhemProjectileSpell::SpawnProjectile()
 	//Note - currently hard coding right hand attacks since this is used by player. This will need to change once ranged enemies are being created
 	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(
 		GetAvatarActorFromActorInfo(),
-		FMayhemGameplayTags::Get().Montage_Attack_RightHand); //Need to use Execute_ because this is BlueprintNativeEvent //GetAvatarActorFromActorInfo taken from GAS
+		FMayhemGameplayTags::Get().CombatSocket_RightHand); //Need to use Execute_ because this is BlueprintNativeEvent //GetAvatarActorFromActorInfo taken from GAS
 
 	FTransform SpawnTransform;
 	SpawnTransform.SetLocation(SocketLocation);
