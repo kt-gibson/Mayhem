@@ -44,7 +44,7 @@ class MAYHEM_API ICombatInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
-	FVector GetCombatSocketLocation(const FGameplayTag& MontageTag); //Note - going to have two combat sockets so might do this in two functions or as an array
+	FVector GetCombatSocketLocation(const FGameplayTag& SocketTag); //Note - going to have two combat sockets so might do this in two functions or as an array
 
 	virtual void Die() = 0; //This notation indicates that a function MUST be implemented by any classes inheriting from ICombatInterface
 

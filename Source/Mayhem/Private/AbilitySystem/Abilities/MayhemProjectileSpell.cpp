@@ -17,7 +17,7 @@ void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 }
 
 //This function will spawn a projectile and angle it towards the center screen using a ray trace. It is blueprint callable for use with anim notifies
-void UMayhemProjectileSpell::SpawnProjectile()
+void UMayhemProjectileSpell::SpawnProjectile()//Refactor - Include param for whether player is spawning, also either need socket location or socket tag, Need a combat target too for AI
 {
 	//const bool bIsServer = HasAuthority(&ActivationInfo); //This will be true in SP - Since I migrated the below code from Acivate Ability need a new way to get authority info
 	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();

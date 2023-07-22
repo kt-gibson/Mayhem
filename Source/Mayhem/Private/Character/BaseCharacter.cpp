@@ -72,7 +72,7 @@ void ABaseCharacter::BeginPlay()
 	
 }
 
-FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTag& MontageTag)
+FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag)
 {
 	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("MontageTag: %s"), *MontageTag.GetTagName().ToString()));
 	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
@@ -81,11 +81,11 @@ FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTa
 	{
 		return GetMesh()->GetSocketLocation(WeaponSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}*/
-	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_LeftHand))
+	if (SocketTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_LeftHand))
 	{
 		return GetMesh()->GetSocketLocation(LeftHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}
-	if (MontageTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_RightHand))
+	if (SocketTag.MatchesTagExact(FMayhemGameplayTags::Get().CombatSocket_RightHand))
 	{
 		return GetMesh()->GetSocketLocation(RightHandSocketName); //Currently only using right hand for spawning projectiles. This is for testing
 	}
