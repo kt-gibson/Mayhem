@@ -74,10 +74,11 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
 	//LoopingSoundComponent->Stop();
 	//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE SPHERE OVERLAP - CHECKING COLLISION"));
+	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("MontageTag: %s"), *OtherActor->GetName()));
 	if (DamageEffectSpecHandle.Data.IsValid() && DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser() == OtherActor) return;
 
 	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser(), OtherActor)) return;
-
+	
 	if (HasAuthority() /* && OtherActor && !OtherActor->ActorHasTag(TEXT("Player"))*/) //This gets around spawning the projectile and it immediately colliding with player
 	{
 		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE DESTROY BLOCK"));

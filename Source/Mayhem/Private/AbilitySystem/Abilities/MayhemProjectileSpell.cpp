@@ -17,7 +17,7 @@ void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 }
 
 //This function will spawn a projectile and angle it towards the center screen using a ray trace. It is blueprint callable for use with anim notifies
-void UMayhemProjectileSpell::SpawnProjectile()//Refactor - Include param for whether player is spawning, also either need socket location or socket tag, Need a combat target too for AI
+void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool bIsPlayer, const FVector& TargetLocation)//Refactor - Include param for whether player is spawning, also either need socket location or socket tag, Need a combat target too for AI
 {
 	//const bool bIsServer = HasAuthority(&ActivationInfo); //This will be true in SP - Since I migrated the below code from Acivate Ability need a new way to get authority info
 	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
@@ -26,12 +26,17 @@ void UMayhemProjectileSpell::SpawnProjectile()//Refactor - Include param for whe
 	//Note - currently hard coding right hand attacks since this is used by player. This will need to change once ranged enemies are being created
 	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(
 		GetAvatarActorFromActorInfo(),
-		FMayhemGameplayTags::Get().CombatSocket_RightHand); //Need to use Execute_ because this is BlueprintNativeEvent //GetAvatarActorFromActorInfo taken from GAS
+		//FMayhemGameplayTags::Get().CombatSocket_RightHand
+		SocketTag); //Need to use Execute_ because this is BlueprintNativeEvent //GetAvatarActorFromActorInfo taken from GAS
+
+	FRotator Rotation;
+	if (bIsPlayer)
+		TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
+	else
+		Rotation = (TargetLocation - SocketLocation).Rotation();
 
 	FTransform SpawnTransform;
 	SpawnTransform.SetLocation(SocketLocation);
-	FRotator Rotation;
-	TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
 	SpawnTransform.SetRotation(Rotation.Quaternion()); //Set the spawn transform rotation
 
 	AMayhemProjectile* Projectile = GetWorld()->SpawnActorDeferred<AMayhemProjectile>(ProjectileClass,
