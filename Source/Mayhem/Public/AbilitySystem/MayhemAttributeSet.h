@@ -47,11 +47,12 @@ struct FEffectProperties
 	ACharacter* TargetCharacter = nullptr;
 };
 
-// typedef is specific to the FGameplayAttribute() signature, but TStaticFunPtr is generic to any signature chosen
+// typedef is specific to the FGameplayAttribute() signature, but TStaticFuncPtr is generic to any signature chosen
 //typedef TBaseStaticDelegateInstance<FGameplayAttribute(), FDefaultDelegateUserPolicy>::FFuncPtr FAttributeFuncPtr;
 //Note: This is used to map tags to attributes
-template<class T>
-using TStaticFuncPtr = typename TBaseStaticDelegateInstance<T, FDefaultDelegateUserPolicy>::FFuncPtr;
+template<class T> //This creates a template T of generic class type
+//This creates an alias for the delegate called TStaticFuncPtr - typename TBaseStaticDelegateInstance is the UE syntax to alias this delegate function
+using TStaticFuncPtr = typename TBaseStaticDelegateInstance<T, FDefaultDelegateUserPolicy>::FFuncPtr; //This line creates a function pointer
 
 /**
  *	UMayhemAttributeSet
@@ -70,7 +71,7 @@ public:
 	virtual void PreAttributeChange(const FGameplayAttribute& Attribute, float& NewValue) override;
 	virtual void PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data) override;
 
-	TMap<FGameplayTag, TStaticFuncPtr<FGameplayAttribute()>> TagsToAttributes; //Note: This is used to map tags to attributes
+	TMap<FGameplayTag, TStaticFuncPtr<FGameplayAttribute()>> TagsToAttributes; //Note: This is used to map tags to a static function pointer, which is defined in constructor as attribute accessors
 
 	//Core attributes (Health / Resource)
 

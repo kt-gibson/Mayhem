@@ -20,11 +20,18 @@ UMayhemAttributeSet::UMayhemAttributeSet()
 	//InitMaxChaos(100.f);
 	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get(); //Get the static reference to GameplayTags singleton
 
+	//Map tags to their respective getter functions. Tags to attributes is defined as a key / value pair where the value is a delegate function pointer
 	//Map resistance tags
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_FireResist, GetFireResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_ColdResist, GetColdResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_LightningResist, GetLightningResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_PoisonResist, GetPoisonResistAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitResist, GetCriticalHitResistAttribute);
+
+	//Map damage tags
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitChance, GetCriticalHitChanceAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitDamage, GetCriticalHitDamageAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_SpellPenetration, GetSpellPenetrationAttribute);
 }
 
 //This function registers variables for replication

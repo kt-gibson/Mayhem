@@ -4,6 +4,7 @@
 #include "UI/HUD/MayhemHUD.h"
 #include "UI/Widget/MayhemUserWidget.h"
 #include "UI/WidgetController/OverlayWidgetController.h"
+#include "UI/WidgetController/AttributeMenuWidgetController.h"
 
 //Purpose of this function is to either return the overlay widget controller if it's set, or initialize it if it's null
 //This is basically a singleton, meaning that only one overlay controller can exist
@@ -16,10 +17,19 @@ UOverlayWidgetController* AMayhemHUD::GetOverlayWidgetController(const FWidgetCo
 
 		//Now that the controller params are set it's safe to bind the callbacks
 		OverlayWidgetController->BindCallbacksToDependencies();
-
-		return OverlayWidgetController;
 	}
 	return OverlayWidgetController;
+}
+
+UAttributeMenuWidgetController* AMayhemHUD::GetAttributeMenuWidgetController(const FWidgetControllerParams& WCParams)
+{
+	if (AttributeMenuWidgetController == nullptr)
+	{
+		AttributeMenuWidgetController = NewObject<UAttributeMenuWidgetController>(this, AttributeMenuWidgetControllerClass);
+		AttributeMenuWidgetController->SetWidgetControllerParams(WCParams);
+		AttributeMenuWidgetController->BindCallbacksToDependencies();
+	}
+	return AttributeMenuWidgetController;
 }
 
 //Purpose of this function is to construct the overlay, the widget controller, and sets all the relevant HUD controllers to link up MVC

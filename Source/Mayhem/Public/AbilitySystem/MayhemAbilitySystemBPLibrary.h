@@ -8,6 +8,8 @@
 #include "MayhemAbilitySystemBPLibrary.generated.h"
 
 class UAbilitySystemComponent;
+class UOverlayWidgetController;
+class UAttributeMenuWidgetController;
 
 /**
  *	UMayhemAbilitySystemBPLibrary
@@ -21,6 +23,11 @@ class MAYHEM_API UMayhemAbilitySystemBPLibrary : public UBlueprintFunctionLibrar
 	
 
 public:
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController") //BlueprintPure - no execution pins, just does its logic
+	static UOverlayWidgetController* GetOverlayWidgetController(const UObject* WorldContextObject); //Static functions don't have any world context so need one passed in.
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController")
+	static UAttributeMenuWidgetController* GetAttributeMenuWidgetController(const UObject* WorldContextObject);
+	
 	UFUNCTION(BlueprintCallable, Category="MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
 	static void InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC);
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")

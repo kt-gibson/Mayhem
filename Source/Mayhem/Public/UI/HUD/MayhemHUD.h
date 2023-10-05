@@ -10,6 +10,7 @@ class UMayhemUserWidget;
 class UOverlayWidgetController;
 class UAbilitySystemComponent;
 class UAttributeSet;
+class UAttributeMenuWidgetController;
 struct FWidgetControllerParams;
 
 /**
@@ -21,10 +22,9 @@ class MAYHEM_API AMayhemHUD : public AHUD
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY()
-	TObjectPtr<UMayhemUserWidget> OverlayWidget;
 
 	UOverlayWidgetController* GetOverlayWidgetController(const FWidgetControllerParams& WCParams);
+	UAttributeMenuWidgetController* GetAttributeMenuWidgetController(const FWidgetControllerParams& WCParams);
 
 	void InitOverlay(APlayerState* PS, UAbilitySystemComponent* ASC, UAttributeSet* AS);
 
@@ -32,6 +32,9 @@ protected:
 	
 
 private:
+	UPROPERTY()
+	TObjectPtr<UMayhemUserWidget> OverlayWidget;
+	
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UMayhemUserWidget> OverlayWidgetClass;
 
@@ -41,4 +44,8 @@ private:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UOverlayWidgetController> OverlayWidgetControllerClass; //Needed by NewObject call
 
+	UPROPERTY()
+	TObjectPtr<UAttributeMenuWidgetController> AttributeMenuWidgetController;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<UAttributeMenuWidgetController> AttributeMenuWidgetControllerClass;
 };

@@ -8,6 +8,40 @@
 #include "UI/WidgetController/MayhemWidgetController.h" //Widget controller will likely be used here for various UI related functions. It also has an include for ASC
 #include "MayhemAbilityTypes.h"
 #include "Interaction/CombatInterface.h"
+#include "UI/HUD/MayhemHUD.h"
+
+//This function gets the Overlay widget controller. This will allow for hookup to the attribute set
+UOverlayWidgetController* UMayhemAbilitySystemBPLibrary::GetOverlayWidgetController(const UObject* WorldContextObject)
+{
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(WorldContextObject, 0))
+	{
+		if (AMayhemHUD* MayhemHUD = Cast<AMayhemHUD>(PC->GetHUD()))
+		{
+			AMayhemPlayerState* PS = PC->GetPlayerState<AMayhemPlayerState>();
+			UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent();
+			UAttributeSet* AS = PS->GetAttributeSet();
+			const FWidgetControllerParams WidgetControllerParams(PS, ASC, AS);
+			return MayhemHUD->GetOverlayWidgetController(WidgetControllerParams);
+		}
+	}
+	return nullptr; //Was unable to retrieve the widget controller, just return nullptr
+}
+
+UAttributeMenuWidgetController* UMayhemAbilitySystemBPLibrary::GetAttributeMenuWidgetController(const UObject* WorldContextObject)
+{
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(WorldContextObject, 0))
+	{
+		if (AMayhemHUD* MayhemHUD = Cast<AMayhemHUD>(PC->GetHUD()))
+		{
+			AMayhemPlayerState* PS = PC->GetPlayerState<AMayhemPlayerState>();
+			UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent();
+			UAttributeSet* AS = PS->GetAttributeSet();
+			const FWidgetControllerParams WidgetControllerParams(PS, ASC, AS);
+			return MayhemHUD->GetAttributeMenuWidgetController(WidgetControllerParams);
+		}
+	}
+	return nullptr; //Was unable to retrieve the widget controller, just return nullptr
+}
 
 //This function will initialize default attributes (health, etc) to an actor
 void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC)
