@@ -2,6 +2,7 @@
 
 
 #include "AbilitySystem/Data/AbilityInfo.h"
+#include "Mayhem/MayhemLogChannels.h"
 
 //This function will iterate through all tags in the AbilityInformation array and attempt to find and return the exact tag match
 //If bLogNotFound is set to true and nothing is found it will log an error message
@@ -17,7 +18,7 @@ FMayhemAbilityInfo UAbilityInfo::FindAbilityInfoForTag(const FGameplayTag& Abili
 
 	if (bLogNotFound)
 	{
-		//UE_LOG(LogTemp, )
+		UE_LOG(LogMayhem, Error, TEXT("Can't find info for the AbilityTag [%s] on AbilityInfo [%s]"), *AbilityTag.ToString(), *GetNameSafe(this));
 	}
 
 	return FMayhemAbilityInfo();

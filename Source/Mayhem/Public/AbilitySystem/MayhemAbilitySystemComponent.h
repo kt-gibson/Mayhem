@@ -6,6 +6,9 @@
 #include "AbilitySystemComponent.h"
 #include "MayhemAbilitySystemComponent.generated.h"
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FAbilitiesGiven, UMayhemAbilitySystemComponent*); //Delegate broadcast when abilities are given to actor
+DECLARE_DELEGATE_OneParam(FForEachAbility, const FGameplayAbilitySpec&); //Delegate used inside a loop from function ForEachAbility to broadcast ability info for each ability
+
 /**
  *	UMayhemAbilitySystemComponent
  * 
@@ -22,12 +25,19 @@ class MAYHEM_API UMayhemAbilitySystemComponent : public UAbilitySystemComponent
 	GENERATED_BODY()
 
 public:
+	FAbilitiesGiven AbilitiesGivenDelegate;
+
 	void AbilityActorInfoSet();
 
 	void AddCharacterAbilities(const TArray<TSubclassOf<UGameplayAbility>>& StartupAbilities);
+	bool bStartupAbilitiesGiven = false;
 
 	void AbilityInputTagHeld(const FGameplayTag& InputTag);
 	void AbilityInputTagReleased(const FGameplayTag& InputTag);
+	void ForEachAbility(const FForEachAbility& Delegate);
+
+	static FGameplayTag GetAbilityTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
+	static FGameplayTag GetInputTagFromSpec(const FGameplayAbilitySpec& AbilitySpec);
 	
 protected:
 	void EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle);

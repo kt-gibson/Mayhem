@@ -36,7 +36,12 @@ public:
 	FGameplayTag Attributes_Secondary_SpellPenetration;
 	
 	//Input Attributes
+	FGameplayTag InputTag_LMB;
 	FGameplayTag InputTag_RMB;
+	FGameplayTag InputTag_1;
+	FGameplayTag InputTag_2;
+	FGameplayTag InputTag_3;
+	FGameplayTag InputTag_4;
 
 	FGameplayTag Damage;
 	FGameplayTag Damage_Fire;
@@ -45,6 +50,7 @@ public:
 	FGameplayTag Damage_Poison;
 
 	FGameplayTag Abilities_Attack;
+	FGameplayTag Abilities_Fire_Firebolt;
 
 	FGameplayTag CombatSocket_Weapon;
 	FGameplayTag CombatSocket_RightHand;

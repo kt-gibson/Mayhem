@@ -12,12 +12,15 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Attributes_Core_MaxHealth = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Core.MaxHealth"),
 		FString("Maximum health value"));
+
 	GameplayTags.Attributes_Core_MaxChaos = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Core.MaxChaos"),
 		FString("Maximum chaos value"));
+
 	GameplayTags.Attributes_Core_Health = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Core.Health"),
 		FString("Current health value"));
+
 	GameplayTags.Attributes_Core_Chaos = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Core.Chaos"),
 		FString("Current chaos value"));
@@ -26,35 +29,62 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Attributes_Secondary_CriticalHitChance = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.CriticalHitChance"),
 		FString("Chance a character has to score a critical hit."));
+
 	GameplayTags.Attributes_Secondary_CriticalHitDamage = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.CriticalHitDamage"),
 		FString("Amount of damage done on a critical hit."));
+
 	GameplayTags.Attributes_Secondary_CriticalHitResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.CriticalHitResist"),
 		FString("Value that reduces the chance of scoring a critical hit."));
+
 	GameplayTags.Attributes_Secondary_SpellPenetration = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.SpellPenetration"),
 		FString("Amount of damage that ignores resistances."));
 
 	//Input Tags
+	GameplayTags.InputTag_LMB = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.LMB"),
+		FString("Tag for left mouse button"));
+
 	GameplayTags.InputTag_RMB = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.RMB"),
 		FString("Tag for right mouse button"));
+
+	GameplayTags.InputTag_1 = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.1"),
+		FString("Tag for 1 key"));
+
+	GameplayTags.InputTag_2 = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.2"),
+		FString("Tag for 2 key"));
+
+	GameplayTags.InputTag_3 = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.3"),
+		FString("Tag for 3 key"));
+
+	GameplayTags.InputTag_4 = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.4"),
+		FString("Tag for 4 key"));
 
 	//Damage Tags
 	GameplayTags.Damage = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage"),
 		FString("Damage"));
+
 	//Damage Types
 	GameplayTags.Damage_Fire = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage.Fire"),
 		FString("Fire damage type"));
+
 	GameplayTags.Damage_Cold = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage.Cold"),
 		FString("Cold damage type"));
+
 	GameplayTags.Damage_Lightning = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage.Lightning"),
 		FString("Lightning damage type"));
+
 	GameplayTags.Damage_Poison = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage.Poison"),
 		FString("Poison damage type"));
@@ -63,12 +93,15 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Attributes_Secondary_FireResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.FireResist"),
 		FString("Reduces fire based damage.")); //Retrieve the gameplay tags manager to add any desired tags
+
 	GameplayTags.Attributes_Secondary_ColdResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.ColdResist"),
 		FString("Reduces cold based damage."));
+
 	GameplayTags.Attributes_Secondary_LightningResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.LightningResist"),
 		FString("Reduces lightning based damage."));
+
 	GameplayTags.Attributes_Secondary_PoisonResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Attributes.Secondary.PoisonResist"),
 		FString("Reduces poison based damage."));
@@ -88,6 +121,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Attack = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Attack"),
 		FString("Attack ability tag"));
+
+	GameplayTags.Abilities_Fire_Firebolt = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Fire.Firebolt"),
+		FString("Firebolt ability tag"));
 
 	//Combat Sockets
 	GameplayTags.CombatSocket_Weapon = UGameplayTagsManager::Get().AddNativeGameplayTag(

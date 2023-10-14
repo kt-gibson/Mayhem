@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
+#include "Mayhem/MayhemLogChannels.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -23,6 +24,8 @@ void UMayhemAbilitySystemComponent::AddCharacterAbilities(const TArray<TSubclass
 		}
 		//GiveAbilityAndActivateOnce(AbilitySpec);
 	}
+	bStartupAbilitiesGiven = true;
+	AbilitiesGivenDelegate.Broadcast(this); //Once abilities are given broadcast them so overlay widget controller can access and push to UI
 }
 
 //This function tries to activate an ability if the associated input is held. It serves as an input component handler
@@ -57,8 +60,49 @@ void UMayhemAbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& 
 	}
 }
 
+void UMayhemAbilitySystemComponent::ForEachAbility(const FForEachAbility& Delegate)
+{
+	FScopedAbilityListLock ActiveScopeLock(*this); //This statement locks the ASC in case changes are pending so that the loop can do its thing without changes being applied
+	for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+	{
+		if (!Delegate.ExecuteIfBound(AbilitySpec))
+		{
+			UE_LOG(LogMayhem, Error, TEXT("Failed to execute delegate in %hs"), __FUNCTION__);//%hs and __FUNCTION__ tells system to log function name we're currently in
+		}
+	}
+}
+
+//This function will take an ability spec and attempt to retrieve the ability tag from the tag hierarchy
+FGameplayTag UMayhemAbilitySystemComponent::GetAbilityTagFromSpec(const FGameplayAbilitySpec& AbilitySpec)
+{
+	if (AbilitySpec.Ability)
+	{
+		for (FGameplayTag Tag : AbilitySpec.Ability.Get()->AbilityTags)
+		{
+			if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag(FName("Abilities"))))
+			{
+				return Tag;
+			}
+		}
+	}
+	return FGameplayTag();
+}
+
+FGameplayTag UMayhemAbilitySystemComponent::GetInputTagFromSpec(const FGameplayAbilitySpec& AbilitySpec)
+{
+	for (FGameplayTag Tag : AbilitySpec.DynamicAbilityTags)
+	{
+		if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag(FName("InputTag"))))
+		{
+			return Tag;
+		}
+	}
+
+	return FGameplayTag();
+}
+
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality
 void UMayhemAbilitySystemComponent::EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle)
 {
-	GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Blue, FString("Effect Applied!")); //Note: Left off at 6.7
+	//GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Blue, FString("Effect Applied!")); //Note: Left off at 6.7
 }

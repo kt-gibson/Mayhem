@@ -3,6 +3,7 @@
 
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
 
 void UOverlayWidgetController::BroadcastInitialValues()
 {
@@ -49,6 +50,49 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 			OnMaxChaosChanged.Broadcast(Data.NewValue);
 		}
 	); //Converting from AddUObject to AddLambda
+
+	//MUST cast generic ASC to Mayhem ASC so that the delegate can be accessed
+	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent))
+	{
+		//What this block is doing is handling is two scenarios
+		//1. Startup abilities have been given and broadcasts delegate before MayhemASC is bound
+		//2. Abilities haven't been given yet and delegate needs to be bound
+		//Basically we're not sure what order of the above two will happen at runtime.
+		if (MayhemASC->bStartupAbilitiesGiven) //Abilities given first and it's too late to bind. Simply call the function directly
+		{
+			OnInitializeStartupAbilities(MayhemASC);
+		}
+		else //Abilities have NOT been given yet - bind the delegate function so that when they are given the listener will already be set up
+		{
+			MayhemASC->AbilitiesGivenDelegate.AddUObject(this, &UOverlayWidgetController::OnInitializeStartupAbilities); //Bind local function to Mayhem ASC delegate (AddUObject used since this is just a multicast delegate
+		}
+	}
+}
+
+void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystemComponent* MayhemAbilitySystemComponent)
+{
+	if (!MayhemAbilitySystemComponent->bStartupAbilitiesGiven) return;
+
+	FForEachAbility BroadcastDelegate; //Delegate that will be invoked when ForEachAbility function is called
+	//This anonymous function takes the Ability Spec as a param and builds the Ability Info for each ability
+	/*Order of execution is as follows(this is a bit abstract)
+	* 1. Broadcast Delegate of delegate type FForEachAbility is declared (definition in MayhemAbilitySystemComponent
+	* 2. Bind a lambda function to BroadcastDelegate that gets the AbilityInfo using the parent function MayhemASC and an AbilitySpec provided by receiver of this delegate (MayhemAbilitySystemComponent in this example)
+	* 3. lambda function will then broadcast the ability info delegate to any listeners using the Info param built
+	* 
+	* OnInitializeStartupAbilities -> Build lamda with a delegate nested inside. Bind lambda to another delegate FForEachAbility
+	* MayhemAbilitySystemComponent->ForEachAbility(BroadcastDelegate) -> This calls ForEachAbility function with prebuilt lambda that will loop through each ability and invoke the lambda (and its delegate)
+	* MayhemAbilitySystemComponent then invokes FAbilityInfoSignature (AbilityInfoDelegate), which broadcasts Input tags for a given ability to any listeners
+	* 
+	* Essentially we take a delegate, bind a lambda to it that contains another delegate, and daisy chain the logic so that the final delegate call will broadcast to any listening widgets
+	*/
+	BroadcastDelegate.BindLambda([this, MayhemAbilitySystemComponent](const FGameplayAbilitySpec& AbilitySpec)
+		{
+			FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(MayhemAbilitySystemComponent->GetAbilityTagFromSpec(AbilitySpec));
+			Info.InputTag = MayhemAbilitySystemComponent->GetInputTagFromSpec(AbilitySpec);
+			AbilityInfoDelegate.Broadcast(Info);
+		});
+	MayhemAbilitySystemComponent->ForEachAbility(BroadcastDelegate);
 }
 
 /*void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const
