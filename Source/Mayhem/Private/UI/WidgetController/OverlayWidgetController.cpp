@@ -69,6 +69,7 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	}
 }
 
+//This function uses nested delegates to broadcast the initial abilities and their info to any listening widgets
 void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystemComponent* MayhemAbilitySystemComponent)
 {
 	if (!MayhemAbilitySystemComponent->bStartupAbilitiesGiven) return;

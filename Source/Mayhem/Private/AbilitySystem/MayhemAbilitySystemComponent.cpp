@@ -60,6 +60,9 @@ void UMayhemAbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& 
 	}
 }
 
+//This function takes a delegate and loops through each ability available to an actor. On each iteration it broadcasts the delegate, which in this instance contains
+//a lambda function with another delegate inside (called by overlay widget controller). The end result is that ability info is broadcast to widgets.
+//This function saves the amount of iterating and broadcasting needed to accomplish this result
 void UMayhemAbilitySystemComponent::ForEachAbility(const FForEachAbility& Delegate)
 {
 	FScopedAbilityListLock ActiveScopeLock(*this); //This statement locks the ASC in case changes are pending so that the loop can do its thing without changes being applied
