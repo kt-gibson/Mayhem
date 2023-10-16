@@ -38,6 +38,7 @@ public:
 	virtual void PossessedBy(AController* NewController) override; // This is used for ability system replication. Since a player state is being used need to initialize GAS when pawn is possessed. This sets server side
 	virtual void OnRep_PlayerState() override; //Similar to possessedby but is for client
 	virtual void Jump() override;
+	virtual int32 GetPlayerLevel() override;
 
 protected:
 	virtual void BeginPlay() override;

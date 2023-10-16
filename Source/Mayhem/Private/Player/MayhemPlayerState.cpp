@@ -4,6 +4,7 @@
 #include "Player/MayhemPlayerState.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
+#include "Net/UnrealNetwork.h"
 
 AMayhemPlayerState::AMayhemPlayerState()
 {
@@ -14,8 +15,20 @@ AMayhemPlayerState::AMayhemPlayerState()
 	AttributeSet = CreateDefaultSubobject<UMayhemAttributeSet>("AttributeSet");
 }
 
+void AMayhemPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AMayhemPlayerState, Level); //Register level var as replicated
+}
+
 //This function is overridden from IAbilitySystemInterface and simply returns the ASC
 UAbilitySystemComponent* AMayhemPlayerState::GetAbilitySystemComponent() const
 {
 	return AbilitySystemComponent;
+}
+
+void AMayhemPlayerState::OnRep_Level(int32 OldLevel)
+{
+
 }

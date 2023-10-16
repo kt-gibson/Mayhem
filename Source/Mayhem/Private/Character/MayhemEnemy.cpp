@@ -125,3 +125,8 @@ AActor* AMayhemEnemy::GetCombatTarget_Implementation() const
 {
 	return CombatTarget;
 }
+
+int32 AMayhemEnemy::GetPlayerLevel()
+{
+	return Level;
+}

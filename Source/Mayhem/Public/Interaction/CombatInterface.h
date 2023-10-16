@@ -54,8 +54,8 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	AActor* GetAvatar();
 
-	UFUNCTION(BlueprintNativeEvent)
-	int32 GetPlayerLevel();
+	//UFUNCTION(BlueprintNativeEvent)
+	virtual int32 GetPlayerLevel();
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void UpdateFacingTarget(const FVector& Target);

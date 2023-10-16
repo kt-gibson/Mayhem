@@ -162,3 +162,10 @@ void AFireMage::Jump()
 {
 	Super::Jump();
 }
+
+int32 AFireMage::GetPlayerLevel()
+{
+	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	return MayhemPlayerState->GetPlayerLevel();
+}

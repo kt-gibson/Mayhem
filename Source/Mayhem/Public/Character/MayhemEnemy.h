@@ -28,6 +28,7 @@ public:
 	virtual void Die() override;
 	virtual void SetCombatTarget_Implementation(AActor* InCombatTarget) override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual AActor* GetCombatTarget_Implementation() const override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
+	virtual int32 GetPlayerLevel() override;
 
 	//Health delegate variables
 	UPROPERTY(BlueprintAssignable)
