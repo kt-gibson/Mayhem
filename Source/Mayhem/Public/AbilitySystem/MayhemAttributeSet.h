@@ -131,6 +131,10 @@ public:
 	FGameplayAttributeData IncomingDamage;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IncomingDamage);
 
+	UPROPERTY(BlueprintReadOnly, Category = "Meta Attributes")
+	FGameplayAttributeData IncomingXP;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IncomingXP);
+
 	//Core attributes replication functions
 	UFUNCTION()
 	void OnRep_Health(const FGameplayAttributeData& OldHealth) const; //Note Reps can take 0 or 1 params and param must match datatype of variable being replicated

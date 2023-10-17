@@ -42,6 +42,11 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Attributes.Secondary.SpellPenetration"),
 		FString("Amount of damage that ignores resistances."));
 
+	//Meta attributes
+	GameplayTags.Attributes_Meta_IncomingXP = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Meta.IncomingXP"),
+		FString("Incoming XP meta attribute."));
+
 	//Input Tags
 	GameplayTags.InputTag_LMB = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.LMB"),

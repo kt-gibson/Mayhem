@@ -11,6 +11,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Player/MayhemPlayerController.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "Mayhem/MayhemLogChannels.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -118,6 +119,13 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 			const bool bCriticalHit = UMayhemAbilitySystemBPLibrary::IsCriticalHit(Props.EffectContextHandle);
 			ShowFloatingText(Props, LocalIncomingDamage, bCriticalHit);
 		}
+	}
+
+	if (Data.EvaluatedData.Attribute == GetIncomingXPAttribute())
+	{
+		const float LocalIncomingXP = GetIncomingXP();
+		SetIncomingXP(0.f);
+		UE_LOG(LogMayhem, Log, TEXT("Incoming XP: %f"), LocalIncomingXP);
 	}
 }
 

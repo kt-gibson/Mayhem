@@ -131,6 +131,7 @@ void ABaseCharacter::AddCharacterAbilities()
 	if (!HasAuthority()) return;
 
 	MayhemASC->AddCharacterAbilities(StartupAbilities);
+	MayhemASC->AddCharacterPassiveAbilities(StartupPassiveAbilities);
 }
 
 void ABaseCharacter::Dissolve()

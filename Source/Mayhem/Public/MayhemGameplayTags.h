@@ -34,6 +34,8 @@ public:
 	FGameplayTag Attributes_Secondary_CriticalHitDamage;
 	FGameplayTag Attributes_Secondary_CriticalHitResist;
 	FGameplayTag Attributes_Secondary_SpellPenetration;
+
+	FGameplayTag Attributes_Meta_IncomingXP;
 	
 	//Input Attributes
 	FGameplayTag InputTag_LMB;

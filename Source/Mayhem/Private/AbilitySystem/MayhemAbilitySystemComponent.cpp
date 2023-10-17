@@ -28,6 +28,15 @@ void UMayhemAbilitySystemComponent::AddCharacterAbilities(const TArray<TSubclass
 	AbilitiesGivenDelegate.Broadcast(this); //Once abilities are given broadcast them so overlay widget controller can access and push to UI
 }
 
+void UMayhemAbilitySystemComponent::AddCharacterPassiveAbilities(const TArray<TSubclassOf<UGameplayAbility>>& StartupPassiveAbilities)
+{
+	for (const TSubclassOf<UGameplayAbility> AbilityClass : StartupPassiveAbilities)
+	{
+		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1); //Need to create an ability spec to pass into GAS to grant ability
+		GiveAbilityAndActivateOnce(AbilitySpec);
+	}
+}
+
 //This function tries to activate an ability if the associated input is held. It serves as an input component handler
 void UMayhemAbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& InputTag)
 {
