@@ -33,6 +33,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
 	static void GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC, ECharacterClass CharacterClass); //Used by enemy class
 
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
+	static UCharacterClassInfo* GetCharacterClassInfo(const UObject* WorldContextObject);
+
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static bool IsCriticalHit(const FGameplayEffectContextHandle& EffectContextHandle);
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
@@ -45,5 +48,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|GameplayMechanics")
 	static bool IsNotFriend(AActor* FirstActor, AActor* SecondActor);
+
+
+	static int32 GetXPRewardForClassAndLevel(ECharacterClass CharacterClass, int32 CharacterLevel, const UObject* WorldContextObject);
 
 };

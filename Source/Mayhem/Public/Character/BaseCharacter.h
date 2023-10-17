@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "AbilitySystemInterface.h"
 #include "Interaction/CombatInterface.h"
+#include "AbilitySystem/Data/CharacterClassInfo.h"
 #include "BaseCharacter.generated.h"
 
 class UAbilitySystemComponent;
@@ -47,6 +48,7 @@ public:
 	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
 	virtual TArray<FTaggedMontage> GetAttackMontages_Implementation() override;
 	virtual FTaggedMontage GetTaggedMontageByTag_Implementation(const FGameplayTag& MontageTag);
+	virtual ECharacterClass GetCharacterClass_Implementation();
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	TArray<FTaggedMontage> AttackMontages;
@@ -88,6 +90,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UMaterialInstance> DissolveMaterialInstance;
 	//Note - add weapon dissolve MIs later if needed
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Class Defaults")
+	ECharacterClass CharacterClass = ECharacterClass::FireMage; //Defaulting to FireMage
 
 
 private:

@@ -47,6 +47,11 @@ FTaggedMontage ABaseCharacter::GetTaggedMontageByTag_Implementation(const FGamep
 	return FTaggedMontage();
 }
 
+ECharacterClass ABaseCharacter::GetCharacterClass_Implementation()
+{
+	return CharacterClass;
+}
+
 void ABaseCharacter::Die()
 {
 	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);

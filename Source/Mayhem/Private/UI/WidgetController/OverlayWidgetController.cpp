@@ -4,6 +4,8 @@
 #include "UI/WidgetController/OverlayWidgetController.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
+#include "Player/MayhemPlayerState.h"
+#include "AbilitySystem/Data/LevelUpInfo.h"
 
 void UOverlayWidgetController::BroadcastInitialValues()
 {
@@ -18,6 +20,11 @@ void UOverlayWidgetController::BroadcastInitialValues()
 
 void UOverlayWidgetController::BindCallbacksToDependencies()
 {
+	//Bind player state callbacks
+	AMayhemPlayerState* MayhemPlayerState = CastChecked<AMayhemPlayerState>(PlayerState);
+	MayhemPlayerState->OnXPChangedDelegate.AddUObject(this, &UOverlayWidgetController::OnXPChanged);
+
+	//Bind attribute set callbacks
 	const UMayhemAttributeSet* MayhemAttributeSet = CastChecked<UMayhemAttributeSet>(AttributeSet);
 
 	//Retrieve attribute delegates set up in the MayhemAttributeSet class and bind on change listeners here
@@ -94,6 +101,31 @@ void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystem
 			AbilityInfoDelegate.Broadcast(Info);
 		});
 	MayhemAbilitySystemComponent->ForEachAbility(BroadcastDelegate);
+}
+
+//This function listens for XP changes, calculates the percent the XP should be set to, and broadcasts that value.
+void UOverlayWidgetController::OnXPChanged(int32 NewXP) const
+{
+	const AMayhemPlayerState* MayhemPlayerState = CastChecked<AMayhemPlayerState>(PlayerState);
+	const ULevelUpInfo* LevelUpInfo = MayhemPlayerState->LevelUpInfo;
+	checkf(LevelUpInfo, TEXT("Unable to find LevelUpInfo. Please fill out MayhemPlayerState blueprint."));
+
+	const int32 Level = LevelUpInfo->FindLevelForXP(NewXP);
+	const int32 MaxLevel = LevelUpInfo->LevelUpInformation.Num();
+
+	//Need to calculate what the percent bar should be relative to the player's current level, even after leveling up
+	if (Level <= MaxLevel && Level > 0)
+	{
+		const int32 LevelUpRequirement = LevelUpInfo->LevelUpInformation[Level].LevelUpRequirement;
+		const int32 PreviousLevelUpRequirement = LevelUpInfo->LevelUpInformation[Level - 1].LevelUpRequirement;
+
+		const int32 DeltaLevelRequirement = LevelUpRequirement - PreviousLevelUpRequirement;
+		const int32 XPForThisLevel = NewXP - PreviousLevelUpRequirement;
+
+		const float XPBarPercent = static_cast<float>(XPForThisLevel) / static_cast<float>(DeltaLevelRequirement);
+
+		OnXPPercentChangedDelegate.Broadcast(XPBarPercent);
+	}
 }
 
 /*void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const

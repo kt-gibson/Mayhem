@@ -42,6 +42,9 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "GAS|Messages")
 	FAbilityInfoSignature AbilityInfoDelegate;
 
+	UPROPERTY(BlueprintAssignable, Category = "GAS|XP")
+	FOnAttributeChangedSignature OnXPPercentChangedDelegate;
+
 protected:
 	//Legacy for info - this is the old delegate functions prior to using lambdas
 	/*void HealthChanged(const FOnAttributeChangeData& Data) const;
@@ -53,5 +56,7 @@ protected:
 	TObjectPtr<UAbilityInfo> AbilityInfo;
 
 	void OnInitializeStartupAbilities(UMayhemAbilitySystemComponent* MayhemAbilitySystemComponent);
+
+	void OnXPChanged(int32 NewXP) const;
 
 };

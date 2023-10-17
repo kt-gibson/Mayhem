@@ -23,6 +23,8 @@ AFireMage::AFireMage()
 	FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
 
 	GetMesh()->SetupAttachment(FirstPersonCamera);
+
+	CharacterClass = ECharacterClass::FireMage;
 }
 
 void AFireMage::Tick(float DeltaTime)

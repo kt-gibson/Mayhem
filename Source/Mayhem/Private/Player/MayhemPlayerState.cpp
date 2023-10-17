@@ -20,6 +20,7 @@ void AMayhemPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AMayhemPlayerState, Level); //Register level var as replicated
+	DOREPLIFETIME(AMayhemPlayerState, XP);
 }
 
 //This function is overridden from IAbilitySystemInterface and simply returns the ASC
@@ -28,7 +29,36 @@ UAbilitySystemComponent* AMayhemPlayerState::GetAbilitySystemComponent() const
 	return AbilitySystemComponent;
 }
 
+void AMayhemPlayerState::AddToXP(int32 InXP)
+{
+	XP += InXP;
+	OnXPChangedDelegate.Broadcast(XP);
+}
+
+void AMayhemPlayerState::AddToLevel(int32 InLevel)
+{
+	Level += InLevel;
+	OnLevelChangedDelegate.Broadcast(Level);
+}
+
+void AMayhemPlayerState::SetXP(int32 InXP)
+{
+	XP = InXP;
+	OnXPChangedDelegate.Broadcast(XP);
+}
+
+void AMayhemPlayerState::SetLevel(int32 InLevel)
+{
+	Level = InLevel;
+	OnLevelChangedDelegate.Broadcast(Level);
+}
+
 void AMayhemPlayerState::OnRep_Level(int32 OldLevel)
 {
+	OnLevelChangedDelegate.Broadcast(Level);
+}
 
+void AMayhemPlayerState::OnRep_XP(int32 OldXP)
+{
+	OnXPChangedDelegate.Broadcast(XP);
 }

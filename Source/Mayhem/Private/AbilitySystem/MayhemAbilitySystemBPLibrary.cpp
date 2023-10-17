@@ -59,11 +59,11 @@ void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* W
 
 void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC, ECharacterClass CharacterClass)
 {
-	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
-	if (MayhemGM == nullptr) return;
+	//AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
+	//if (MayhemGM == nullptr) return;
 
 	//Give common abilities
-	UCharacterClassInfo* CharacterClassInfo = MayhemGM->CharacterClassInfo;
+	UCharacterClassInfo* CharacterClassInfo = GetCharacterClassInfo(WorldContextObject); //MayhemGM->CharacterClassInfo;
 	if (CharacterClassInfo == nullptr) return;
 
 	for (TSubclassOf<UGameplayAbility> AbilityClass : CharacterClassInfo->CommonAbilities)
@@ -82,6 +82,24 @@ void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldCon
 			ASC->GiveAbility(AbilitySpec);
 		}
 	}
+}
+
+UCharacterClassInfo* UMayhemAbilitySystemBPLibrary::GetCharacterClassInfo(const UObject* WorldContextObject)
+{
+	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
+	if (MayhemGameMode == nullptr) return nullptr;
+	return MayhemGameMode->CharacterClassInfo;
+}
+
+int32 UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(ECharacterClass CharacterClass, int32 CharacterLevel, const UObject* WorldContextObject)
+{
+	UCharacterClassInfo* CharacterClassInfo = GetCharacterClassInfo(WorldContextObject);
+	if (CharacterClassInfo == nullptr) return 0;
+
+	const FCharacterClassDefaultInfo& Info = CharacterClassInfo->GetClassDefaultInfo(CharacterClass);
+	const float XPReward = Info.XPReward.GetValueAtLevel(CharacterLevel);
+
+	return static_cast<int32>(XPReward);
 }
 
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the getter to see if a hit was critical

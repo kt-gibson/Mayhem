@@ -4,7 +4,7 @@
 #include "AbilitySystem/Data/LevelUpInfo.h"
 
 //This function searches through the array of level up info structs and checks what level should be returned based on XP value provided
-int32 ULevelUpInfo::FindLevelForXP(int32 XP)
+int32 ULevelUpInfo::FindLevelForXP(int32 XP) const
 {
 	int32 Level = 1;
 	bool bSearching = true;
