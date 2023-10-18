@@ -165,6 +165,13 @@ void AFireMage::Jump()
 	Super::Jump();
 }
 
+void AFireMage::AddToXP_Implementation(int32 InXP)
+{
+	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	MayhemPlayerState->AddToXP(InXP);
+}
+
 int32 AFireMage::GetPlayerLevel()
 {
 	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();

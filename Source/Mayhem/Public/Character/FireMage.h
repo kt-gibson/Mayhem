@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Character/BaseCharacter.h"
 #include "GameplayTagContainer.h" //Used for input tags
+#include "Interaction/PlayerInterface.h"
 #include "FireMage.generated.h"
 
 class UCameraComponent;
@@ -28,7 +29,7 @@ struct FInputActionValue;
 *		
 */
 UCLASS()
-class MAYHEM_API AFireMage : public ABaseCharacter
+class MAYHEM_API AFireMage : public ABaseCharacter, public IPlayerInterface
 {
 	GENERATED_BODY()
 	
@@ -38,6 +39,11 @@ public:
 	virtual void PossessedBy(AController* NewController) override; // This is used for ability system replication. Since a player state is being used need to initialize GAS when pawn is possessed. This sets server side
 	virtual void OnRep_PlayerState() override; //Similar to possessedby but is for client
 	virtual void Jump() override;
+
+	//Player interface
+	virtual void AddToXP_Implementation(int32 InXP) override;
+
+	//Combat interface
 	virtual int32 GetPlayerLevel() override;
 
 protected:

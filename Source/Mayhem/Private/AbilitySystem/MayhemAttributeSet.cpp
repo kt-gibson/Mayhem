@@ -12,6 +12,7 @@
 #include "Player/MayhemPlayerController.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Mayhem/MayhemLogChannels.h"
+#include "Interaction/PlayerInterface.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -107,6 +108,7 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 				{
 					CombatInterface->Die();
 				}
+				SendXPEvent(Props);
 			}
 			else
 			{
@@ -125,7 +127,12 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	{
 		const float LocalIncomingXP = GetIncomingXP();
 		SetIncomingXP(0.f);
-		UE_LOG(LogMayhem, Log, TEXT("Incoming XP: %f"), LocalIncomingXP);
+
+		//TODO: See if we should level up
+		if (Props.SourceCharacter->Implements<UPlayerInterface>()) //Extra safety just in case. AI won't implement player interface
+		{
+			IPlayerInterface::Execute_AddToXP(Props.SourceCharacter, LocalIncomingXP);
+		}
 	}
 }
 
@@ -137,6 +144,22 @@ void UMayhemAttributeSet::ShowFloatingText(const FEffectProperties& Props, float
 		{
 			PC->ShowDamageNumber(Damage, Props.TargetCharacter, bCriticalHit);
 		}
+	}
+}
+
+void UMayhemAttributeSet::SendXPEvent(const FEffectProperties& Props)
+{
+	if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(Props.TargetCharacter))
+	{
+		const int32 TargetLevel = CombatInterface->GetPlayerLevel();
+		const ECharacterClass TargetClass = ICombatInterface::Execute_GetCharacterClass(Props.TargetCharacter); // GetCharacterClass is a blueprint native event - need the execute_
+		const int32 XPReward = UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(TargetClass, TargetLevel, Props.TargetCharacter);
+
+		const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+		FGameplayEventData Payload;
+		Payload.EventTag = GameplayTags.Attributes_Meta_IncomingXP;
+		Payload.EventMagnitude = XPReward;
+		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(Props.SourceCharacter, GameplayTags.Attributes_Meta_IncomingXP, Payload);
 	}
 }
 
