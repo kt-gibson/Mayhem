@@ -13,6 +13,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "UI/HUD/MayhemHUD.h"
+#include "AbilitySystem/Data/LevelUpInfo.h"
 
 AFireMage::AFireMage()
 {
@@ -175,6 +176,41 @@ void AFireMage::AddToXP_Implementation(int32 InXP)
 void AFireMage::LevelUp_Implementation()
 {
 
+}
+
+int32 AFireMage::GetXP_Implementation() const
+{
+	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	return MayhemPlayerState->GetXP();
+}
+
+int32 AFireMage::FindLevelForXP_Implementation(int32 InXP) const
+{
+	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	return MayhemPlayerState->LevelUpInfo->FindLevelForXP(InXP);
+}
+
+int32 AFireMage::GetSpellPointsReward_Implementation(int32 Level) const
+{
+	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	return MayhemPlayerState->LevelUpInfo->LevelUpInformation[Level].SpellPointAward;
+}
+
+void AFireMage::AddToPlayerLevel_Implementation(int32 InPlayerLevel)
+{
+	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	MayhemPlayerState->AddToLevel(InPlayerLevel);
+}
+
+void AFireMage::AddToSpellPoints_Implementation(int32 InSpellPoints)
+{
+	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	//TODO add spell points to player state
 }
 
 int32 AFireMage::GetPlayerLevel_Implementation()

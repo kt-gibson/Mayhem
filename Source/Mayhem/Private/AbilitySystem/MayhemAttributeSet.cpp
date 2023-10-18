@@ -128,9 +128,24 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 		const float LocalIncomingXP = GetIncomingXP();
 		SetIncomingXP(0.f);
 
-		//TODO: See if we should level up
-		if (Props.SourceCharacter->Implements<UPlayerInterface>()) //Extra safety just in case. AI won't implement player interface
+		//Source character is the owner, since GA_ListenForEvents applies GE_EventBasedEffect, adding to Incoming XP
+		if (Props.SourceCharacter->Implements<UPlayerInterface>() && Props.SourceCharacter->Implements<UCombatInterface>()) //Extra safety just in case. AI won't implement player interface
 		{
+			const int32 CurrentLevel = ICombatInterface::Execute_GetPlayerLevel(Props.SourceCharacter);
+			const int32 CurrentXP = IPlayerInterface::Execute_GetXP(Props.SourceCharacter);
+			const int32 NewLevel = IPlayerInterface::Execute_FindLevelForXP(Props.SourceCharacter, CurrentXP + LocalIncomingXP);
+			const int32 NumLevelUps = NewLevel - CurrentLevel;
+
+			//If num level ups is greater than zero then at least one level up has occurred
+			if (NumLevelUps > 0)
+			{
+				//Process the level up by getting the spell points that should be awarded, adding to the available spell point pool, and executing the level up
+				const int32 SpellPointsReward = IPlayerInterface::Execute_GetSpellPointsReward(Props.SourceCharacter, CurrentLevel);
+				IPlayerInterface::Execute_AddToPlayerLevel(Props.SourceCharacter, NumLevelUps);
+				IPlayerInterface::Execute_AddToSpellPoints(Props.SourceCharacter, SpellPointsReward);
+				IPlayerInterface::Execute_LevelUp(Props.SourceCharacter);
+			}
+
 			IPlayerInterface::Execute_AddToXP(Props.SourceCharacter, LocalIncomingXP);
 		}
 	}

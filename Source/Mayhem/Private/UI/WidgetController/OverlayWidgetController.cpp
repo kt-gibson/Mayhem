@@ -23,6 +23,13 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	//Bind player state callbacks
 	AMayhemPlayerState* MayhemPlayerState = CastChecked<AMayhemPlayerState>(PlayerState);
 	MayhemPlayerState->OnXPChangedDelegate.AddUObject(this, &UOverlayWidgetController::OnXPChanged);
+	
+	MayhemPlayerState->OnLevelChangedDelegate.AddLambda(
+		[this](int32 NewLevel)
+		{
+			OnPlayerLevelChangedDelegate.Broadcast(NewLevel);
+		}
+	);
 
 	//Bind attribute set callbacks
 	const UMayhemAttributeSet* MayhemAttributeSet = CastChecked<UMayhemAttributeSet>(AttributeSet);
