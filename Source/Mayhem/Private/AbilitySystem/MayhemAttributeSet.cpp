@@ -149,9 +149,9 @@ void UMayhemAttributeSet::ShowFloatingText(const FEffectProperties& Props, float
 
 void UMayhemAttributeSet::SendXPEvent(const FEffectProperties& Props)
 {
-	if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(Props.TargetCharacter))
+	if (Props.TargetCharacter->Implements<UCombatInterface>())
 	{
-		const int32 TargetLevel = CombatInterface->GetPlayerLevel();
+		const int32 TargetLevel = ICombatInterface::Execute_GetPlayerLevel(Props.TargetCharacter);
 		const ECharacterClass TargetClass = ICombatInterface::Execute_GetCharacterClass(Props.TargetCharacter); // GetCharacterClass is a blueprint native event - need the execute_
 		const int32 XPReward = UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(TargetClass, TargetLevel, Props.TargetCharacter);
 

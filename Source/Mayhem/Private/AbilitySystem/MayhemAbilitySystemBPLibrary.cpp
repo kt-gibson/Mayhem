@@ -76,9 +76,9 @@ void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldCon
 	const FCharacterClassDefaultInfo& DefaultInfo = CharacterClassInfo->GetClassDefaultInfo(CharacterClass);
 	for (TSubclassOf<UGameplayAbility> AbilityClass : DefaultInfo.StartupAbilities)
 	{
-		if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(ASC->GetAvatarActor()))
+		if (ASC->GetAvatarActor()->Implements<UCombatInterface>())
 		{
-			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass/*, CombatInterface->GetPlayerLevel()*/); //Note: Should use Execute_GetPlayer here. Currently breaks so letting it default to 1
+			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, ICombatInterface::Execute_GetPlayerLevel(ASC->GetAvatarActor())); //Note: Should use Execute_GetPlayer here. Currently breaks so letting it default to 1
 			ASC->GiveAbility(AbilitySpec);
 		}
 	}
