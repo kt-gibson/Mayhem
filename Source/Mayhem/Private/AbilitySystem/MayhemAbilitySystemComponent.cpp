@@ -25,7 +25,7 @@ void UMayhemAbilitySystemComponent::AddCharacterAbilities(const TArray<TSubclass
 		//GiveAbilityAndActivateOnce(AbilitySpec);
 	}
 	bStartupAbilitiesGiven = true;
-	AbilitiesGivenDelegate.Broadcast(this); //Once abilities are given broadcast them so overlay widget controller can access and push to UI
+	AbilitiesGivenDelegate.Broadcast(); //Once abilities are given broadcast them so overlay widget controller can access and push to UI
 }
 
 void UMayhemAbilitySystemComponent::AddCharacterPassiveAbilities(const TArray<TSubclassOf<UGameplayAbility>>& StartupPassiveAbilities)

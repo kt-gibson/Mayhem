@@ -9,22 +9,19 @@
 
 void UOverlayWidgetController::BroadcastInitialValues()
 {
-	const UMayhemAttributeSet* MayhemAttributeSet = CastChecked<UMayhemAttributeSet>(AttributeSet);
-
-	OnHealthChanged.Broadcast(MayhemAttributeSet->GetHealth());
-	OnMaxHealthChanged.Broadcast(MayhemAttributeSet->GetMaxHealth());
-	OnChaosChanged.Broadcast(MayhemAttributeSet->GetChaos());
-	OnMaxChaosChanged.Broadcast(MayhemAttributeSet->GetMaxChaos());
+	OnHealthChanged.Broadcast(GetMayhemAS()->GetHealth());
+	OnMaxHealthChanged.Broadcast(GetMayhemAS()->GetMaxHealth());
+	OnChaosChanged.Broadcast(GetMayhemAS()->GetChaos());
+	OnMaxChaosChanged.Broadcast(GetMayhemAS()->GetMaxChaos());
 
 }
 
 void UOverlayWidgetController::BindCallbacksToDependencies()
 {
 	//Bind player state callbacks
-	AMayhemPlayerState* MayhemPlayerState = CastChecked<AMayhemPlayerState>(PlayerState);
-	MayhemPlayerState->OnXPChangedDelegate.AddUObject(this, &UOverlayWidgetController::OnXPChanged);
+	GetMayhemPS()->OnXPChangedDelegate.AddUObject(this, &UOverlayWidgetController::OnXPChanged);
 	
-	MayhemPlayerState->OnLevelChangedDelegate.AddLambda(
+	GetMayhemPS()->OnLevelChangedDelegate.AddLambda(
 		[this](int32 NewLevel)
 		{
 			OnPlayerLevelChangedDelegate.Broadcast(NewLevel);
@@ -32,33 +29,32 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	);
 
 	//Bind attribute set callbacks
-	const UMayhemAttributeSet* MayhemAttributeSet = CastChecked<UMayhemAttributeSet>(AttributeSet);
 
 	//Retrieve attribute delegates set up in the MayhemAttributeSet class and bind on change listeners here
 	//Note - This delegate is NOT dynamic multicast so need to use AddUObject
 	//Bind health changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetHealthAttribute()).AddLambda(
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(GetMayhemAS()->GetHealthAttribute()).AddLambda(
 		[this](const FOnAttributeChangeData& Data)
 		{
 			OnHealthChanged.Broadcast(Data.NewValue);
 		}
 	); //Converting from AddUObject to AddLambda
 	//Bind max health changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxHealthAttribute()).AddLambda(
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(GetMayhemAS()->GetMaxHealthAttribute()).AddLambda(
 		[this](const FOnAttributeChangeData& Data)
 		{
 			OnMaxHealthChanged.Broadcast(Data.NewValue);
 		}
 	); //Converting from AddUObject to AddLambda
 	//Bind chaos changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetChaosAttribute()).AddLambda(
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(GetMayhemAS()->GetChaosAttribute()).AddLambda(
 		[this](const FOnAttributeChangeData& Data)
 		{
 			OnChaosChanged.Broadcast(Data.NewValue);
 		}
 	); //Converting from AddUObject to AddLambda
 	//Bind max chaos changed attribute delegate
-	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(MayhemAttributeSet->GetMaxChaosAttribute()).AddLambda(
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(GetMayhemAS()->GetMaxChaosAttribute()).AddLambda(
 		[this](const FOnAttributeChangeData& Data)
 		{
 			OnMaxChaosChanged.Broadcast(Data.NewValue);
@@ -66,27 +62,27 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	); //Converting from AddUObject to AddLambda
 
 	//MUST cast generic ASC to Mayhem ASC so that the delegate can be accessed
-	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent))
+	if (GetMayhemASC())
 	{
 		//What this block is doing is handling is two scenarios
 		//1. Startup abilities have been given and broadcasts delegate before MayhemASC is bound
 		//2. Abilities haven't been given yet and delegate needs to be bound
 		//Basically we're not sure what order of the above two will happen at runtime.
-		if (MayhemASC->bStartupAbilitiesGiven) //Abilities given first and it's too late to bind. Simply call the function directly
+		if (GetMayhemASC()->bStartupAbilitiesGiven) //Abilities given first and it's too late to bind. Simply call the function directly
 		{
-			OnInitializeStartupAbilities(MayhemASC);
+			BroadcastAbilityInfo(); //This is a parent class function - MayhemWidgetController
 		}
 		else //Abilities have NOT been given yet - bind the delegate function so that when they are given the listener will already be set up
 		{
-			MayhemASC->AbilitiesGivenDelegate.AddUObject(this, &UOverlayWidgetController::OnInitializeStartupAbilities); //Bind local function to Mayhem ASC delegate (AddUObject used since this is just a multicast delegate
+			GetMayhemASC()->AbilitiesGivenDelegate.AddUObject(this, &UOverlayWidgetController::BroadcastAbilityInfo); //Bind local function to Mayhem ASC delegate (AddUObject used since this is just a multicast delegate
 		}
 	}
 }
 
 //This function uses nested delegates to broadcast the initial abilities and their info to any listening widgets
-void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystemComponent* MayhemAbilitySystemComponent)
+/*void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystemComponent* InMayhemAbilitySystemComponent)
 {
-	if (!MayhemAbilitySystemComponent->bStartupAbilitiesGiven) return;
+	if (!GetMayhemASC()->bStartupAbilitiesGiven) return;
 
 	FForEachAbility BroadcastDelegate; //Delegate that will be invoked when ForEachAbility function is called
 	//This anonymous function takes the Ability Spec as a param and builds the Ability Info for each ability
@@ -100,21 +96,20 @@ void UOverlayWidgetController::OnInitializeStartupAbilities(UMayhemAbilitySystem
 	* MayhemAbilitySystemComponent then invokes FAbilityInfoSignature (AbilityInfoDelegate), which broadcasts Input tags for a given ability to any listeners
 	* 
 	* Essentially we take a delegate, bind a lambda to it that contains another delegate, and daisy chain the logic so that the final delegate call will broadcast to any listening widgets
-	*/
-	BroadcastDelegate.BindLambda([this, MayhemAbilitySystemComponent](const FGameplayAbilitySpec& AbilitySpec)
+	
+	BroadcastDelegate.BindLambda([this](const FGameplayAbilitySpec& AbilitySpec)
 		{
 			FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(MayhemAbilitySystemComponent->GetAbilityTagFromSpec(AbilitySpec));
 			Info.InputTag = MayhemAbilitySystemComponent->GetInputTagFromSpec(AbilitySpec);
 			AbilityInfoDelegate.Broadcast(Info);
 		});
-	MayhemAbilitySystemComponent->ForEachAbility(BroadcastDelegate);
-}
+	GetMayhemASC()->ForEachAbility(BroadcastDelegate);
+}*/
 
 //This function listens for XP changes, calculates the percent the XP should be set to, and broadcasts that value.
-void UOverlayWidgetController::OnXPChanged(int32 NewXP) const
+void UOverlayWidgetController::OnXPChanged(int32 NewXP)
 {
-	const AMayhemPlayerState* MayhemPlayerState = CastChecked<AMayhemPlayerState>(PlayerState);
-	const ULevelUpInfo* LevelUpInfo = MayhemPlayerState->LevelUpInfo;
+	const ULevelUpInfo* LevelUpInfo = GetMayhemPS()->LevelUpInfo;
 	checkf(LevelUpInfo, TEXT("Unable to find LevelUpInfo. Please fill out MayhemPlayerState blueprint."));
 
 	const int32 Level = LevelUpInfo->FindLevelForXP(NewXP);

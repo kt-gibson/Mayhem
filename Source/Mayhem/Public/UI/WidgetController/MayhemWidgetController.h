@@ -5,10 +5,16 @@
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
 #include "AbilitySystemComponent.h"
+#include "AbilitySystem/Data/AbilityInfo.h" //Included here because forward delcaring struct FMayhemAbilityInfo refuses to work.
 #include "MayhemWidgetController.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FAbilityInfoSignature, const FMayhemAbilityInfo&, Info);
 
 class UAbilitySystemComponent;
 class UAttributeSet;
+class AMayhemPlayerState;
+class UMayhemAbilitySystemComponent;
+class UMayhemAttributeSet;
 
 //Purpose of this struct is to assist initializing the key variables needed by the MVC
 USTRUCT(BlueprintType)
@@ -49,6 +55,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	virtual void BroadcastInitialValues();
 	virtual void BindCallbacksToDependencies();
+
+	UPROPERTY(BlueprintAssignable, Category = "GAS|Messages")
+	FAbilityInfoSignature AbilityInfoDelegate;
+
+	void BroadcastAbilityInfo();
 	
 protected:
 	//Note - Currently project does NOT have a player controller. I baked in the controller elements into the player class. This may need to change as project progresses
@@ -59,5 +70,20 @@ protected:
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 	UPROPERTY(BlueprintReadOnly, Category = "WidgetController")
 	TObjectPtr<UAttributeSet> AttributeSet;
+
+	//Mayhem specific copies of the above types
+	UPROPERTY(BlueprintReadOnly, Category = "WidgetController")
+	TObjectPtr<AMayhemPlayerState> MayhemPlayerState;
+	UPROPERTY(BlueprintReadOnly, Category = "WidgetController")
+	TObjectPtr<UMayhemAbilitySystemComponent> MayhemAbilitySystemComponent;
+	UPROPERTY(BlueprintReadOnly, Category = "WidgetController")
+	TObjectPtr<UMayhemAttributeSet> MayhemAttributeSet;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Widget Data")
+	TObjectPtr<UAbilityInfo> AbilityInfo;
+
+	AMayhemPlayerState* GetMayhemPS();
+	UMayhemAbilitySystemComponent* GetMayhemASC();
+	UMayhemAttributeSet* GetMayhemAS();
 
 };

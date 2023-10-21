@@ -8,9 +8,8 @@
 
 void UAttributeMenuWidgetController::BindCallbacksToDependencies()
 {
-	UMayhemAttributeSet* AS = CastChecked<UMayhemAttributeSet>(AttributeSet);
 	check(AttributeInfo);
-	for (auto& Pair : AS->TagsToAttributes)
+	for (auto& Pair : GetMayhemAS()->TagsToAttributes)
 	{
 		//Bind a delegate to each attribute value change delegate. This means we have a delegate from GAS triggering a delegate in the controller to broadcast the change to UI
 		AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(Pair.Value()).AddLambda(

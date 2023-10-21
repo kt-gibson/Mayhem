@@ -6,7 +6,7 @@
 #include "AbilitySystemComponent.h"
 #include "MayhemAbilitySystemComponent.generated.h"
 
-DECLARE_MULTICAST_DELEGATE_OneParam(FAbilitiesGiven, UMayhemAbilitySystemComponent*); //Delegate broadcast when abilities are given to actor
+DECLARE_MULTICAST_DELEGATE(FAbilitiesGiven); //Delegate broadcast when abilities are given to actor
 DECLARE_DELEGATE_OneParam(FForEachAbility, const FGameplayAbilitySpec&); //Delegate used inside a loop from function ForEachAbility to broadcast ability info for each ability
 
 /**
