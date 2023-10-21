@@ -46,6 +46,7 @@ void UMayhemWidgetController::BroadcastAbilityInfo()
 		{
 			FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(MayhemAbilitySystemComponent->GetAbilityTagFromSpec(AbilitySpec));
 			Info.InputTag = MayhemAbilitySystemComponent->GetInputTagFromSpec(AbilitySpec);
+			Info.StatusTag = MayhemAbilitySystemComponent->GetStatusFromSpec(AbilitySpec);
 			AbilityInfoDelegate.Broadcast(Info);
 		});
 	GetMayhemASC()->ForEachAbility(BroadcastDelegate);

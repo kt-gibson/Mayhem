@@ -44,6 +44,7 @@ public:
 	FGameplayTag InputTag_2;
 	FGameplayTag InputTag_3;
 	FGameplayTag InputTag_4;
+	FGameplayTag InputTag_Passive_1;
 
 	FGameplayTag Damage;
 	FGameplayTag Damage_Fire;
@@ -52,6 +53,18 @@ public:
 	FGameplayTag Damage_Poison;
 
 	FGameplayTag Abilities_Attack;
+
+	FGameplayTag Abilities_HitReact;
+
+	FGameplayTag Abilities_Status_Locked;
+	FGameplayTag Abilities_Status_Eligible;
+	FGameplayTag Abilities_Status_Unlocked;
+	FGameplayTag Abilities_Status_Equipped;
+
+	FGameplayTag Abilities_Type_Offensive;
+	FGameplayTag Abilities_Type_Passive;
+	FGameplayTag Abilities_Type_None;
+
 	FGameplayTag Abilities_Fire_Firebolt;
 
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator

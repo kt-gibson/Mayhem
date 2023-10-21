@@ -10,6 +10,7 @@
 class UAbilitySystemComponent;
 class UOverlayWidgetController;
 class UAttributeMenuWidgetController;
+class USpellMenuWidgetController;
 
 /**
  *	UMayhemAbilitySystemBPLibrary
@@ -23,10 +24,17 @@ class MAYHEM_API UMayhemAbilitySystemBPLibrary : public UBlueprintFunctionLibrar
 	
 
 public:
-	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController") //BlueprintPure - no execution pins, just does its logic
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
+	static bool MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD); //MayhemHUD is a pointer passed by ref
+	
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject")) //BlueprintPure - no execution pins, just does its logic
 	static UOverlayWidgetController* GetOverlayWidgetController(const UObject* WorldContextObject); //Static functions don't have any world context so need one passed in.
-	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController")
+
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
 	static UAttributeMenuWidgetController* GetAttributeMenuWidgetController(const UObject* WorldContextObject);
+
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
+	static USpellMenuWidgetController* GetSpellMenuWidgetController(const UObject* WorldContextObject);
 	
 	UFUNCTION(BlueprintCallable, Category="MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
 	static void InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC);

@@ -11,7 +11,7 @@
  * 
  *	This class serves as the widget controller for the spell menu. It is responsible for broadcasting initial values and any updates to the relevant spell menu widgets
  */
-UCLASS()
+UCLASS(BlueprintType, Blueprintable)
 class MAYHEM_API USpellMenuWidgetController : public UMayhemWidgetController
 {
 	GENERATED_BODY()

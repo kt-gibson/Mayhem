@@ -5,42 +5,65 @@
 #include "Kismet/GameplayStatics.h"
 #include "Mayhem/MayhemGameModeBase.h"
 #include "Player/MayhemPlayerState.h"
-#include "UI/WidgetController/MayhemWidgetController.h" //Widget controller will likely be used here for various UI related functions. It also has an include for ASC
+#include "UI/WidgetController/MayhemWidgetController.h"
 #include "MayhemAbilityTypes.h"
 #include "Interaction/CombatInterface.h"
 #include "UI/HUD/MayhemHUD.h"
 
-//This function gets the Overlay widget controller. This will allow for hookup to the attribute set
-UOverlayWidgetController* UMayhemAbilitySystemBPLibrary::GetOverlayWidgetController(const UObject* WorldContextObject)
+bool UMayhemAbilitySystemBPLibrary::MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD)
 {
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(WorldContextObject, 0))
 	{
-		if (AMayhemHUD* MayhemHUD = Cast<AMayhemHUD>(PC->GetHUD()))
+		OutMayhemHUD = Cast<AMayhemHUD>(PC->GetHUD());
+		if (OutMayhemHUD)
 		{
 			AMayhemPlayerState* PS = PC->GetPlayerState<AMayhemPlayerState>();
 			UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent();
 			UAttributeSet* AS = PS->GetAttributeSet();
-			const FWidgetControllerParams WidgetControllerParams(PS, ASC, AS);
-			return MayhemHUD->GetOverlayWidgetController(WidgetControllerParams);
+			OutWCParams.AttributeSet = AS;
+			OutWCParams.AbilitySystemComponent = ASC;
+			OutWCParams.PlayerState = PS;
+			return true;
 		}
 	}
+	return false; //Was unable to retrieve the widget controller
+}
+
+//This function gets the Overlay widget controller. This will allow for hookup to the attribute set
+UOverlayWidgetController* UMayhemAbilitySystemBPLibrary::GetOverlayWidgetController(const UObject* WorldContextObject)
+{
+	FWidgetControllerParams WCParams;
+	AMayhemHUD* MayhemHUD = nullptr;
+	if (MakeWidgetControllerParams(WorldContextObject, WCParams, MayhemHUD))
+	{
+		return MayhemHUD->GetOverlayWidgetController(WCParams);
+	}
+
 	return nullptr; //Was unable to retrieve the widget controller, just return nullptr
 }
 
 UAttributeMenuWidgetController* UMayhemAbilitySystemBPLibrary::GetAttributeMenuWidgetController(const UObject* WorldContextObject)
 {
-	if (APlayerController* PC = UGameplayStatics::GetPlayerController(WorldContextObject, 0))
+	FWidgetControllerParams WCParams;
+	AMayhemHUD* MayhemHUD = nullptr;
+	if (MakeWidgetControllerParams(WorldContextObject, WCParams, MayhemHUD))
 	{
-		if (AMayhemHUD* MayhemHUD = Cast<AMayhemHUD>(PC->GetHUD()))
-		{
-			AMayhemPlayerState* PS = PC->GetPlayerState<AMayhemPlayerState>();
-			UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent();
-			UAttributeSet* AS = PS->GetAttributeSet();
-			const FWidgetControllerParams WidgetControllerParams(PS, ASC, AS);
-			return MayhemHUD->GetAttributeMenuWidgetController(WidgetControllerParams);
-		}
+		return MayhemHUD->GetAttributeMenuWidgetController(WCParams);
 	}
-	return nullptr; //Was unable to retrieve the widget controller, just return nullptr
+
+	return nullptr;
+}
+
+USpellMenuWidgetController* UMayhemAbilitySystemBPLibrary::GetSpellMenuWidgetController(const UObject* WorldContextObject)
+{
+	FWidgetControllerParams WCParams;
+	AMayhemHUD* MayhemHUD = nullptr;
+	if (MakeWidgetControllerParams(WorldContextObject, WCParams, MayhemHUD))
+	{
+		return MayhemHUD->GetSpellMenuWidgetController(WCParams);
+	}
+
+	return nullptr;
 }
 
 //This function will initialize default attributes (health, etc) to an actor

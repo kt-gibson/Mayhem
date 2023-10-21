@@ -4,6 +4,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
 #include "Mayhem/MayhemLogChannels.h"
+#include "MayhemGameplayTags.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -20,6 +21,7 @@ void UMayhemAbilitySystemComponent::AddCharacterAbilities(const TArray<TSubclass
 		if (const UMayhemGameplayAbilityBase* MayhemAbility = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability))
 		{
 			AbilitySpec.DynamicAbilityTags.AddTag(MayhemAbility->StartupInputTag);
+			AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Equipped);
 			GiveAbility(AbilitySpec);
 		}
 		//GiveAbilityAndActivateOnce(AbilitySpec);
@@ -107,6 +109,19 @@ FGameplayTag UMayhemAbilitySystemComponent::GetInputTagFromSpec(const FGameplayA
 		if (Tag.MatchesTag(FGameplayTag::RequestGameplayTag(FName("InputTag"))))
 		{
 			return Tag;
+		}
+	}
+
+	return FGameplayTag();
+}
+
+FGameplayTag UMayhemAbilitySystemComponent::GetStatusFromSpec(const FGameplayAbilitySpec& AbilitySpec)
+{
+	for (FGameplayTag StatusTag : AbilitySpec.DynamicAbilityTags)
+	{
+		if (StatusTag.MatchesTag(FGameplayTag::RequestGameplayTag(FName("Abilities.Status"))))
+		{
+			return StatusTag;
 		}
 	}
 
