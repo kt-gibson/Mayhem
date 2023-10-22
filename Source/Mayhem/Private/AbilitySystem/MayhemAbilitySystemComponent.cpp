@@ -7,6 +7,7 @@
 #include "MayhemGameplayTags.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "AbilitySystem/Data/AbilityInfo.h"
+#include "Interaction/PlayerInterface.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -164,8 +165,39 @@ void UMayhemAbilitySystemComponent::UpdateAbilityStatuses(int32 Level)
 			AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Eligible); //Give the new ability an eligible status so player can purchase it (even though it's given, they can't use it)
 			GiveAbility(AbilitySpec);
 			MarkAbilitySpecDirty(AbilitySpec); //IMPORTANT: This FORCES replication of the ability spec
-			ClientUpdateAbilityStatus(Info.AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Eligible);
+			ClientUpdateAbilityStatus(Info.AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Eligible, 1);
 		}
+	}
+}
+
+void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const FGameplayTag& AbilityTag)
+{
+	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
+	{
+		//Spend the spell point
+		if (GetAvatarActor()->Implements<UPlayerInterface>())
+		{
+			IPlayerInterface::Execute_AddToSpellPoints(GetAvatarActor(), -1);
+		}
+
+		const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+		FGameplayTag Status = GetStatusFromSpec(*AbilitySpec);
+		//If we're spending on a point on an eligible tag then it must become unlocked
+		if (Status.MatchesTagExact(GameplayTags.Abilities_Status_Eligible))
+		{
+			//Abilities should only ever have ONE status tag. Remove the old one and add the new one
+			AbilitySpec->DynamicAbilityTags.RemoveTag(GameplayTags.Abilities_Status_Eligible);
+			AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Unlocked);
+			Status = GameplayTags.Abilities_Status_Unlocked;
+		}
+		//Ability is unlocked / equipped meaning we have it. Player wants to upgrade it
+		else if (Status.MatchesTagExact(GameplayTags.Abilities_Status_Equipped) || Status.MatchesTagExact(GameplayTags.Abilities_Status_Unlocked))
+		{
+			//No status changed needed. Must update it's ability level instead.
+			AbilitySpec->Level += 1; //This increases the level without ending the current ability instance
+		}
+		ClientUpdateAbilityStatus(AbilityTag, Status, AbilitySpec->Level); //Broadcast ability change
+		MarkAbilitySpecDirty(*AbilitySpec); //Force replication
 	}
 }
 
@@ -176,7 +208,7 @@ void UMayhemAbilitySystemComponent::EffectApplied(UAbilitySystemComponent* Abili
 }
 
 //This function broadcasts ability status to clients
-void UMayhemAbilitySystemComponent::ClientUpdateAbilityStatus_Implementation(const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag)
+void UMayhemAbilitySystemComponent::ClientUpdateAbilityStatus_Implementation(const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag, int32 AbilityLevel)
 {
-	AbilityStatusChangedDelegate.Broadcast(AbilityTag, StatusTag);
+	AbilityStatusChangedDelegate.Broadcast(AbilityTag, StatusTag, AbilityLevel);
 }

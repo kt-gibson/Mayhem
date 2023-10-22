@@ -5,9 +5,16 @@
 #include "CoreMinimal.h"
 #include "UI/WidgetController/MayhemWidgetController.h"
 #include "GameplayTagContainer.h"
+#include "MayhemGameplayTags.h"
 #include "SpellMenuWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FSpellGlobeSelectedSignature, bool, bSpendPointsButtonEnabled, bool, bEquipButtonEnabled);
+
+struct FSelectedAbility //Used to track an ability selected in UI and its status. This is resolving an edge case where player levels up having UI open and a spell selected
+{
+	FGameplayTag Ability = FGameplayTag();
+	FGameplayTag Status = FGameplayTag();
+};
 
 /**
  *	USpellMenuWidgetController
@@ -32,7 +39,12 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SpellGlobeSelected(const FGameplayTag& AbilityTag);
 
+	UFUNCTION(BlueprintCallable)
+	void SpendPointButtonPressed();
+
 private:
 	static void ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton);
+	FSelectedAbility SelectedAbility = { FMayhemGameplayTags::Get().Abilities_None, FMayhemGameplayTags::Get().Abilities_Status_Locked };
+	int32 CurrentSpellPoints = 0;
 
 };
