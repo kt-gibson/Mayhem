@@ -204,6 +204,12 @@ void AFireMage::AddToPlayerLevel_Implementation(int32 InPlayerLevel)
 	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
 	check(MayhemPlayerState);
 	MayhemPlayerState->AddToLevel(InPlayerLevel);
+
+	//Add any new abilities that are met by new level
+	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(GetAbilitySystemComponent()))
+	{
+		MayhemASC->UpdateAbilityStatuses(MayhemPlayerState->GetPlayerLevel());
+	}
 }
 
 void AFireMage::AddToSpellPoints_Implementation(int32 InSpellPoints)

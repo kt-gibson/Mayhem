@@ -109,9 +109,16 @@ void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldCon
 
 UCharacterClassInfo* UMayhemAbilitySystemBPLibrary::GetCharacterClassInfo(const UObject* WorldContextObject)
 {
-	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
+	const AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
 	if (MayhemGameMode == nullptr) return nullptr;
 	return MayhemGameMode->CharacterClassInfo;
+}
+
+UAbilityInfo* UMayhemAbilitySystemBPLibrary::GetAbilityInfo(const UObject* WorldContextObject)
+{
+	const AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(WorldContextObject));
+	if (MayhemGameMode == nullptr) return nullptr;
+	return MayhemGameMode->AbilityInfo;
 }
 
 int32 UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(ECharacterClass CharacterClass, int32 CharacterLevel, const UObject* WorldContextObject)

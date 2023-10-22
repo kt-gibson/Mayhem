@@ -5,6 +5,8 @@
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
 #include "Mayhem/MayhemLogChannels.h"
 #include "MayhemGameplayTags.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "AbilitySystem/Data/AbilityInfo.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -128,8 +130,53 @@ FGameplayTag UMayhemAbilitySystemComponent::GetStatusFromSpec(const FGameplayAbi
 	return FGameplayTag();
 }
 
+//This function gets an ability spec as a pointer so the caller can do a nullptr check
+FGameplayAbilitySpec* UMayhemAbilitySystemComponent::GetSpecFromAbilityTag(const FGameplayTag& AbilityTag)
+{
+	//Lock the ability list to handle scenario where abilities might be added/removed
+	FScopedAbilityListLock ActiveScopeLock(*this);
+	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
+	{
+		for (FGameplayTag Tag : AbilitySpec.Ability.Get()->AbilityTags)
+		{
+			if (Tag.MatchesTag(AbilityTag))
+			{
+				return &AbilitySpec; //Return the ability spec ptr if found
+			}
+		}
+	}
+
+	return nullptr;
+}
+
+//This function will iterate through the ability info data asset and check for any new eligible abilities based on level requirement
+void UMayhemAbilitySystemComponent::UpdateAbilityStatuses(int32 Level)
+{
+	UAbilityInfo* AbilityInfo = UMayhemAbilitySystemBPLibrary::GetAbilityInfo(GetAvatarActor());
+	for (const FMayhemAbilityInfo& Info : AbilityInfo->AbilityInformation)
+	{
+		if (!Info.AbilityTag.IsValid()) continue;
+		if (Level < Info.LevelRequirement) continue; //Don't bother with further checks if player's level is ineligible to access ability
+		//If this returns nullptr then we know this ability is NOT part of activatable abilities
+		if (GetSpecFromAbilityTag(Info.AbilityTag) == nullptr)
+		{
+			FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(Info.Ability, 1); //TODO: Change this to param when loading from disk is implemented
+			AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Eligible); //Give the new ability an eligible status so player can purchase it (even though it's given, they can't use it)
+			GiveAbility(AbilitySpec);
+			MarkAbilitySpecDirty(AbilitySpec); //IMPORTANT: This FORCES replication of the ability spec
+			ClientUpdateAbilityStatus(Info.AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Eligible);
+		}
+	}
+}
+
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality
 void UMayhemAbilitySystemComponent::EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle)
 {
 	//GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Blue, FString("Effect Applied!")); //Note: Left off at 6.7
+}
+
+//This function broadcasts ability status to clients
+void UMayhemAbilitySystemComponent::ClientUpdateAbilityStatus_Implementation(const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag)
+{
+	AbilityStatusChangedDelegate.Broadcast(AbilityTag, StatusTag);
 }

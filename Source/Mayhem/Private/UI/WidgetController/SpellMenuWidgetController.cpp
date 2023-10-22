@@ -2,6 +2,7 @@
 
 
 #include "UI/WidgetController/SpellMenuWidgetController.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
 
 void USpellMenuWidgetController::BroadcastInitialValues()
 {
@@ -10,5 +11,15 @@ void USpellMenuWidgetController::BroadcastInitialValues()
 
 void USpellMenuWidgetController::BindCallbacksToDependencies()
 {
-
+	//Bind to ASC AbilityStatusChangedDelegate and broadcast any ability changes to the spell menu UI
+	GetMayhemASC()->AbilityStatusChangedDelegate.AddLambda([this](const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag)
+		{
+			if (AbilityInfo)
+			{
+				FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(AbilityTag);
+				Info.StatusTag = StatusTag;
+				AbilityInfoDelegate.Broadcast(Info);
+			}
+		}
+	);
 }
