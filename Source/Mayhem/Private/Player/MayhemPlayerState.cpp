@@ -21,6 +21,7 @@ void AMayhemPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 
 	DOREPLIFETIME(AMayhemPlayerState, Level); //Register level var as replicated
 	DOREPLIFETIME(AMayhemPlayerState, XP);
+	DOREPLIFETIME(AMayhemPlayerState, SpellPoints);
 }
 
 //This function is overridden from IAbilitySystemInterface and simply returns the ASC
@@ -39,6 +40,12 @@ void AMayhemPlayerState::AddToLevel(int32 InLevel)
 {
 	Level += InLevel;
 	OnLevelChangedDelegate.Broadcast(Level);
+}
+
+void AMayhemPlayerState::AddToSpellPoints(int32 InPoints)
+{
+	SpellPoints += InPoints;
+	OnSpellPointsChangedDelegate.Broadcast(SpellPoints);
 }
 
 void AMayhemPlayerState::SetXP(int32 InXP)
@@ -61,4 +68,9 @@ void AMayhemPlayerState::OnRep_Level(int32 OldLevel)
 void AMayhemPlayerState::OnRep_XP(int32 OldXP)
 {
 	OnXPChangedDelegate.Broadcast(XP);
+}
+
+void AMayhemPlayerState::OnRep_SpellPoints(int32 OldSpellPoints)
+{
+	OnSpellPointsChangedDelegate.Broadcast(SpellPoints);
 }

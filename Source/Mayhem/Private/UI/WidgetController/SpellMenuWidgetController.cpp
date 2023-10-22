@@ -3,10 +3,12 @@
 
 #include "UI/WidgetController/SpellMenuWidgetController.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
+#include "Player/MayhemPlayerState.h"
 
 void USpellMenuWidgetController::BroadcastInitialValues()
 {
 	BroadcastAbilityInfo();
+	SpellPointsChanged.Broadcast(GetMayhemPS()->GetSpellPoints());
 }
 
 void USpellMenuWidgetController::BindCallbacksToDependencies()
@@ -20,6 +22,12 @@ void USpellMenuWidgetController::BindCallbacksToDependencies()
 				Info.StatusTag = StatusTag;
 				AbilityInfoDelegate.Broadcast(Info);
 			}
+		}
+	);
+
+	GetMayhemPS()->OnSpellPointsChangedDelegate.AddLambda([this](int32 SpellPoints)
+		{
+			SpellPointsChanged.Broadcast(SpellPoints);
 		}
 	);
 }

@@ -214,9 +214,9 @@ void AFireMage::AddToPlayerLevel_Implementation(int32 InPlayerLevel)
 
 void AFireMage::AddToSpellPoints_Implementation(int32 InSpellPoints)
 {
-	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
 	check(MayhemPlayerState);
-	//TODO add spell points to player state
+	MayhemPlayerState->AddToSpellPoints(InSpellPoints);
 }
 
 int32 AFireMage::GetPlayerLevel_Implementation()

@@ -12,7 +12,6 @@ class UMayhemAbilitySystemComponent;
 //Dynamic multicast delegate used for initializing / updating widgets - Dynamic so blueprints can assign events - Multicast so multiple blueprints can bind
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAttributeChangedSignature, float, NewValue);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerStatChangedSignature, int32, NewValue);
 
 /**
  *	UOverlayWidgetController

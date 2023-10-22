@@ -142,7 +142,8 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 				//Process the level up by getting the spell points that should be awarded, adding to the available spell point pool, and executing the level up
 				const int32 SpellPointsReward = IPlayerInterface::Execute_GetSpellPointsReward(Props.SourceCharacter, CurrentLevel);
 				IPlayerInterface::Execute_AddToPlayerLevel(Props.SourceCharacter, NumLevelUps);
-				IPlayerInterface::Execute_AddToSpellPoints(Props.SourceCharacter, SpellPointsReward);
+				//NOTE: Since the DA for level up info awards 1 point per level, doing a simple 1 * NumLevelOfLevelUps to handle multi level up scenario
+				IPlayerInterface::Execute_AddToSpellPoints(Props.SourceCharacter, SpellPointsReward * NumLevelUps);
 				IPlayerInterface::Execute_LevelUp(Props.SourceCharacter);
 			}
 
