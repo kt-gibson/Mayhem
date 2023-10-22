@@ -52,6 +52,8 @@ public:
 	FGameplayTag Damage_Lightning;
 	FGameplayTag Damage_Poison;
 
+	FGameplayTag Abilities_None;
+
 	FGameplayTag Abilities_Attack;
 
 	FGameplayTag Abilities_HitReact;
