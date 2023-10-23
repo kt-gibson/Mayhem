@@ -215,7 +215,15 @@ bool UMayhemAbilitySystemComponent::GetDescriptionsByAbilityTag(const FGameplayT
 
 	//No ability found - give it locked text
 	const UAbilityInfo* AbilityInfo = UMayhemAbilitySystemBPLibrary::GetAbilityInfo(GetAvatarActor());
-	OutDescription = UMayhemGameplayAbilityBase::GetLockedDescription(AbilityInfo->FindAbilityInfoForTag(AbilityTag).LevelRequirement);
+	//If tag is invalid or is abilities_none then description should be empty string
+	if (!AbilityTag.IsValid() || AbilityTag.MatchesTagExact(FMayhemGameplayTags::Get().Abilities_None))
+	{
+		OutDescription = FString();
+	}
+	else
+	{
+		OutDescription = UMayhemGameplayAbilityBase::GetLockedDescription(AbilityInfo->FindAbilityInfoForTag(AbilityTag).LevelRequirement);
+	}
 	OutNextLevelDescription = FString();
 	return false;
 }

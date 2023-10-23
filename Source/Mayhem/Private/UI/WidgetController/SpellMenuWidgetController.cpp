@@ -98,6 +98,15 @@ void USpellMenuWidgetController::SpendPointButtonPressed()
 	}
 }
 
+//This function will tell the widget to remove the select animation
+void USpellMenuWidgetController::GlobeDeselect()
+{
+	SelectedAbility.Ability = FMayhemGameplayTags::Get().Abilities_None;
+	SelectedAbility.Status = FMayhemGameplayTags::Get().Abilities_Status_Locked;
+
+	SpellGlobeSelectedDelegate.Broadcast(false, false, FString(), FString());
+}
+
 void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton)
 {
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
