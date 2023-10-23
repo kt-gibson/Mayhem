@@ -9,6 +9,26 @@
 #include "AbilitySystemComponent.h"
 #include "Mayhem/Public/MayhemGameplayTags.h"
 
+FString UMayhemProjectileSpell::GetDescription(int32 Level)
+{
+	const int32 Damage = DamageTypes[FMayhemGameplayTags::Get().Damage_Fire].GetValueAtLevel(Level);
+	if (Level == 1)
+	{
+		return FString::Printf(TEXT("<Title>FIRE BOLT</>\n\n<Default>Launches a bolt of fire, exploding on impact and dealing</><Damage>%d</><Default> fire damage</>\n\n<Small>Level: </><Level>%d</>"), Damage, Level);
+	}
+	else
+	{
+		//Currently the same. Change if needed for future levels
+		return FString::Printf(TEXT("<Title>FIRE BOLT</>\n\n<Default>Launches a bolt of fire, exploding on impact and dealing</><Damage>%d</><Default> fire damage</>\n\n<Small>Level: </><Level>%d</>"), Damage, Level);
+	}
+}
+
+FString UMayhemProjectileSpell::GetNextLevelDescription(int32 Level)
+{
+	const int32 Damage = DamageTypes[FMayhemGameplayTags::Get().Damage_Fire].GetValueAtLevel(Level);
+	return FString::Printf(TEXT("<Title>NEXT LEVEL</>\n\n<Default>Launches a bolt of fire, exploding on impact and dealing</><Damage>%d</><Default> fire damage</>\n\n<Small>Level: </><Level>%d</>"), Damage, Level);
+}
+
 void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);

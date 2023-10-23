@@ -201,6 +201,25 @@ void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const F
 	}
 }
 
+bool UMayhemAbilitySystemComponent::GetDescriptionsByAbilityTag(const FGameplayTag& AbilityTag, FString& OutDescription, FString& OutNextLevelDescription)
+{
+	if (const FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
+	{
+		if (UMayhemGameplayAbilityBase* MayhemAbility = Cast<UMayhemGameplayAbilityBase>(AbilitySpec->Ability))
+		{
+			OutDescription = MayhemAbility->GetDescription(AbilitySpec->Level);
+			OutNextLevelDescription = MayhemAbility->GetNextLevelDescription(AbilitySpec->Level + 1);
+			return true;
+		}
+	}
+
+	//No ability found - give it locked text
+	const UAbilityInfo* AbilityInfo = UMayhemAbilitySystemBPLibrary::GetAbilityInfo(GetAvatarActor());
+	OutDescription = UMayhemGameplayAbilityBase::GetLockedDescription(AbilityInfo->FindAbilityInfoForTag(AbilityTag).LevelRequirement);
+	OutNextLevelDescription = FString();
+	return false;
+}
+
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality
 void UMayhemAbilitySystemComponent::EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle)
 {
