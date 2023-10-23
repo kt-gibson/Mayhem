@@ -2,6 +2,7 @@
 
 
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
+#include "AbilitySystem/MayhemAttributeSet.h"
 
 FString UMayhemGameplayAbilityBase::GetDescription(int32 Level)
 {
@@ -17,4 +18,34 @@ FString UMayhemGameplayAbilityBase::GetNextLevelDescription(int32 Level)
 FString UMayhemGameplayAbilityBase::GetLockedDescription(int32 Level)
 {
 	return FString::Printf(TEXT("<Default>Spell locked until level: %d</>"), Level);
+}
+
+//Get the cost of an ability at a given level, if possible
+float UMayhemGameplayAbilityBase::GetCost(float InLevel) const
+{
+	float Cost = 0.f;
+	if (const UGameplayEffect* CostEffect = GetCostGameplayEffect())
+	{
+		//Loop through gameplay effect modifiers to see if there is a modifier to resource cost
+		for (FGameplayModifierInfo Mod : CostEffect->Modifiers)
+		{
+			if (Mod.Attribute == UMayhemAttributeSet::GetChaosAttribute())
+			{
+				Mod.ModifierMagnitude.GetStaticMagnitudeIfPossible(InLevel, Cost);
+				break;
+			}
+		}
+	}
+	return Cost;
+}
+
+//Get the cooldown of an ability at a given level, if possible
+float UMayhemGameplayAbilityBase::GetCooldown(float InLevel) const
+{
+	float Cooldown = 0.f;
+	if (const UGameplayEffect* CooldownEffect = GetCooldownGameplayEffect())
+	{
+		CooldownEffect->DurationMagnitude.GetStaticMagnitudeIfPossible(InLevel, Cooldown);
+	}
+	return Cooldown;
 }
