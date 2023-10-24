@@ -27,6 +27,9 @@ struct FMayhemAbilityInfo
 	FGameplayTag CooldownTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	FGameplayTag AbilityType = FGameplayTag();
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<const UTexture2D> Icon = nullptr; //This is the spell icon
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
