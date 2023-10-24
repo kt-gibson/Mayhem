@@ -6,6 +6,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "Player/MayhemPlayerState.h"
 #include "AbilitySystem/Data/LevelUpInfo.h"
+#include "MayhemGameplayTags.h"
 
 void UOverlayWidgetController::BroadcastInitialValues()
 {
@@ -64,6 +65,8 @@ void UOverlayWidgetController::BindCallbacksToDependencies()
 	//MUST cast generic ASC to Mayhem ASC so that the delegate can be accessed
 	if (GetMayhemASC())
 	{
+		GetMayhemASC()->AbilityEquippedDelegate.AddUObject(this, &UOverlayWidgetController::OnAbilityEquipped);
+
 		//What this block is doing is handling is two scenarios
 		//1. Startup abilities have been given and broadcasts delegate before MayhemASC is bound
 		//2. Abilities haven't been given yet and delegate needs to be bound
@@ -128,6 +131,25 @@ void UOverlayWidgetController::OnXPChanged(int32 NewXP)
 
 		OnXPPercentChangedDelegate.Broadcast(XPBarPercent);
 	}
+}
+
+void UOverlayWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot) const
+{
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+
+	FMayhemAbilityInfo LastSlotInfo;
+	LastSlotInfo.StatusTag = GameplayTags.Abilities_Status_Unlocked;
+	LastSlotInfo.InputTag = PreviousSlot;
+	LastSlotInfo.AbilityTag = GameplayTags.Abilities_None;
+
+	//Broadcast empty info if PreviousSlot is a valid slot. Only if equipping an already equipped spell
+	AbilityInfoDelegate.Broadcast(LastSlotInfo);
+
+	FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(AbilityTag);
+	Info.StatusTag = Status;
+	Info.InputTag = Slot;
+	//Broadcast info for the new slot
+	AbilityInfoDelegate.Broadcast(Info);
 }
 
 /*void UOverlayWidgetController::HealthChanged(const FOnAttributeChangeData& Data) const
