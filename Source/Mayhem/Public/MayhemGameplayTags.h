@@ -46,11 +46,16 @@ public:
 	FGameplayTag InputTag_4;
 	FGameplayTag InputTag_Passive_1;
 
+	//DamageTypes
 	FGameplayTag Damage;
 	FGameplayTag Damage_Fire;
 	FGameplayTag Damage_Cold;
 	FGameplayTag Damage_Lightning;
 	FGameplayTag Damage_Poison;
+
+	//Debuffs - TODO: Add Physical damage type - will need to do gameplay tag, slot in attribute menu, and any other relevant things in BP
+	FGameplayTag Debuff_Burn;
+	FGameplayTag Debuff_Stun;
 
 	FGameplayTag Abilities_None;
 
@@ -81,6 +86,7 @@ public:
 	FGameplayTag Montage_Attack_3;
 
 	TMap<FGameplayTag, FGameplayTag> DamageTypesToResistances;
+	TMap<FGameplayTag, FGameplayTag> DamageTypesToDebuffs;
 
 	FGameplayTag Effects_HitReact;
 

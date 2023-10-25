@@ -2,11 +2,11 @@
 
 
 #include "AbilitySystem/Abilities/MayhemFireBolt.h"
-#include "Mayhem/Public/MayhemGameplayTags.h"
+//#include "Mayhem/Public/MayhemGameplayTags.h"
 
 FString UMayhemFireBolt::GetDescription(int32 Level)
 {
-	const int32 Damage = GetDamageByDamageType(Level, FMayhemGameplayTags::Get().Damage_Fire);
+	const int32 ScaledDamage = Damage.GetValueAtLevel(Level);
 	const float Cost = FMath::Abs(GetCost(Level));
 	const float Cooldown = GetCooldown(Level);
 	if (Level == 1)
@@ -23,7 +23,7 @@ FString UMayhemFireBolt::GetDescription(int32 Level)
 			Level,
 			Cost,
 			Cooldown,
-			Damage);
+			ScaledDamage);
 	}
 	else
 	{
@@ -40,13 +40,13 @@ FString UMayhemFireBolt::GetDescription(int32 Level)
 			Level,
 			Cost,
 			Cooldown,
-			Damage);
+			ScaledDamage);
 	}
 }
 
 FString UMayhemFireBolt::GetNextLevelDescription(int32 Level)
 {
-	const int32 Damage = GetDamageByDamageType(Level, FMayhemGameplayTags::Get().Damage_Fire);
+	const int32 ScaledDamage = Damage.GetValueAtLevel(Level);
 	const float Cost = FMath::Abs(GetCost(Level));
 	const float Cooldown = GetCooldown(Level);
 	return FString::Printf(TEXT(
@@ -61,5 +61,5 @@ FString UMayhemFireBolt::GetNextLevelDescription(int32 Level)
 		Level,
 		Cost,
 		Cooldown,
-		Damage);
+		ScaledDamage);
 }
