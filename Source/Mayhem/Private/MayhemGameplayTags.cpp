@@ -140,11 +140,11 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Debuff.Frequency"),
 		FString("Frequency for debuff."));
 
-	//Map of damage types to resistances
+	//Map of damage types to resistances - TODO: Implement damage types and resist calculations in ExecCalc_Damage - this means mapping them properly in that class
 	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Fire, GameplayTags.Attributes_Secondary_FireResist);
-	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Cold, GameplayTags.Attributes_Secondary_ColdResist);
-	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Lightning, GameplayTags.Attributes_Secondary_LightningResist);
-	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Poison, GameplayTags.Attributes_Secondary_PoisonResist);
+	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Cold, GameplayTags.Attributes_Secondary_ColdResist);
+	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Lightning, GameplayTags.Attributes_Secondary_LightningResist);
+	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Poison, GameplayTags.Attributes_Secondary_PoisonResist);
 
 	//Map of debuffs to damage types
 	GameplayTags.DamageTypesToDebuffs.Add(GameplayTags.Damage_Fire, GameplayTags.Debuff_Burn);

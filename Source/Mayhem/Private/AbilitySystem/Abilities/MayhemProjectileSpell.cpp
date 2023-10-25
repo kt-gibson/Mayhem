@@ -45,11 +45,12 @@ void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool
 		Cast<APawn>(GetOwningActorFromActorInfo()),
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn); //Spawn deferred is super useful when needing to apply attributes (eg. gameplay effects) before actually spawning the actor
 
+	//Old code for applying spec damage
 	//Give projectile a gameplay effect spec for causing damage
-	const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
-	const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
+	//const UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo()); //Get the ASC from the actor
+	//const FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffectClass, GetAbilityLevel(), SourceASC->MakeEffectContext()); //Generate the spec handle (lightweight version of Gameplay Effect)
 
-	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+	//const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 
 	//Loop through damage types
 	/*for (auto& Pair : DamageTypes)
@@ -59,10 +60,13 @@ void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool
 	}*/
 
 	//Refactored damage to no longer be a TMap. Will just use individual variables now
-	const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
-	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DamageType, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
+	//const float ScaledDamage = Damage.GetValueAtLevel(GetAbilityLevel());
+	//UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DamageType, ScaledDamage); //Assign the gameplay tag and damage to the spec handle
 
-	Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
+	//Projectile->DamageEffectSpecHandle = SpecHandle; //Assign the handle that the projectile will contain
+
+	//Oct 25 2023 - New code for apply spec damage
+	Projectile->DamageEffectParams = MakeDamageEffectParamsFromClassDefaults(); //Defaulting null since we don't know the target actor yet (should be handled in overlap)
 
 	Projectile->FinishSpawning(SpawnTransform);
 }

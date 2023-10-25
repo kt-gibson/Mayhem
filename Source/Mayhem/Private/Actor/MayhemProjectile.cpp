@@ -68,6 +68,8 @@ void AMayhemProjectile::Destroyed()
 	Super::Destroyed();
 }
 
+//This function detects a sphereoverlap with an enemy and calls the BP Library function ApplyDamageEffect to apply the relevant damage attributes to the actor
+//Refactor Oct 25, 2023 - Changed this function to use DamageEffectParams instead of dealing with a DamageEffectSpecHandle
 void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	//UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
@@ -75,9 +77,12 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	//LoopingSoundComponent->Stop();
 	//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE SPHERE OVERLAP - CHECKING COLLISION"));
 	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("MontageTag: %s"), *OtherActor->GetName()));
-	if (DamageEffectSpecHandle.Data.IsValid() && DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser() == OtherActor) return;
+	AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor();
+	//if (DamageEffectSpecHandle.Data.IsValid() && DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser() == OtherActor) return;
+	if (SourceAvatarActor == OtherActor) return;
 
-	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser(), OtherActor)) return;
+	//if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser(), OtherActor)) return;
+	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
 	
 	if (HasAuthority() /* && OtherActor && !OtherActor->ActorHasTag(TEXT("Player"))*/) //This gets around spawning the projectile and it immediately colliding with player
 	{
@@ -90,7 +95,9 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 		//Apply the attached gameplay effect
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
 		{
-			TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
+			//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
+			DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
+			UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
 		}
 		
 		Destroy(); //Note: Currently my sphere's are overlapping with character. Need to implement an owner check
