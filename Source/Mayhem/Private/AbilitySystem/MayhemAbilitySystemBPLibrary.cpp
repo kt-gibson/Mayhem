@@ -9,6 +9,8 @@
 #include "MayhemAbilityTypes.h"
 #include "Interaction/CombatInterface.h"
 #include "UI/HUD/MayhemHUD.h"
+#include "AbilitySystemBlueprintLibrary.h"
+#include "MayhemGameplayTags.h"
 
 bool UMayhemAbilitySystemBPLibrary::MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD)
 {
@@ -180,4 +182,25 @@ bool UMayhemAbilitySystemBPLibrary::IsNotFriend(AActor* FirstActor, AActor* Seco
 	const bool bFriends = bBothArePlayers || bBothAreEnemies;
 
 	return !bFriends;
+}
+
+FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(const FDamageEffectParams& DamageEffectParams)
+{
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+	const AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor(); //Used to apply source actor object to effect context handle being built
+
+	//Build the effect context handle for use in make outgoing spec. This is needed to apply the sepc to self
+	FGameplayEffectContextHandle EffectContextHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeEffectContext();
+	EffectContextHandle.AddSourceObject(SourceAvatarActor);
+	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
+
+	//Assign set by caller magnitudes - these are carried along with the spec
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DamageEffectParams.DamageType, DamageEffectParams.BaseDamage);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Debuff_Chance, DamageEffectParams.DebuffChance);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Debuff_Damage, DamageEffectParams.DebuffDamage);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Debuff_Duration, DamageEffectParams.DebuffDuration);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Debuff_Frequency, DamageEffectParams.DebuffFrequency);
+
+	DamageEffectParams.TargetAbilitySystemComponent->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data);
+	return EffectContextHandle;
 }

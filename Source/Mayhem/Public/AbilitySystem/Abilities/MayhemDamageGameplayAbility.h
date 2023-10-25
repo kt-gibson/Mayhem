@@ -5,10 +5,13 @@
 #include "CoreMinimal.h"
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
 #include "Interaction/CombatInterface.h"
+#include "MayhemAbilityTypes.h"
 #include "MayhemDamageGameplayAbility.generated.h"
 
 /**
+ *	UMayhemDamageGameplayAbility
  * 
+ *	This class houses the functionality for causing damage and playing damage montages for AI actors.
  */
 UCLASS()
 class MAYHEM_API UMayhemDamageGameplayAbility : public UMayhemGameplayAbilityBase
@@ -18,6 +21,8 @@ class MAYHEM_API UMayhemDamageGameplayAbility : public UMayhemGameplayAbilityBas
 public:
 	UFUNCTION(BlueprintCallable)
 	void CauseDamage(AActor* TargetActor);
+
+	FDamageEffectParams MakeDamageEffectParamsFromClassDefaults(AActor* TargetActor = nullptr) const;
 	
 protected:
 	UFUNCTION(BlueprintPure)
@@ -34,5 +39,18 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Damage")
 	FScalableFloat Damage;
+
+	//Note - currently setting debuff attributes as scalable floats. If I want to in the future I can make a curve table similar to how damage is calculated
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float DebuffChance = 20.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float DebuffDamage = 5.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float DebuffFrequency = 1.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float DebuffDuration = 5.f;
 
 };

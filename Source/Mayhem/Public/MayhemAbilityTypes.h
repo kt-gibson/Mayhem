@@ -3,11 +3,54 @@
 #include "GameplayEffectTypes.h"
 #include "MayhemAbilityTypes.generated.h"
 
+class UGameplayEffect;
+
 /*
 *	MayhemAbilityTypes
 * 
 *	This class contains custom ability types / data structures that extend on the base versions found in GAS
 */
+
+USTRUCT(BlueprintType)
+struct FDamageEffectParams
+{
+	GENERATED_BODY()
+
+	FDamageEffectParams(){}
+
+	UPROPERTY()
+	TObjectPtr<UObject> WorldContextObject = nullptr;
+
+	UPROPERTY()
+	TSubclassOf<UGameplayEffect> DamageGameplayEffectClass = nullptr;
+	
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> SourceAbilitySystemComponent;
+
+	UPROPERTY()
+	TObjectPtr<UAbilitySystemComponent> TargetAbilitySystemComponent;
+
+	UPROPERTY()
+	float BaseDamage = 0.f;
+
+	UPROPERTY()
+	float AbilityLevel = 1.f;
+
+	UPROPERTY()
+	FGameplayTag DamageType = FGameplayTag();
+
+	UPROPERTY()
+	float DebuffChance = 0.f;
+
+	UPROPERTY()
+	float DebuffDamage = 0.f;
+
+	UPROPERTY()
+	float DebuffDuration = 0.f;
+
+	UPROPERTY()
+	float DebuffFrequency = 0.f;
+};
 
 //FMayhemGameplayEffectContext - This struct inherits from GAS' FGameplayEffectContext struct and is extended to include custom information relevant to Mayhem's implementation of GAS
 USTRUCT(BlueprintType)

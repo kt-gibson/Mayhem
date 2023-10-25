@@ -56,6 +56,10 @@ public:
 	//Debuffs - TODO: Add Physical damage type - will need to do gameplay tag, slot in attribute menu, and any other relevant things in BP
 	FGameplayTag Debuff_Burn;
 	FGameplayTag Debuff_Stun;
+	FGameplayTag Debuff_Chance;
+	FGameplayTag Debuff_Damage;
+	FGameplayTag Debuff_Duration;
+	FGameplayTag Debuff_Frequency;
 
 	FGameplayTag Abilities_None;
 
