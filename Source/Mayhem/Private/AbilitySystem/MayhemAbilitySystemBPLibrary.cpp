@@ -144,6 +144,95 @@ bool UMayhemAbilitySystemBPLibrary::IsCriticalHit(const FGameplayEffectContextHa
 	return false;
 }
 
+bool UMayhemAbilitySystemBPLibrary::IsSuccessfulDebuff(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->IsSuccessfulDebuff();
+	}
+	return false;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetIsSuccessfulDebuff(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, bool bInSuccessfulDebuff)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetIsSuccessfulDebuff(bInSuccessfulDebuff);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetDebuffDamage(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetDebuffDamage();
+	}
+	return 0.f;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetDebuffDamage(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InDamage)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetDebuffDamage(InDamage);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetDebuffDuration(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetDebuffDuration();
+	}
+	return 0.f;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetDebuffDuration(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InDuration)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetDebuffDuration(InDuration);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetDebuffFrequency(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetDebuffFrequency();
+	}
+	return 0.f;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InFrequency)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetDebuffFrequency(InFrequency);
+	}
+}
+
+FGameplayTag UMayhemAbilitySystemBPLibrary::GetDamageType(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		if (MayhemEffectContext->GetDamageType().IsValid())
+		{
+			return *MayhemEffectContext->GetDamageType();
+		}
+	}
+	return FGameplayTag();
+}
+
+void UMayhemAbilitySystemBPLibrary::SetDamageType(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, const FGameplayTag& InDamageType)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		const TSharedPtr<FGameplayTag> DamageType = MakeShared<FGameplayTag>(InDamageType);
+		MayhemEffectContext->SetDamageType(DamageType);
+	}
+}
+
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
 void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
 {

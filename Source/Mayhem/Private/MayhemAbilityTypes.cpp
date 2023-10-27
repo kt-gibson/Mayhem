@@ -38,9 +38,29 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 		{
 			RepBits |= 1 << 7;
 		}
+		if (bIsSuccessfulDebuff)
+		{
+			RepBits |= 1 << 8;
+		}
+		if (DebuffDamage > 0.f)
+		{
+			RepBits |= 1 << 9;
+		}
+		if (DebuffDuration > 0.f)
+		{
+			RepBits |= 1 << 10;
+		}
+		if (DebuffFrequency > 0.f)
+		{
+			RepBits |= 1 << 11;
+		}
+		if (DamageType.IsValid())
+		{
+			RepBits |= 1 << 12;
+		}
 	}
 
-	Ar.SerializeBits(&RepBits, 8);
+	Ar.SerializeBits(&RepBits, 13); //Important: When adding more NetSerialize bits this must be incremented
 
 	if (RepBits & (1 << 0))
 	{
@@ -85,6 +105,33 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 	if (RepBits & (1 << 7))
 	{
 		Ar << bIsCriticalHit;
+	}
+	if (RepBits & (1 << 8))
+	{
+		Ar << bIsSuccessfulDebuff;
+	}
+	if (RepBits & (1 << 9))
+	{
+		Ar << DebuffDamage;
+	}
+	if (RepBits & (1 << 10))
+	{
+		Ar << DebuffDuration;
+	}
+	if (RepBits & (1 << 11))
+	{
+		Ar << DebuffFrequency;
+	}
+	if (RepBits & (1 << 12))
+	{
+		if (Ar.IsLoading())
+		{
+			if (!DamageType.IsValid())
+			{
+				DamageType = TSharedPtr<FGameplayTag>(new FGameplayTag());
+			}
+		}
+		DamageType->NetSerialize(Ar, Map, bOutSuccess);
 	}
 	if (Ar.IsLoading())
 	{

@@ -177,7 +177,18 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 			const bool bDebuff = FMath::RandRange(1, 100) < EffectiveDebuffChance;
 			if (bDebuff)
 			{
-				//TODO: Figure out what to do with debuff
+				//If debuff is found set the relevant debuff params (Damage type, damage, duration, frequency)
+				FGameplayEffectContextHandle ContextHandle = Spec.GetContext();
+				UMayhemAbilitySystemBPLibrary::SetIsSuccessfulDebuff(ContextHandle, true);
+				UMayhemAbilitySystemBPLibrary::SetDamageType(ContextHandle, DamageType);
+
+				const float DebuffDamage = Spec.GetSetByCallerMagnitude(GameplayTags.Debuff_Damage, false, -1.f);
+				const float DebuffDuration = Spec.GetSetByCallerMagnitude(GameplayTags.Debuff_Duration, false, -1.f);
+				const float DebuffFrequency = Spec.GetSetByCallerMagnitude(GameplayTags.Debuff_Frequency, false, -1.f);
+				
+				UMayhemAbilitySystemBPLibrary::SetDebuffDamage(ContextHandle, DebuffDamage);
+				UMayhemAbilitySystemBPLibrary::SetDebuffDuration(ContextHandle, DebuffDuration);
+				UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(ContextHandle, DebuffFrequency);
 			}
 		}
 	}

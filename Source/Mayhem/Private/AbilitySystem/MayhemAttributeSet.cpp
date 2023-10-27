@@ -13,6 +13,7 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Mayhem/MayhemLogChannels.h"
 #include "Interaction/PlayerInterface.h"
+#include "MayhemAbilityTypes.h"
 
 UMayhemAttributeSet::UMayhemAttributeSet()
 {
@@ -82,6 +83,9 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	FEffectProperties Props;
 	SetEffectProperties(Data, Props);
 
+	//Exit early if the enemy is dead
+	if (Props.TargetCharacter->Implements<UCombatInterface>() && ICombatInterface::Execute_IsDead(Props.TargetCharacter)) return;
+
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth())); //Need to clamp here as well because values can be recalculated after preattributechange runs
@@ -93,62 +97,122 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	}
 	if (Data.EvaluatedData.Attribute == GetIncomingDamageAttribute())
 	{
-		const float LocalIncomingDamage = GetIncomingDamage();
-		SetIncomingDamage(0.f); //Reset the Incoming Damage Meta Attribute after consuming it
-		if (LocalIncomingDamage > 0.f)
-		{
-			const float NewHealth = GetHealth() - LocalIncomingDamage;
-			SetHealth(FMath::Clamp(NewHealth, 0.f, GetMaxHealth()));
-			const bool bFatal = NewHealth <= 0.f; //Simple check to see if incoming damage was fatal
-
-			if (bFatal)
-			{
-				ICombatInterface* CombatInterface = Cast<ICombatInterface>(Props.TargetAvatarActor);
-				if (CombatInterface)
-				{
-					CombatInterface->Die();
-				}
-				SendXPEvent(Props);
-			}
-			else
-			{
-				FGameplayTagContainer TagContainer;
-				TagContainer.AddTag(FMayhemGameplayTags::Get().Effects_HitReact);
-				Props.TargetASC->TryActivateAbilitiesByTag(TagContainer);
-			}
-
-			//Show the damage text - Ignore self damage
-			const bool bCriticalHit = UMayhemAbilitySystemBPLibrary::IsCriticalHit(Props.EffectContextHandle);
-			ShowFloatingText(Props, LocalIncomingDamage, bCriticalHit);
-		}
+		HandleIncomingDamage(Props);
 	}
 
 	if (Data.EvaluatedData.Attribute == GetIncomingXPAttribute())
 	{
-		const float LocalIncomingXP = GetIncomingXP();
-		SetIncomingXP(0.f);
+		HandleIncomingXP(Props);
+	}
+}
 
-		//Source character is the owner, since GA_ListenForEvents applies GE_EventBasedEffect, adding to Incoming XP
-		if (Props.SourceCharacter->Implements<UPlayerInterface>() && Props.SourceCharacter->Implements<UCombatInterface>()) //Extra safety just in case. AI won't implement player interface
+void UMayhemAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
+{
+	const float LocalIncomingDamage = GetIncomingDamage();
+	SetIncomingDamage(0.f); //Reset the Incoming Damage Meta Attribute after consuming it
+	if (LocalIncomingDamage > 0.f)
+	{
+		const float NewHealth = GetHealth() - LocalIncomingDamage;
+		SetHealth(FMath::Clamp(NewHealth, 0.f, GetMaxHealth()));
+		const bool bFatal = NewHealth <= 0.f; //Simple check to see if incoming damage was fatal
+
+		if (bFatal)
 		{
-			const int32 CurrentLevel = ICombatInterface::Execute_GetPlayerLevel(Props.SourceCharacter);
-			const int32 CurrentXP = IPlayerInterface::Execute_GetXP(Props.SourceCharacter);
-			const int32 NewLevel = IPlayerInterface::Execute_FindLevelForXP(Props.SourceCharacter, CurrentXP + LocalIncomingXP);
-			const int32 NumLevelUps = NewLevel - CurrentLevel;
-
-			//If num level ups is greater than zero then at least one level up has occurred
-			if (NumLevelUps > 0)
+			ICombatInterface* CombatInterface = Cast<ICombatInterface>(Props.TargetAvatarActor);
+			if (CombatInterface)
 			{
-				//Process the level up by getting the spell points that should be awarded, adding to the available spell point pool, and executing the level up
-				const int32 SpellPointsReward = IPlayerInterface::Execute_GetSpellPointsReward(Props.SourceCharacter, CurrentLevel);
-				IPlayerInterface::Execute_AddToPlayerLevel(Props.SourceCharacter, NumLevelUps);
-				//NOTE: Since the DA for level up info awards 1 point per level, doing a simple 1 * NumLevelOfLevelUps to handle multi level up scenario
-				IPlayerInterface::Execute_AddToSpellPoints(Props.SourceCharacter, SpellPointsReward * NumLevelUps);
-				IPlayerInterface::Execute_LevelUp(Props.SourceCharacter);
+				CombatInterface->Die();
 			}
-
-			IPlayerInterface::Execute_AddToXP(Props.SourceCharacter, LocalIncomingXP);
+			SendXPEvent(Props);
 		}
+		else
+		{
+			FGameplayTagContainer TagContainer;
+			TagContainer.AddTag(FMayhemGameplayTags::Get().Effects_HitReact);
+			Props.TargetASC->TryActivateAbilitiesByTag(TagContainer);
+		}
+
+		//Show the damage text - Ignore self damage
+		const bool bCriticalHit = UMayhemAbilitySystemBPLibrary::IsCriticalHit(Props.EffectContextHandle);
+		ShowFloatingText(Props, LocalIncomingDamage, bCriticalHit);
+		//Check for debuffs
+		if (UMayhemAbilitySystemBPLibrary::IsSuccessfulDebuff(Props.EffectContextHandle))
+		{
+			//Handle Debuff
+			Debuff(Props);
+		}
+	}
+}
+
+void UMayhemAttributeSet::HandleIncomingXP(const FEffectProperties& Props)
+{
+	const float LocalIncomingXP = GetIncomingXP();
+	SetIncomingXP(0.f);
+
+	//Source character is the owner, since GA_ListenForEvents applies GE_EventBasedEffect, adding to Incoming XP
+	if (Props.SourceCharacter->Implements<UPlayerInterface>() && Props.SourceCharacter->Implements<UCombatInterface>()) //Extra safety just in case. AI won't implement player interface
+	{
+		const int32 CurrentLevel = ICombatInterface::Execute_GetPlayerLevel(Props.SourceCharacter);
+		const int32 CurrentXP = IPlayerInterface::Execute_GetXP(Props.SourceCharacter);
+		const int32 NewLevel = IPlayerInterface::Execute_FindLevelForXP(Props.SourceCharacter, CurrentXP + LocalIncomingXP);
+		const int32 NumLevelUps = NewLevel - CurrentLevel;
+
+		//If num level ups is greater than zero then at least one level up has occurred
+		if (NumLevelUps > 0)
+		{
+			//Process the level up by getting the spell points that should be awarded, adding to the available spell point pool, and executing the level up
+			const int32 SpellPointsReward = IPlayerInterface::Execute_GetSpellPointsReward(Props.SourceCharacter, CurrentLevel);
+			IPlayerInterface::Execute_AddToPlayerLevel(Props.SourceCharacter, NumLevelUps);
+			//NOTE: Since the DA for level up info awards 1 point per level, doing a simple 1 * NumLevelOfLevelUps to handle multi level up scenario
+			IPlayerInterface::Execute_AddToSpellPoints(Props.SourceCharacter, SpellPointsReward * NumLevelUps);
+			IPlayerInterface::Execute_LevelUp(Props.SourceCharacter);
+		}
+
+		IPlayerInterface::Execute_AddToXP(Props.SourceCharacter, LocalIncomingXP);
+	}
+}
+
+//This function will create a custom gameplay effect through c++ and apply it
+void UMayhemAttributeSet::Debuff(const FEffectProperties& Props)
+{
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+	FGameplayEffectContextHandle EffectContext = Props.SourceASC->MakeEffectContext();
+	EffectContext.AddSourceObject(Props.SourceAvatarActor);
+
+	const FGameplayTag DamageType = UMayhemAbilitySystemBPLibrary::GetDamageType(Props.EffectContextHandle);
+	const float DebuffDamage = UMayhemAbilitySystemBPLibrary::GetDebuffDamage(Props.EffectContextHandle);
+	const float DebuffDuration = UMayhemAbilitySystemBPLibrary::GetDebuffDuration(Props.EffectContextHandle);
+	const float DebuffFrequency = UMayhemAbilitySystemBPLibrary::GetDebuffFrequency(Props.EffectContextHandle);
+
+	FString DebuffName = FString::Printf(TEXT("DynamicDebuff_%s"), *DamageType.ToString());
+	UGameplayEffect* Effect = NewObject<UGameplayEffect>(GetTransientPackage(), FName(DebuffName));
+
+	Effect->DurationPolicy = EGameplayEffectDurationType::HasDuration;
+	Effect->Period = DebuffFrequency;
+	Effect->DurationMagnitude = FScalableFloat(DebuffDuration);
+
+	Effect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageTypesToDebuffs[DamageType]);//Apply the relevant debuff tag mapped to damage type to GE
+
+	Effect->StackingType = EGameplayEffectStackingType::AggregateBySource;
+	Effect->StackLimitCount = 1;
+
+	const int32 Index = Effect->Modifiers.Num(); //Get the index prior to inserting so that it will become in range after the .Add()
+	Effect->Modifiers.Add(FGameplayModifierInfo());
+	FGameplayModifierInfo& ModifierInfo = Effect->Modifiers[Index]; //Using a ref variable to modify the Modifiers array
+
+	//Map the damage magnitude, modifier operation, and attribute to be modified.
+	ModifierInfo.ModifierMagnitude = FScalableFloat(DebuffDamage);
+	ModifierInfo.ModifierOp = EGameplayModOp::Additive;
+	ModifierInfo.Attribute = UMayhemAttributeSet::GetIncomingDamageAttribute();
+
+	//Set damage type on the effect context
+	if (FGameplayEffectSpec* MutableSpec = new FGameplayEffectSpec(Effect, EffectContext, 1.f))//Could implement levels at some point for debuffs in this fashion
+	{
+		FMayhemGameplayEffectContext* MayhemContext = static_cast<FMayhemGameplayEffectContext*>(MutableSpec->GetContext().Get());
+		TSharedPtr<FGameplayTag> DebuffDamageType = MakeShareable(new FGameplayTag(DamageType));
+		MayhemContext->SetDamageType(DebuffDamageType);
+
+		Props.TargetASC->ApplyGameplayEffectSpecToSelf(*MutableSpec); //Apply the built spec to self
 	}
 }
 
