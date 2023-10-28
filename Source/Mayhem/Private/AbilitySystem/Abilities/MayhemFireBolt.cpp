@@ -2,7 +2,8 @@
 
 
 #include "AbilitySystem/Abilities/MayhemFireBolt.h"
-//#include "Mayhem/Public/MayhemGameplayTags.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "Actor/MayhemProjectile.h"
 
 FString UMayhemFireBolt::GetDescription(int32 Level)
 {
@@ -62,4 +63,37 @@ FString UMayhemFireBolt::GetNextLevelDescription(int32 Level)
 		Cost,
 		Cooldown,
 		ScaledDamage);
+}
+
+void UMayhemFireBolt::SpawnProjectiles(const FVector& ProjectileTargetLocation, const FGameplayTag& SocketTag, bool bOverridePitch, float PitchOverride, AActor* HomingTarget)
+{
+	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
+	if (!bIsServer) return;
+
+	const FVector SocketLocation = ICombatInterface::Execute_GetCombatSocketLocation(GetAvatarActorFromActorInfo(), SocketTag);
+	FRotator Rotation = (ProjectileTargetLocation - SocketLocation).Rotation(); //This gets the direction to which vector points
+	if (bOverridePitch)
+	{
+		Rotation.Pitch = PitchOverride;
+	}
+
+	const FVector Forward = Rotation.Vector();
+
+	TArray<FRotator> Rotations = UMayhemAbilitySystemBPLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, ProjectileSpread, NumProjectiles);
+
+	for (const FRotator& Rot : Rotations)
+	{
+		FTransform SpawnTransform;
+		SpawnTransform.SetLocation(SocketLocation);
+		SpawnTransform.SetRotation(Rot.Quaternion());
+
+		AMayhemProjectile* Projectile = GetWorld()->SpawnActorDeferred<AMayhemProjectile>(ProjectileClass,
+			SpawnTransform,
+			GetOwningActorFromActorInfo(),
+			Cast<APawn>(GetOwningActorFromActorInfo()),
+			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+
+		Projectile->DamageEffectParams = MakeDamageEffectParamsFromClassDefaults();
+		Projectile->FinishSpawning(SpawnTransform);
+	}
 }
