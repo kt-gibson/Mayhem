@@ -83,6 +83,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static void SetDeathImpulse(UPARAM(ref) FGameplayEffectContextHandle& EffectContextHandle, const FVector& InImpulse);
 
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
+	static FVector GetKnockbackForce(const FGameplayEffectContextHandle& EffectContextHandle);
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
+	static void SetKnockbackForce(UPARAM(ref) FGameplayEffectContextHandle& EffectContextHandle, const FVector& InForce);
+
 	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
 
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayMechanics")

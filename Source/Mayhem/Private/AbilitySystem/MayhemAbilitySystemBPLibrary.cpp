@@ -250,6 +250,23 @@ void UMayhemAbilitySystemBPLibrary::SetDeathImpulse(UPARAM(ref)FGameplayEffectCo
 	}
 }
 
+FVector UMayhemAbilitySystemBPLibrary::GetKnockbackForce(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetKnockbackForce();
+	}
+	return FVector::ZeroVector;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetKnockbackForce(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, const FVector& InForce)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetKnockbackForce(InForce);
+	}
+}
+
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
 void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
 {
@@ -298,7 +315,8 @@ FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(co
 	//Build the effect context handle for use in make outgoing spec. This is needed to apply the sepc to self
 	FGameplayEffectContextHandle EffectContextHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeEffectContext();
 	EffectContextHandle.AddSourceObject(SourceAvatarActor);
-	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse); //Set the death impulse for the context handle. 
+	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse); //Set the death impulse for the context to handle. 
+	SetKnockbackForce(EffectContextHandle, DamageEffectParams.KnockbackForce); //Set the knockback force for the context to handle.
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
 
 	//Assign set by caller magnitudes - these are carried along with the spec

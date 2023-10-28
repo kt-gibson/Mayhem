@@ -62,9 +62,13 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 		{
 			RepBits |= 1 << 13;
 		}
+		if (!KnockbackForce.IsZero())
+		{
+			RepBits |= 1 << 14;
+		}
 	}
 
-	Ar.SerializeBits(&RepBits, 14); //Important: When adding more NetSerialize bits this must be incremented
+	Ar.SerializeBits(&RepBits, 15); //Important: When adding more NetSerialize bits this must be incremented
 
 	if (RepBits & (1 << 0))
 	{
@@ -140,6 +144,10 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 	if (RepBits & (1 << 13))
 	{
 		DeathImpulse.NetSerialize(Ar, Map, bOutSuccess);
+	}
+	if (RepBits & (1 << 14))
+	{
+		KnockbackForce.NetSerialize(Ar, Map, bOutSuccess);
 	}
 	if (Ar.IsLoading())
 	{

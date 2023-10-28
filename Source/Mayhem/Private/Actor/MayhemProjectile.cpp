@@ -99,6 +99,18 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagntitude;
 			DamageEffectParams.DeathImpulse = DeathImpulse;
 
+			//Set the knockback force IF a random roll allows for it
+			const bool bKnockBack = FMath::RandRange(1, 100) < DamageEffectParams.KnockbackChance;
+			if (bKnockBack)
+			{
+				//Change the rotation to point upwards 45 degrees and apply the knockback for MAGNITUDE
+				FRotator Rotation = GetActorRotation();
+				Rotation.Pitch = 45.f;
+				const FVector KnockbackDirection = Rotation.Vector();
+				const FVector KnockbackForce = GetActorForwardVector() * DamageEffectParams.KnockbackForceMagntitude;
+				DamageEffectParams.KnockbackForce = KnockbackForce;
+			}
+
 			//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
 			DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
 			UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
