@@ -37,9 +37,9 @@ public:
 	ABaseCharacter();
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override; // MUST override this function when inheriting from IAbilitySystemInterface
 	UAttributeSet* GetAttributeSet() const { return AttributeSet; }
-	virtual void Die() override;
+	virtual void Die(const FVector& DeathImpulse) override;
 	UFUNCTION(NetMulticast, Reliable)
-	virtual void MulticastHandleDeath(); //Likely not needed since I'm making SP but will follow the template
+	virtual void MulticastHandleDeath(const FVector& DeathImpulse); //Likely not needed since I'm making SP but will follow the template
 
 	//Combat Interface Functions
 	virtual FVector GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag) override;

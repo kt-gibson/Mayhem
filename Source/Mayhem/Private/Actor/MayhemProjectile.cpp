@@ -95,6 +95,10 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 		//Apply the attached gameplay effect
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
 		{
+			//Set the death impulse information before passing to ApplyDamageEffect
+			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagntitude;
+			DamageEffectParams.DeathImpulse = DeathImpulse;
+
 			//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
 			DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
 			UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);

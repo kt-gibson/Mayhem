@@ -52,20 +52,21 @@ ECharacterClass ABaseCharacter::GetCharacterClass_Implementation()
 	return CharacterClass;
 }
 
-void ABaseCharacter::Die()
+void ABaseCharacter::Die(const FVector& DeathImpulse)
 {
 	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);
-	MulticastHandleDeath();
+	MulticastHandleDeath(DeathImpulse);
 }
 
 //Building this for replication but as this is SP won't actually matter. This will use ragdolling instead of animations - consider adding animations later if needed
 //Note: Could be super fun to have ragdolls that go flying when player really blasts foes (could have magnitude set by amount damage went past zero)
-void ABaseCharacter::MulticastHandleDeath_Implementation() //Multicast functions need _Implementation
+void ABaseCharacter::MulticastHandleDeath_Implementation(const FVector& DeathImpulse) //Multicast functions need _Implementation
 {
 	GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->SetEnableGravity(true);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
 	GetMesh()->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	GetMesh()->AddImpulse(DeathImpulse, NAME_None, true); //The true tells this function to ignore mass
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Dissolve();
 	bDead = true;

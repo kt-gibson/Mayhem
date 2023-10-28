@@ -24,7 +24,7 @@ public:
 	AMayhemEnemy();
 	virtual void PossessedBy(AController* NewController) override;
 	void HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount);
-	virtual void Die() override;
+	virtual void Die(const FVector& DeathImpulse) override;
 	virtual void SetCombatTarget_Implementation(AActor* InCombatTarget) override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual AActor* GetCombatTarget_Implementation() const override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual int32 GetPlayerLevel_Implementation() override;

@@ -233,6 +233,23 @@ void UMayhemAbilitySystemBPLibrary::SetDamageType(UPARAM(ref)FGameplayEffectCont
 	}
 }
 
+FVector UMayhemAbilitySystemBPLibrary::GetDeathImpulse(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetDeathImpulse();
+	}
+	return FVector::ZeroVector;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetDeathImpulse(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, const FVector& InImpulse)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetDeathImpulse(InImpulse);
+	}
+}
+
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
 void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
 {
@@ -281,6 +298,7 @@ FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(co
 	//Build the effect context handle for use in make outgoing spec. This is needed to apply the sepc to self
 	FGameplayEffectContextHandle EffectContextHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeEffectContext();
 	EffectContextHandle.AddSourceObject(SourceAvatarActor);
+	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse); //Set the death impulse for the context handle. 
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
 
 	//Assign set by caller magnitudes - these are carried along with the spec

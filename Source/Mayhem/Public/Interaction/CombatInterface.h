@@ -47,7 +47,7 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	FVector GetCombatSocketLocation(const FGameplayTag& SocketTag); //Note - going to have two combat sockets so might do this in two functions or as an array
 
-	virtual void Die() = 0; //This notation indicates that a function MUST be implemented by any classes inheriting from ICombatInterface
+	virtual void Die(const FVector& DeathImpulse) = 0; //This notation indicates that a function MUST be implemented by any classes inheriting from ICombatInterface
 
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	bool IsDead() const;

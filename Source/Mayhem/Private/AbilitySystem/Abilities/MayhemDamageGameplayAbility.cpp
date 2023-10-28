@@ -30,6 +30,7 @@ FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClas
 	Params.DebuffDamage = DebuffDamage;
 	Params.DebuffDuration = DebuffDuration;
 	Params.DebuffFrequency = DebuffFrequency;
+	Params.DeathImpulseMagntitude = DeathImpulseMagnitude;
 
 	return Params;
 }

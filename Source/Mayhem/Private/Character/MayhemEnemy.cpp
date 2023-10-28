@@ -106,14 +106,14 @@ void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewC
 	MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("HitReacting"), bHitReacting);
 }
 
-void AMayhemEnemy::Die()
+void AMayhemEnemy::Die(const FVector& DeathImpulse)
 {
 	SetLifeSpan(LifeSpan);
 	if (MayhemAIController)
 	{
 		MayhemAIController->GetBlackboardComponent()->SetValueAsBool(FName("Dead"), true);
 	}
-	Super::Die();
+	Super::Die(DeathImpulse);
 }
 
 void AMayhemEnemy::SetCombatTarget_Implementation(AActor* InCombatTarget)
