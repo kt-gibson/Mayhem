@@ -4,6 +4,7 @@
 #include "AbilitySystem/Abilities/MayhemFireBolt.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Actor/MayhemProjectile.h"
+#include "GameFramework/ProjectileMovementComponent.h"
 
 FString UMayhemFireBolt::GetDescription(int32 Level)
 {
@@ -78,8 +79,8 @@ void UMayhemFireBolt::SpawnProjectiles(const FVector& ProjectileTargetLocation, 
 	}
 
 	const FVector Forward = Rotation.Vector();
-
-	TArray<FRotator> Rotations = UMayhemAbilitySystemBPLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, ProjectileSpread, NumProjectiles);
+	const int32 EffectiveNumProjectiles = FMath::Min(NumProjectiles, GetAbilityLevel()); //Comment this out to test max num
+	TArray<FRotator> Rotations = UMayhemAbilitySystemBPLibrary::EvenlySpacedRotators(Forward, FVector::UpVector, ProjectileSpread, EffectiveNumProjectiles);
 
 	for (const FRotator& Rot : Rotations)
 	{
@@ -94,6 +95,20 @@ void UMayhemFireBolt::SpawnProjectiles(const FVector& ProjectileTargetLocation, 
 			ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 
 		Projectile->DamageEffectParams = MakeDamageEffectParamsFromClassDefaults();
+
+		if (HomingTarget && HomingTarget->Implements<UCombatInterface>())
+		{
+			Projectile->ProjectileMovement->HomingTargetComponent = HomingTarget->GetRootComponent();
+		}
+		else
+		{
+			Projectile->HomingTargetSceneComponent = NewObject<USceneComponent>(USceneComponent::StaticClass()); //This is done with a membber variable as NewObject isn't natively garbage collected
+			Projectile->HomingTargetSceneComponent->SetWorldLocation(ProjectileTargetLocation); //This will be bugged as BP logic uses enemy location. When no enemies are found it will pass 0,0,0
+			Projectile->ProjectileMovement->HomingTargetComponent = Projectile->HomingTargetSceneComponent;
+		}
+		Projectile->ProjectileMovement->HomingAccelerationMagnitude = FMath::FRandRange(HomingAccelerationMin, HomingAccelerationMax);
+		Projectile->ProjectileMovement->bIsHomingProjectile = bLaunchHomingProjectiles;
+
 		Projectile->FinishSpawning(SpawnTransform);
 	}
 }
