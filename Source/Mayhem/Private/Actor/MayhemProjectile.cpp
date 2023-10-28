@@ -96,7 +96,7 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
 		{
 			//Set the death impulse information before passing to ApplyDamageEffect
-			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagntitude;
+			const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagnitude;
 			DamageEffectParams.DeathImpulse = DeathImpulse;
 
 			//Set the knockback force IF a random roll allows for it
@@ -107,7 +107,7 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 				FRotator Rotation = GetActorRotation();
 				Rotation.Pitch = 45.f;
 				const FVector KnockbackDirection = Rotation.Vector();
-				const FVector KnockbackForce = GetActorForwardVector() * DamageEffectParams.KnockbackForceMagntitude;
+				const FVector KnockbackForce = GetActorForwardVector() * DamageEffectParams.KnockbackForceMagnitude;
 				DamageEffectParams.KnockbackForce = KnockbackForce;
 			}
 
