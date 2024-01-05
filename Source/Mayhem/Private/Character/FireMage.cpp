@@ -104,6 +104,8 @@ UMayhemAbilitySystemComponent* AFireMage::GetASC()
 void AFireMage::AbilityInputTagPressed(FGameplayTag InputTag)
 {
 	//GEngine->AddOnScreenDebugMessage(1, 3.f, FColor::Red, *InputTag.ToString());
+	if (GetASC() == nullptr) return; //Note - can refactor this to one liner if GetASC then one line code
+	GetASC()->AbilityInputTagPressed(InputTag);
 }
 
 //This function handles input released

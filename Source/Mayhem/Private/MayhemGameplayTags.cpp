@@ -72,6 +72,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("InputTag.4"),
 		FString("Tag for 4 key"));
 
+	GameplayTags.InputTag_Ultimate = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.Ultimate"),
+		FString("Tag for Ultimate key"));
+
 	GameplayTags.InputTag_Passive_1 = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.Passive.1"),
 		FString("Tag for passive 1"));
@@ -171,6 +175,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Fire_Fireblast = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Fire.Fireblast"),
 		FString("Fireblast ability tag"));
+
+	GameplayTags.Abilities_Fire_PlasmaBeam = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Fire.PlasmaBeam"),
+		FString("PlasmaBeam ability tag"));
 
 	GameplayTags.Abilities_HitReact = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.HitReact"),

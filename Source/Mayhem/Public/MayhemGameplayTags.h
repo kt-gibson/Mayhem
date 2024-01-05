@@ -44,6 +44,7 @@ public:
 	FGameplayTag InputTag_2;
 	FGameplayTag InputTag_3;
 	FGameplayTag InputTag_4;
+	FGameplayTag InputTag_Ultimate;
 	FGameplayTag InputTag_Passive_1;
 
 	//DamageTypes
@@ -78,6 +79,7 @@ public:
 
 	FGameplayTag Abilities_Fire_Firebolt;
 	FGameplayTag Abilities_Fire_Fireblast;
+	FGameplayTag Abilities_Fire_PlasmaBeam;
 
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator
 

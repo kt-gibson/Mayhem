@@ -42,6 +42,23 @@ void UMayhemAbilitySystemComponent::AddCharacterPassiveAbilities(const TArray<TS
 	}
 }
 
+void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& InputTag)
+{
+	if (!InputTag.IsValid()) return;
+
+	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
+	{
+		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag))
+		{
+			AbilitySpecInputPressed(AbilitySpec); //This sets a bool on the spec that the input is being pressed
+			if (AbilitySpec.IsActive())
+			{
+				InvokeReplicatedEvent(EAbilityGenericReplicatedEvent::InputPressed, AbilitySpec.Handle, AbilitySpec.ActivationInfo.GetActivationPredictionKey());
+			}
+		}
+	}
+}
+
 //This function tries to activate an ability if the associated input is held. It serves as an input component handler
 void UMayhemAbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& InputTag)
 {
@@ -67,9 +84,11 @@ void UMayhemAbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& 
 
 	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
 	{
-		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag))
+		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag) && AbilitySpec.IsActive())
 		{
 			AbilitySpecInputReleased(AbilitySpec); //This sets a bool on the spec that the input is being released
+			//This line allows for wait input released to be used in BP - same is needed for input tag held
+			InvokeReplicatedEvent(EAbilityGenericReplicatedEvent::InputReleased, AbilitySpec.Handle, AbilitySpec.ActivationInfo.GetActivationPredictionKey());
 		}
 	}
 }
