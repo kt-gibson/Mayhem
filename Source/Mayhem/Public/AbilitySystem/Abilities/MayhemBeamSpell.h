@@ -20,6 +20,16 @@ public:
 
 
 protected:
+	//UFUNCTION(BlueprintCallable, Category = "Beam")
+	//void MultiLineXYTrace(const FVector& CenterLocation, const FVector& ForwardVector, int32 NumPoints = 6, float DistanceFromCenter = 50.f);
 
+	UFUNCTION(BlueprintCallable, Category = "Beam")
+	void MultiLineBeamTrace(const FVector& CenterLocation, const FVector& ForwardVector, TArray<AActor*>& OutHitActors, int32 NumXYPoints = 4, int32 NumZPoints = 4, float DistanceFromCenter = 15.f);
+
+	UPROPERTY(EditAnywhere)
+	float CapsuleRadius = 50.f;
+
+	UPROPERTY(EditAnywhere)
+	float CapsuleHalfHeight = 100.f;
 	
 };
