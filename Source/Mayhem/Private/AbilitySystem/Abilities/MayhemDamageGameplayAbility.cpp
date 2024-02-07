@@ -45,6 +45,11 @@ FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClas
 	return Params;
 }
 
+float UMayhemDamageGameplayAbility::GetDamageAtLevel() const
+{
+	return Damage.GetValueAtLevel(GetAbilityLevel());
+}
+
 FTaggedMontage UMayhemDamageGameplayAbility::GetRandomTaggedMontageFromArray(const TArray<FTaggedMontage>& TaggedMontages) const
 {
 	if (TaggedMontages.Num() > 0)

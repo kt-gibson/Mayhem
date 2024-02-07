@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/Abilities/MayhemBeamSpell.h"
 #include "Kismet/GameplayStatics.h"
+#include "Interaction/EnemyInterface.h"
 
 //Historic function in case needed for reference. Clean up close to release.
 /*void UMayhemBeamSpell::MultiLineXYTrace(const FVector& CenterLocation, const FVector& ForwardVector, int32 NumPoints, float DistanceFromCenter)
@@ -128,10 +129,11 @@ void UMayhemBeamSpell::MultiLineBeamTrace(const FVector& CenterLocation, const F
 			for (const FHitResult& HitResult : OutHits)
 			{
 				AActor* HitActor = HitResult.GetActor();
-				if (HitActor && HitActor->Implements<UCombatInterface>() && !OutHitActors.Contains(HitActor))
+				//Only include actors that implement the enemy interface, meaning they are actual enemies
+				if (HitActor && HitActor->Implements<UEnemyInterface>() && !OutHitActors.Contains(HitActor))
 				{
 					OutHitActors.Add(HitActor);
-					UE_LOG(LogTemp, Warning, TEXT("Hit Actor: %s"), *HitActor->GetName());
+					//UE_LOG(LogTemp, Warning, TEXT("Hit Actor: %s"), *HitActor->GetName());
 				}
 			}
 		}
