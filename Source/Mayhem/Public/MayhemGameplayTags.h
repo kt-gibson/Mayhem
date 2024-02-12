@@ -78,6 +78,7 @@ public:
 	FGameplayTag Abilities_Type_None;
 
 	FGameplayTag Abilities_Fire_Firebolt;
+	FGameplayTag Abilities_Fire_Meteor;
 	FGameplayTag Abilities_Fire_Fireblast;
 	FGameplayTag Abilities_Fire_PlasmaBeam;
 

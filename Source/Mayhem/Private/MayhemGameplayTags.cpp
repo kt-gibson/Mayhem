@@ -172,6 +172,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Fire.Firebolt"),
 		FString("Firebolt ability tag"));
 
+	GameplayTags.Abilities_Fire_Meteor = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Fire.Meteor"),
+		FString("Meteor ability tag"));
+
 	GameplayTags.Abilities_Fire_Fireblast = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Fire.Fireblast"),
 		FString("Fireblast ability tag"));
