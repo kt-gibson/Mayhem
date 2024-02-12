@@ -9,6 +9,7 @@
 #include "Input/MayhemInputComponent.h" //Used for ability input
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Player/MayhemPlayerState.h"
+#include "Player/MayhemPlayerController.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystemBlueprintLibrary.h"
@@ -219,6 +220,22 @@ void AFireMage::AddToSpellPoints_Implementation(int32 InSpellPoints)
 	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
 	check(MayhemPlayerState);
 	MayhemPlayerState->AddToSpellPoints(InSpellPoints);
+}
+
+void AFireMage::ShowMagicCircle_Implementation(UMaterialInterface* DecalMaterial)
+{
+	if (AMayhemPlayerController* MayhemPlayerController = Cast<AMayhemPlayerController>(GetController()))
+	{
+		MayhemPlayerController->ShowMagicCircle(DecalMaterial);
+	}
+}
+
+void AFireMage::HideMagicCircle_Implementation()
+{
+	if (AMayhemPlayerController* MayhemPlayerController = Cast<AMayhemPlayerController>(GetController()))
+	{
+		MayhemPlayerController->HideMagicCircle();
+	}
 }
 
 int32 AFireMage::GetPlayerLevel_Implementation()

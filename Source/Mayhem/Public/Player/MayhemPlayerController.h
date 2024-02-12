@@ -7,6 +7,7 @@
 #include "MayhemPlayerController.generated.h"
 
 class UDamageTextComponent;
+class AMagicCircle;
 
 /**
  *	AMayhemPlayerController
@@ -22,8 +23,14 @@ class MAYHEM_API AMayhemPlayerController : public APlayerController
 
 public:
 	AMayhemPlayerController();
+	void PlayerTick(float DeltaTime) override;
 	UFUNCTION(Client, Reliable) //This should work for both server and client. Again, since this is SP, no impact is expected
 	void ShowDamageNumber(float DamageAmount, ACharacter* TargetCharacter, bool bCriticalHit);
+
+	UFUNCTION(BlueprintCallable)
+	void ShowMagicCircle(UMaterialInterface* DecalMaterial = nullptr);
+	UFUNCTION(BlueprintCallable)
+	void HideMagicCircle();
 
 protected:
 	virtual void BeginPlay();
@@ -32,4 +39,11 @@ private:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UDamageTextComponent> DamageTextComponentClass;
 	
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<AMagicCircle> MagicCircleClass;
+
+	UPROPERTY()
+	TObjectPtr<AMagicCircle> MagicCircle;
+
+	void UpdateMagicCircleLocation();
 };
