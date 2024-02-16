@@ -74,5 +74,8 @@ public:
 	ECharacterClass GetCharacterClass();
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
-	void SetInChannelLoop(bool bInLoop);
+	void SetInBeamLoop(bool bInLoop);
+
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+	void SetInSwirlLoop(bool bInLoop);
 };
