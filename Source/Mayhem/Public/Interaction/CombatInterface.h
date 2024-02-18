@@ -10,6 +10,8 @@
 
 class UAnimMontage;
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnDamageSignature, float /*DamageAmount*/);
+
 USTRUCT(BlueprintType)
 struct FTaggedMontage
 {
@@ -78,4 +80,6 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void SetInSwirlLoop(bool bInLoop);
+
+	virtual FOnDamageSignature& GetOnDamageSignature() = 0;
 };

@@ -40,6 +40,7 @@ public:
 	virtual void Die(const FVector& DeathImpulse) override;
 	UFUNCTION(NetMulticast, Reliable)
 	virtual void MulticastHandleDeath(const FVector& DeathImpulse); //Likely not needed since I'm making SP but will follow the template
+	virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
 
 	//Combat Interface Functions
 	virtual FVector GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag) override;
@@ -49,9 +50,12 @@ public:
 	virtual TArray<FTaggedMontage> GetAttackMontages_Implementation() override;
 	virtual FTaggedMontage GetTaggedMontageByTag_Implementation(const FGameplayTag& MontageTag);
 	virtual ECharacterClass GetCharacterClass_Implementation();
+	virtual FOnDamageSignature& GetOnDamageSignature() override;
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	TArray<FTaggedMontage> AttackMontages;
+
+	FOnDamageSignature OnDamageDelegate;
 
 protected:
 	//Functions

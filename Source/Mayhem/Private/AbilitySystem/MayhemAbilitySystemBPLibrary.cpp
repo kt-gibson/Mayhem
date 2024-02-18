@@ -267,6 +267,74 @@ void UMayhemAbilitySystemBPLibrary::SetKnockbackForce(UPARAM(ref)FGameplayEffect
 	}
 }
 
+bool UMayhemAbilitySystemBPLibrary::IsRadialDamage(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->IsRadialDamage();
+	}
+	return false;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetIsRadialDamage(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, bool bInIsRadialDamage)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetIsRadialDamage(bInIsRadialDamage);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetRadialDamageInnerRadius();
+	}
+	return 0.f;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetRadialDamageInnerRadius(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InInnerRadius)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetRadialDamageInnerRadius(InInnerRadius);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetRadialDamageOuterRadius();
+	}
+	return 0.f;;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetRadialDamageOuterRadius(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InOuterRadius)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetRadialDamageOuterRadius(InOuterRadius);
+	}
+}
+
+FVector UMayhemAbilitySystemBPLibrary::GetRadialDamageOrigin(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetRadialDamageOrigin();
+	}
+	return FVector::ZeroVector;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetRadialDamageOrigin(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, const FVector& InOrigin)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetRadialDamageOrigin(InOrigin);
+	}
+}
+
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
 void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
 {
@@ -317,6 +385,13 @@ FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(co
 	EffectContextHandle.AddSourceObject(SourceAvatarActor);
 	SetDeathImpulse(EffectContextHandle, DamageEffectParams.DeathImpulse); //Set the death impulse for the context to handle. 
 	SetKnockbackForce(EffectContextHandle, DamageEffectParams.KnockbackForce); //Set the knockback force for the context to handle.
+
+	//Note: Setting these here is fine because these won't actually be serialized in MayhemAbilityTypes if bIsRadialDamage = false
+	SetIsRadialDamage(EffectContextHandle, DamageEffectParams.bIsRadialDamage);
+	SetRadialDamageInnerRadius(EffectContextHandle, DamageEffectParams.RadialDamageInnerRadius);
+	SetRadialDamageOuterRadius(EffectContextHandle, DamageEffectParams.RadialDamageOuterRadius);
+	SetRadialDamageOrigin(EffectContextHandle, DamageEffectParams.RadialDamageOrigin);
+
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
 
 	//Assign set by caller magnitudes - these are carried along with the spec

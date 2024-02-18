@@ -52,10 +52,22 @@ ECharacterClass ABaseCharacter::GetCharacterClass_Implementation()
 	return CharacterClass;
 }
 
+FOnDamageSignature& ABaseCharacter::GetOnDamageSignature()
+{
+	return OnDamageDelegate;
+}
+
 void ABaseCharacter::Die(const FVector& DeathImpulse)
 {
 	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);
 	MulticastHandleDeath(DeathImpulse);
+}
+
+float ABaseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	const float DamageTaken = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	OnDamageDelegate.Broadcast(DamageTaken);
+	return DamageTaken;
 }
 
 //Building this for replication but as this is SP won't actually matter. This will use ragdolling instead of animations - consider adding animations later if needed

@@ -8,6 +8,7 @@
 #include "MayhemAbilityTypes.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Interaction/CombatInterface.h"
+#include "Kismet/GameplayStatics.h"
 
 //Raw internal struct. Not exposed to reflection system (Also why F isn't at the start of the name)
 struct MayhemDamageStatics
@@ -80,6 +81,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	}
 
 	const FGameplayEffectSpec& Spec = ExecutionParams.GetOwningSpec();
+	FGameplayEffectContextHandle EffectContextHandle = Spec.GetContext();
 
 	//Build the FAggregatorEvaluateParameters type for use in AttemptCalculateCapturedAttributeMagnitude - requires the source/target aggregated tags
 	const FGameplayTagContainer* SourceTags = Spec.CapturedSourceTags.GetAggregatedTags();
@@ -110,6 +112,37 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		//Modify DamageTypeValue
 		DamageTypeValue *= (100.f - Resistance) / 100.f;
 
+		//Check if we need to apply radial damage effect
+		if (UMayhemAbilitySystemBPLibrary::IsRadialDamage(EffectContextHandle))
+		{
+			// 1. Override TakeDamage in MayhemCharacterBase
+			// 2. Create delegate OnDamageDelegate, broadcast damage received in TakeDamage - done in MayhemCharacterBase
+			// 3. Bind lambda to OnDamageDelegate on the Victim here
+			// 4. Call UGameplayStatics::ApplyRadialDamageWithFalloff to cause damage (this will result in TakeDamage being called on the victim, which will then broadcast OnDamageDelegate)
+			// 5. In Lambda, set DamageTypeValue to the damage received from the broadcast
+
+			if (ICombatInterface* CombatInterface = Cast<ICombatInterface>(TargetAvatar))
+			{
+				CombatInterface->GetOnDamageSignature().AddLambda([&](float DamageAmount) //& captures everything by ref
+				{
+					DamageTypeValue = DamageAmount;
+				});
+			}
+
+			UGameplayStatics::ApplyRadialDamageWithFalloff(
+				TargetAvatar,
+				DamageTypeValue,
+				0.f,
+				UMayhemAbilitySystemBPLibrary::GetRadialDamageOrigin(EffectContextHandle),
+				UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(EffectContextHandle),
+				UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(EffectContextHandle),
+				1.f,
+				UDamageType::StaticClass(),
+				TArray<AActor*>(),
+				SourceAvatar,
+				nullptr);
+		}
+
 		Damage += DamageTypeValue; //By default GetSetByCallerMagnitude returns zero if it can't find a value so this should be fine to do
 	}
 	//float Damage = Spec.GetSetByCallerMagnitude(FMayhemGameplayTags::Get().Damage);
@@ -132,7 +165,6 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	const bool bCriticalHit = FMath::RandRange(1, 100) < EffectiveCriticalHitChance;
 
 	//Assign the critical hit bool in MayhemAbilityTypes Context
-	FGameplayEffectContextHandle EffectContextHandle = Spec.GetContext();
 	UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(EffectContextHandle, bCriticalHit);
 
 	//Apply critical hit damage if applicable
