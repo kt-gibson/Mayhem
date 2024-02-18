@@ -103,6 +103,8 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		const FGameplayEffectAttributeCaptureDefinition CaptureDef = TagsToCaptureDefs[ResistanceTag]; //Note - this will crash if an unhandled resist tag is used here
 
 		float DamageTypeValue = Spec.GetSetByCallerMagnitude(Pair.Key);
+		if (DamageTypeValue <= 0.f)
+			continue; //Ignore binding delegates and applying damage if it's zero
 
 		//Handle relevant resistance calculations
 		float Resistance = 0.f;

@@ -16,7 +16,7 @@ void UMayhemDamageGameplayAbility::CauseDamage(AActor* TargetActor)
 }
 
 //This function constructs an FDamageEffectParams struct for use in damage functionality - called by ability system BP library
-FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClassDefaults(AActor* TargetActor) const
+FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClassDefaults(AActor* TargetActor, const FVector& InRadialDamageOrigin) const
 {
 	FDamageEffectParams Params;
 	Params.WorldContextObject = GetAvatarActorFromActorInfo();
@@ -45,7 +45,7 @@ FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClas
 	if (bIsRadialDamage)
 	{
 		Params.bIsRadialDamage = bIsRadialDamage;
-		Params.RadialDamageOrigin = RadialDamageOrigin;
+		Params.RadialDamageOrigin = InRadialDamageOrigin;
 		Params.RadialDamageInnerRadius = RadialDamageInnerRadius;
 		Params.RadialDamageOuterRadius = RadialDamageOuterRadius;
 	}

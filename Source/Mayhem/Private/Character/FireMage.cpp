@@ -238,6 +238,16 @@ void AFireMage::HideMagicCircle_Implementation()
 	}
 }
 
+FVector AFireMage::GetMagicCircleLocation_Implementation()
+{
+	if (AMayhemPlayerController* MayhemPlayerController = Cast<AMayhemPlayerController>(GetController()))
+	{
+		return MayhemPlayerController->GetMagicCircleLocation();
+	}
+
+	return FVector();
+}
+
 int32 AFireMage::GetPlayerLevel_Implementation()
 {
 	const AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();

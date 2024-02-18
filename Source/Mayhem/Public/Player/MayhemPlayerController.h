@@ -32,6 +32,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void HideMagicCircle();
 
+	UFUNCTION(BlueprintCallable)
+	FVector GetMagicCircleLocation();
+
 protected:
 	virtual void BeginPlay();
 

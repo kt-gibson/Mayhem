@@ -37,6 +37,14 @@ void AMayhemPlayerController::HideMagicCircle()
 		MagicCircle->Destroy();
 }
 
+FVector AMayhemPlayerController::GetMagicCircleLocation()
+{
+	if (IsValid(MagicCircle))
+		return MagicCircle->GetActorLocation();
+
+	return FVector();
+}
+
 void AMayhemPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
