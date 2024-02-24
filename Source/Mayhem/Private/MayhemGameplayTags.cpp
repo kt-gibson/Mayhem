@@ -221,6 +221,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Cooldown.Fire.Firebolt"),
 		FString("Firebolt cooldown tag"));
 
+	GameplayTags.Cooldown_Fire_Meteor = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Cooldown.Fire.Meteor"),
+		FString("Meteor cooldown tag"));
+
 	//Combat Sockets
 	GameplayTags.CombatSocket_Weapon = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("CombatSocket.Weapon"),
