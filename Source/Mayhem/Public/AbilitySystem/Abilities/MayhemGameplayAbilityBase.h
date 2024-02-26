@@ -18,9 +18,13 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	FGameplayTag StartupInputTag;
 
+	//UPROPERTY(EditDefaultsOnly, Category = "Ability")
+	//bool bActivateAbilityOnGranted = false;
+
 	virtual FString GetDescription(int32 Level);
 	virtual FString GetNextLevelDescription(int32 Level);
 	static FString GetLockedDescription(int32 Level);
+	//virtual void OnAvatarSet(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
 protected:
 	float GetCost(float InLevel = 1.f) const;

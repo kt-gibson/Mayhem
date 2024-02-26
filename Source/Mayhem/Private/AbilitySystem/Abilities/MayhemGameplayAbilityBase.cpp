@@ -20,6 +20,17 @@ FString UMayhemGameplayAbilityBase::GetLockedDescription(int32 Level)
 	return FString::Printf(TEXT("<Default>Spell locked until level: %d</>"), Level);
 }
 
+//This function overrides OnAvatarSet and is used to activate abilities when granted if the flag is set in BP
+/*void UMayhemGameplayAbilityBase::OnAvatarSet(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
+{
+	Super::OnAvatarSet(ActorInfo, Spec);
+
+	if (bActivateAbilityOnGranted)
+	{
+		ActorInfo->AbilitySystemComponent->TryActivateAbility(Spec.Handle, false);
+	}
+}*/
+
 //Get the cost of an ability at a given level, if possible
 float UMayhemGameplayAbilityBase::GetCost(float InLevel) const
 {

@@ -23,7 +23,9 @@ void USpellMenuWidgetController::BindCallbacksToDependencies()
 
 				bool bEnableSpendPoints = false;
 				bool bEnableEquip = false;
-				ShouldEnableButtons(StatusTag, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip);
+				const FGameplayAbilitySpec* AbilitySpec = GetMayhemASC()->GetSpecFromAbilityTag(SelectedAbility.Ability);
+				bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
+				ShouldEnableButtons(StatusTag, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
 				FString Description;
 				FString NextLevelDescription;
 				GetMayhemASC()->GetDescriptionsByAbilityTag(AbilityTag, Description, NextLevelDescription);
@@ -49,7 +51,9 @@ void USpellMenuWidgetController::BindCallbacksToDependencies()
 			//If spell points changed, rebroadcast button logic to BP
 			bool bEnableSpendPoints = false;
 			bool bEnableEquip = false;
-			ShouldEnableButtons(SelectedAbility.Status, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip);
+			const FGameplayAbilitySpec* AbilitySpec = GetMayhemASC()->GetSpecFromAbilityTag(SelectedAbility.Ability);
+			bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
+			ShouldEnableButtons(SelectedAbility.Status, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
 			FString Description;
 			FString NextLevelDescription;
 			GetMayhemASC()->GetDescriptionsByAbilityTag(SelectedAbility.Ability, Description, NextLevelDescription);
@@ -95,7 +99,8 @@ void USpellMenuWidgetController::SpellGlobeSelected(const FGameplayTag& AbilityT
 	//Check what combination of button options should be set and broadcast to BP.
 	bool bEnableSpendPoints = false;
 	bool bEnableEquip = false;
-	ShouldEnableButtons(AbilityStatus, SpellPoints, bEnableSpendPoints, bEnableEquip);
+	bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
+	ShouldEnableButtons(AbilityStatus, SpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
 	FString Description;
 	FString NextLevelDescription;
 	GetMayhemASC()->GetDescriptionsByAbilityTag(AbilityTag, Description, NextLevelDescription);
@@ -175,7 +180,8 @@ void USpellMenuWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTa
 	GlobeDeselect(); //Clear descriptions and disable buttons
 }
 
-void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton)
+//Currently hacked in bIsPassive to check. This requires callers to get the Spec and use IsPassiveAbility on the ASC to provide this variable. Consider refactoring to have only one call for Spec done inside this function
+void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton, bool bIsPassive)
 {
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 
@@ -183,7 +189,8 @@ void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& Ability
 	bShouldEnableEquipButton = false;
 	if (AbilityStatus.MatchesTagExact(GameplayTags.Abilities_Status_Equipped))
 	{
-		bShouldEnableEquipButton = true;
+		if (!bIsPassive)
+			bShouldEnableEquipButton = true;
 		if (SpellPoints > 0)
 		{
 			bShouldEnableSpellPointsButton = true;
@@ -198,7 +205,8 @@ void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& Ability
 	}
 	else if (AbilityStatus.MatchesTagExact(GameplayTags.Abilities_Status_Unlocked))
 	{
-		bShouldEnableEquipButton = true;
+		if (!bIsPassive)
+			bShouldEnableEquipButton = true;
 		if (SpellPoints > 0)
 		{
 			bShouldEnableSpellPointsButton = true;

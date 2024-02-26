@@ -46,6 +46,7 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 {
 	if (!InputTag.IsValid()) return;
 
+	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
 	{
 		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag))
@@ -64,6 +65,7 @@ void UMayhemAbilitySystemComponent::AbilityInputTagHeld(const FGameplayTag& Inpu
 {
 	if (!InputTag.IsValid()) return;
 
+	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
 	{
 		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag))
@@ -82,6 +84,7 @@ void UMayhemAbilitySystemComponent::AbilityInputTagReleased(const FGameplayTag& 
 {
 	if (!InputTag.IsValid()) return;
 
+	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
 	{
 		if (AbilitySpec.DynamicAbilityTags.HasTagExact(InputTag) && AbilitySpec.IsActive())
@@ -168,6 +171,17 @@ FGameplayTag UMayhemAbilitySystemComponent::GetInputTagFromAbilityTag(const FGam
 	return FGameplayTag();
 }
 
+//Using the Ability Spec and Ability Info items, determine if the ability in question is a passive.
+//Note: Current project design will have passives active on purchase with no need to equip.
+bool UMayhemAbilitySystemComponent::IsPassiveAbility(const FGameplayAbilitySpec& Spec) const
+{
+	const UAbilityInfo* AbilityInfo = UMayhemAbilitySystemBPLibrary::GetAbilityInfo(GetAvatarActor());
+	const FGameplayTag AbilityTag = GetAbilityTagFromSpec(Spec);
+	const FMayhemAbilityInfo& Info = AbilityInfo->FindAbilityInfoForTag(AbilityTag);
+	const FGameplayTag AbilityType = Info.AbilityType;
+	return AbilityType.MatchesTagExact(FMayhemGameplayTags::Get().Abilities_Type_Passive);
+}
+
 //This function gets an ability spec as a pointer so the caller can do a nullptr check
 FGameplayAbilitySpec* UMayhemAbilitySystemComponent::GetSpecFromAbilityTag(const FGameplayTag& AbilityTag)
 {
@@ -226,6 +240,15 @@ void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const F
 			AbilitySpec->DynamicAbilityTags.RemoveTag(GameplayTags.Abilities_Status_Eligible);
 			AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Unlocked);
 			Status = GameplayTags.Abilities_Status_Unlocked;
+
+			//If this is a passive ability, activate it. Current design has passives ALWAYS active.
+			if (IsPassiveAbility(*AbilitySpec))
+			{
+				if (!(*AbilitySpec).IsActive())
+				{
+					TryActivateAbility((*AbilitySpec).Handle); //Try to activate the ability
+				}
+			}
 		}
 		//Ability is unlocked / equipped meaning we have it. Player wants to upgrade it
 		else if (Status.MatchesTagExact(GameplayTags.Abilities_Status_Equipped) || Status.MatchesTagExact(GameplayTags.Abilities_Status_Unlocked))
@@ -238,10 +261,15 @@ void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const F
 	}
 }
 
+//Note - 345 enhances this. Review if needed
 void UMayhemAbilitySystemComponent::ServerEquipAbility_Implementation(const FGameplayTag& AbilityTag, const FGameplayTag& Slot)
 {
 	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
 	{
+		//First passive implementation attempt - Return early if this is a passive ability as current design has passives always active.
+		if (IsPassiveAbility(*AbilitySpec))
+			return;
+
 		const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
 		const FGameplayTag& PrevSlot = GetInputTagFromSpec(*AbilitySpec);
 		const FGameplayTag& Status = GetStatusFromSpec(*AbilitySpec);
