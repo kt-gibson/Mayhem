@@ -76,6 +76,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("InputTag.Ultimate"),
 		FString("Tag for Ultimate key"));
 
+	GameplayTags.InputTag_Dash = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("InputTag.Dash"),
+		FString("Tag for Dash key"));
+
 	GameplayTags.InputTag_Passive_1 = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.Passive.1"),
 		FString("Tag for passive 1"));
@@ -229,6 +233,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Cooldown_Fire_Meteor = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Cooldown.Fire.Meteor"),
 		FString("Meteor cooldown tag"));
+
+	GameplayTags.Cooldown_Dash = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Cooldown.Dash"),
+		FString("Dash cooldown tag"));
 
 	//Combat Sockets
 	GameplayTags.CombatSocket_Weapon = UGameplayTagsManager::Get().AddNativeGameplayTag(

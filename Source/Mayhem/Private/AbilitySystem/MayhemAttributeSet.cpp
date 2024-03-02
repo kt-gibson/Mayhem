@@ -138,6 +138,17 @@ void UMayhemAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 			}
 		}
 
+		//Add resource if this player has the relevant passive - for now just see if it's possible to set the source resource gen
+		if (Props.SourceAvatarActor->Implements<UPlayerInterface>())
+		{
+			if (UMayhemAttributeSet* AS = const_cast<UMayhemAttributeSet*>(Cast<UMayhemAttributeSet>(Props.SourceASC->GetAttributeSet(this->GetClass()))))
+			{
+				//Just add some chaos
+				const float NewChaos = AS->GetChaos() + 15.f;
+				AS->SetChaos(FMath::Clamp(NewChaos, 0.f, AS->GetMaxChaos()));
+			}
+		}
+
 		//Show the damage text - Ignore self damage
 		const bool bCriticalHit = UMayhemAbilitySystemBPLibrary::IsCriticalHit(Props.EffectContextHandle);
 		ShowFloatingText(Props, LocalIncomingDamage, bCriticalHit);
