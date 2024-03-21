@@ -86,6 +86,7 @@ public:
 	FGameplayTag Abilities_Fire_PlasmaBeam;
 
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator
+	FGameplayTag Cooldown_Fire_Fireblast;
 	FGameplayTag Cooldown_Fire_Meteor;
 	FGameplayTag Cooldown_Dash;
 
