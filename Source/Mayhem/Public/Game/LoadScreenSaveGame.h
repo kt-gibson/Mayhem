@@ -35,7 +35,34 @@ public:
 	UPROPERTY()
 	FString MapName = FString("Default Map Name");
 
+	UPROPERTY() //Note FName should never have spaces
+	FName PlayerStartTag;
+
 	UPROPERTY()
 	TEnumAsByte<ESaveSlotStatus> SaveSlotStatus = Vacant;
+
+	// Player
+
+	UPROPERTY()
+	int32 PlayerLevel = 0;
+
+	UPROPERTY()
+	int32 XP = 0;
+
+	UPROPERTY()
+	int32 SpellPoints = 0;
+
+	// Attributes - Note: I'm not deriving the secondary attributes (eg. resistances) so these will likely need to be stored here too
+	UPROPERTY()
+	float MaxHealth = 0.f;
+
+	UPROPERTY()
+	float MaxChaos = 0.f;
+
+	UPROPERTY()
+	float Health = 0.f;
+
+	UPROPERTY()
+	float Chaos = 0.f;
 
 };

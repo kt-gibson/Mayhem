@@ -15,6 +15,9 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "UI/HUD/MayhemHUD.h"
 #include "AbilitySystem/Data/LevelUpInfo.h"
+#include "Mayhem/MayhemGameModeBase.h"
+#include "Kismet/GameplayStatics.h"
+#include "Game/LoadScreenSaveGame.h"
 
 AFireMage::AFireMage()
 {
@@ -246,6 +249,20 @@ FVector AFireMage::GetMagicCircleLocation_Implementation()
 	}
 
 	return FVector();
+}
+
+void AFireMage::SaveProgress_Implementation(const FName& CheckpointTag)
+{
+	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
+	if (MayhemGameMode)
+	{
+		ULoadScreenSaveGame* SaveData = MayhemGameMode->RetrieveInGameSaveData();
+		if (SaveData == nullptr) return;
+
+		SaveData->PlayerStartTag = CheckpointTag;
+
+		MayhemGameMode->SaveInGameProgressData(SaveData);
+	}
 }
 
 int32 AFireMage::GetPlayerLevel_Implementation()

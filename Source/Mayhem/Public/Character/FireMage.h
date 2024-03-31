@@ -51,6 +51,7 @@ public:
 	virtual void ShowMagicCircle_Implementation(UMaterialInterface* DecalMaterial) override;
 	virtual void HideMagicCircle_Implementation() override;
 	virtual FVector GetMagicCircleLocation_Implementation() override;
+	virtual void SaveProgress_Implementation(const FName& CheckpointTag) override;
 
 	//Combat interface
 	virtual int32 GetPlayerLevel_Implementation() override;

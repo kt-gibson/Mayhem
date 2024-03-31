@@ -5,6 +5,7 @@
 #include "UI/ViewModel/MVVM_LoadSlot.h"
 #include "Mayhem/MayhemGameModeBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/MayhemGameInstance.h"
 
 void UMVVM_LoadScreen::InitializeLoadSlots()
 {
@@ -34,9 +35,16 @@ void UMVVM_LoadScreen::NewSlotButtonPressed(int32 Slot, const FString& EnteredNa
 	LoadSlots[Slot]->SetMapName(MayhemGameMode->DefaultMapName);
 	LoadSlots[Slot]->SetPlayerName(EnteredName);
 	LoadSlots[Slot]->SlotStatus = Taken;
+	LoadSlots[Slot]->PlayerStartTag = MayhemGameMode->DefaultPlayerStartTag;
 
 	MayhemGameMode->SaveSlotData(LoadSlots[Slot], Slot);
 	LoadSlots[Slot]->InitializeSlot();
+
+	//Set the game instance parameters that will persist between maps
+	UMayhemGameInstance* MayhemGameInstance = Cast<UMayhemGameInstance>(MayhemGameMode->GetGameInstance());
+	MayhemGameInstance->LoadSlotName = LoadSlots[Slot]->LoadSlotName;
+	MayhemGameInstance->LoadSlotIndex = LoadSlots[Slot]->SlotIndex;
+	MayhemGameInstance->PlayerStartTag = MayhemGameMode->DefaultPlayerStartTag;
 }
 
 void UMVVM_LoadScreen::NewGameButtonPressed(int32 Slot)
@@ -71,6 +79,11 @@ void UMVVM_LoadScreen::DeleteButtonPressed()
 void UMVVM_LoadScreen::PlayButtonPressed()
 {
 	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
+	UMayhemGameInstance* MayhemGameInstance = Cast<UMayhemGameInstance>(MayhemGameMode->GetGameInstance());
+	MayhemGameInstance->PlayerStartTag = SelectedSlot->PlayerStartTag;
+	MayhemGameInstance->LoadSlotName = SelectedSlot->LoadSlotName;
+	MayhemGameInstance->LoadSlotIndex = SelectedSlot->SlotIndex;
+
 	if (IsValid(SelectedSlot))
 	{
 		MayhemGameMode->TravelToMap(SelectedSlot);
@@ -92,5 +105,6 @@ void UMVVM_LoadScreen::LoadData()
 		LoadSlot.Value->SetPlayerName(PlayerName);
 		LoadSlot.Value->InitializeSlot();
 		LoadSlot.Value->SetMapName(SaveObject->MapName);
+		LoadSlot.Value->PlayerStartTag = SaveObject->PlayerStartTag;
 	}
 }

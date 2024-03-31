@@ -36,6 +36,9 @@ public:
 	UPROPERTY()
 	TEnumAsByte<ESaveSlotStatus> SlotStatus;
 
+	UPROPERTY()
+	FName PlayerStartTag;
+
 	// Field notifies
 
 	void SetPlayerName(FString InPlayerName);
