@@ -12,6 +12,7 @@ class UMayhemAbilitySystemComponent;
 //Dynamic multicast delegate used for initializing / updating widgets - Dynamic so blueprints can assign events - Multicast so multiple blueprints can bind
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAttributeChangedSignature, float, NewValue);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnLevelChangedSignature, int32, NewLevel, bool, bLevelUp);
 
 /**
  *	UOverlayWidgetController
@@ -41,7 +42,7 @@ public:
 	FOnAttributeChangedSignature OnXPPercentChangedDelegate;
 
 	UPROPERTY(BlueprintAssignable, Category = "GAS|Level")
-	FOnPlayerStatChangedSignature OnPlayerLevelChangedDelegate;
+	FOnLevelChangedSignature OnPlayerLevelChangedDelegate;
 
 protected:
 	//Legacy for info - this is the old delegate functions prior to using lambdas

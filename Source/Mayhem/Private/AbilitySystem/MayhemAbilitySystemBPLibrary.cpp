@@ -11,6 +11,7 @@
 #include "UI/HUD/MayhemHUD.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "MayhemGameplayTags.h"
+#include "Game/LoadScreenSaveGame.h"
 
 bool UMayhemAbilitySystemBPLibrary::MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD)
 {
@@ -80,6 +81,34 @@ void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* W
 	ASC->ApplyGameplayEffectSpecToSelf(*CoreAttributesSpecHandle.Data.Get());
 	
 	//TODO: Apply any relevant secondary or other attributes if they are later implemented
+}
+
+void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributesFromSaveData(const UObject* WorldContextObject, UAbilitySystemComponent* ASC, ULoadScreenSaveGame* SaveGame)
+{
+	UCharacterClassInfo* CharacterClassInfo = GetCharacterClassInfo(WorldContextObject);
+	if (CharacterClassInfo == nullptr) return;
+
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+
+	const AActor* SourceAvatarActor = ASC->GetAvatarActor(); //Used to apply source actor object to effect context handle being built
+
+	//Build the effect context handle for use in make outgoing spec. This is needed to apply the sepc to self
+	FGameplayEffectContextHandle EffectContextHandle = ASC->MakeEffectContext();
+	EffectContextHandle.AddSourceObject(SourceAvatarActor);
+
+	//Assign the relevant attributes using the SetByCaller gameplay effect. This effect is created with a set by caller magnitude setting and uses the core attribute tags
+	const FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(CharacterClassInfo->CoreAttributes_SetByCaller, 1.f, EffectContextHandle);
+
+	//Assign set by caller magnitudes - these are carried along with the spec
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Attributes_Core_MaxHealth, SaveGame->MaxHealth);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Attributes_Core_MaxChaos, SaveGame->MaxChaos);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Attributes_Core_Health, SaveGame->Health);
+	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, GameplayTags.Attributes_Core_Chaos, SaveGame->Chaos);
+
+	//Potential TODO: Load in other attributes (resistances, spell pen, etc)
+
+	//Apply the gameplay spec to self, this completes loading data
+	ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data);
 }
 
 void UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(const UObject* WorldContextObject, UAbilitySystemComponent* ASC, ECharacterClass CharacterClass)

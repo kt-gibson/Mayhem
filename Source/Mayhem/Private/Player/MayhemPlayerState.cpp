@@ -39,7 +39,7 @@ void AMayhemPlayerState::AddToXP(int32 InXP)
 void AMayhemPlayerState::AddToLevel(int32 InLevel)
 {
 	Level += InLevel;
-	OnLevelChangedDelegate.Broadcast(Level);
+	OnLevelChangedDelegate.Broadcast(Level, true);
 }
 
 void AMayhemPlayerState::AddToSpellPoints(int32 InPoints)
@@ -57,12 +57,18 @@ void AMayhemPlayerState::SetXP(int32 InXP)
 void AMayhemPlayerState::SetLevel(int32 InLevel)
 {
 	Level = InLevel;
-	OnLevelChangedDelegate.Broadcast(Level);
+	OnLevelChangedDelegate.Broadcast(Level, false);
+}
+
+void AMayhemPlayerState::SetSpellPoints(int32 InPoints)
+{
+	SpellPoints = InPoints;
+	OnSpellPointsChangedDelegate.Broadcast(SpellPoints);
 }
 
 void AMayhemPlayerState::OnRep_Level(int32 OldLevel)
 {
-	OnLevelChangedDelegate.Broadcast(Level);
+	OnLevelChangedDelegate.Broadcast(Level, true);
 }
 
 void AMayhemPlayerState::OnRep_XP(int32 OldXP)

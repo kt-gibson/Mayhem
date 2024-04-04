@@ -18,6 +18,8 @@
 #include "Mayhem/MayhemGameModeBase.h"
 #include "Kismet/GameplayStatics.h"
 #include "Game/LoadScreenSaveGame.h"
+#include "AbilitySystem/MayhemAttributeSet.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 AFireMage::AFireMage()
 {
@@ -59,7 +61,36 @@ void AFireMage::PossessedBy(AController* NewController)
 
 	//Init ability actor info for the server
 	InitAbilityActorInfo();
-	AddCharacterAbilities(); //Add abilities to character from the startup abilities array
+	LoadProgress();
+	//Todo: Load Abilities from disk
+	//AddCharacterAbilities(); //Add abilities to character from the startup abilities array
+}
+
+void AFireMage::LoadProgress()
+{
+	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
+	if (MayhemGameMode)
+	{
+		ULoadScreenSaveGame* SaveData = MayhemGameMode->RetrieveInGameSaveData();
+		if (SaveData == nullptr) return;
+
+		if (SaveData->bFirstTimeLoadIn)
+		{
+			InitializeCoreAttributes();
+			AddCharacterAbilities();
+		}
+		else
+		{
+			if (AMayhemPlayerState* MayhemPlayerState = Cast<AMayhemPlayerState>(GetPlayerState()))
+			{
+				MayhemPlayerState->SetLevel(SaveData->PlayerLevel);
+				MayhemPlayerState->SetXP(SaveData->XP);
+				MayhemPlayerState->SetSpellPoints(SaveData->SpellPoints);
+			}
+
+			UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributesFromSaveData(this, AbilitySystemComponent, SaveData);
+		}
+	}
 }
 
 //This function ensures replication occurs on clients. This is future proofing in case MP becomes in scope for project.
@@ -81,7 +112,7 @@ void AFireMage::InitAbilityActorInfo()
 	AbilitySystemComponent = MayhemPlayerState->GetAbilitySystemComponent();
 	AttributeSet = MayhemPlayerState->GetAttributeSet();
 
-	InitializeCoreAttributes();
+	//InitializeCoreAttributes(); //Removed here as PossessedBy will load them from disk
 
 	//Init the HUD
 	//Note - The course I'm referencing has a player controller class that I have not implemented. Going to call the controller directly and ASSUME that it's set by this point for the character
@@ -261,6 +292,20 @@ void AFireMage::SaveProgress_Implementation(const FName& CheckpointTag)
 
 		SaveData->PlayerStartTag = CheckpointTag;
 
+		//Save player attributes
+		if (AMayhemPlayerState* MayhemPlayerState = Cast<AMayhemPlayerState>(GetPlayerState()))
+		{
+			SaveData->PlayerLevel = MayhemPlayerState->GetPlayerLevel();
+			SaveData->XP = MayhemPlayerState->GetXP();
+			SaveData->SpellPoints = MayhemPlayerState->GetSpellPoints();
+		}
+
+		SaveData->MaxHealth = UMayhemAttributeSet::GetMaxHealthAttribute().GetNumericValue(GetAttributeSet());
+		SaveData->MaxChaos = UMayhemAttributeSet::GetMaxChaosAttribute().GetNumericValue(GetAttributeSet());
+		SaveData->Health = UMayhemAttributeSet::GetHealthAttribute().GetNumericValue(GetAttributeSet());
+		SaveData->Chaos = UMayhemAttributeSet::GetChaosAttribute().GetNumericValue(GetAttributeSet());
+
+		SaveData->bFirstTimeLoadIn = false;
 		MayhemGameMode->SaveInGameProgressData(SaveData);
 	}
 }
