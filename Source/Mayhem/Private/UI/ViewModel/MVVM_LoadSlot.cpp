@@ -18,3 +18,8 @@ void UMVVM_LoadSlot::SetMapName(FString InMapName)
 {
 	UE_MVVM_SET_PROPERTY_VALUE(MapName, InMapName); //This macro broadcasts to widgets
 }
+
+void UMVVM_LoadSlot::SetPlayerLevel(int32 InLevel)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(PlayerLevel, InLevel);
+}
