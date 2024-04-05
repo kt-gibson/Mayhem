@@ -193,6 +193,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Passive.FlamesOfChaos"),
 		FString("Flames Of Chaos passive ability tag"));
 
+	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.ListenForEvent"),
+		FString("ListenForEvent passive ability tag"));
+
 	GameplayTags.Abilities_HitReact = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.HitReact"),
 		FString("Hit react ability"));

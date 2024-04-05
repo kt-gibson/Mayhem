@@ -79,6 +79,7 @@ public:
 	FGameplayTag Abilities_Type_None;
 
 	FGameplayTag Abilities_Passive_FlamesOfChaos;
+	FGameplayTag Abilities_Passive_ListenForEvent;
 
 	FGameplayTag Abilities_Fire_Firebolt;
 	FGameplayTag Abilities_Fire_Meteor;

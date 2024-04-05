@@ -20,6 +20,7 @@
 #include "Game/LoadScreenSaveGame.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "AbilitySystem/Data/AbilityInfo.h"
 
 AFireMage::AFireMage()
 {
@@ -81,6 +82,11 @@ void AFireMage::LoadProgress()
 		}
 		else
 		{
+			if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent))
+			{
+				MayhemASC->AddCharacterAbilitiesFromSaveData(SaveData);
+			}
+
 			if (AMayhemPlayerState* MayhemPlayerState = Cast<AMayhemPlayerState>(GetPlayerState()))
 			{
 				MayhemPlayerState->SetLevel(SaveData->PlayerLevel);
@@ -306,6 +312,34 @@ void AFireMage::SaveProgress_Implementation(const FName& CheckpointTag)
 		SaveData->Chaos = UMayhemAttributeSet::GetChaosAttribute().GetNumericValue(GetAttributeSet());
 
 		SaveData->bFirstTimeLoadIn = false;
+
+		if (!HasAuthority()) return;
+
+		UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent);
+
+		//Create the lambda delegate that will be executed for each ability
+		FForEachAbility SaveAbilityDelegate;
+		SaveData->SavedAbilities.Empty();
+		SaveAbilityDelegate.BindLambda([this, MayhemASC, &SaveData](const FGameplayAbilitySpec& AbilitySpec)
+			{
+				const FGameplayTag AbilityTag = MayhemASC->GetAbilityTagFromSpec(AbilitySpec);
+				UAbilityInfo* AbilityInfo = UMayhemAbilitySystemBPLibrary::GetAbilityInfo(this);
+				FMayhemAbilityInfo Info = AbilityInfo->FindAbilityInfoForTag(AbilityTag);
+
+				FSavedAbility SavedAbility;
+				SavedAbility.GameplayAbility = Info.Ability;
+				SavedAbility.AbilityLevel = AbilitySpec.Level;
+				SavedAbility.AbilitySlot = MayhemASC->GetInputTagFromAbilityTag(AbilityTag);
+				SavedAbility.AbilityStatus = MayhemASC->GetStatusFromAbilityTag(AbilityTag);
+				SavedAbility.AbilityTag = AbilityTag;
+				SavedAbility.AbilityType = Info.AbilityType;
+
+				SaveData->SavedAbilities.AddUnique(SavedAbility);
+			});
+
+		//Broadcast the delegate, causing the ability save data to be added to SaveData
+		MayhemASC->ForEachAbility(SaveAbilityDelegate);
+
 		MayhemGameMode->SaveInGameProgressData(SaveData);
 	}
 }

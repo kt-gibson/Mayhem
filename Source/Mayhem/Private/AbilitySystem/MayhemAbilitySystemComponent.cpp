@@ -8,11 +8,44 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "AbilitySystem/Data/AbilityInfo.h"
 #include "Interaction/PlayerInterface.h"
+#include "Game/LoadScreenSaveGame.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
 {
 	OnGameplayEffectAppliedDelegateToSelf.AddUObject(this, &UMayhemAbilitySystemComponent::EffectApplied); // Bind this function to the delegate in ability system component
+}
+
+void UMayhemAbilitySystemComponent::AddCharacterAbilitiesFromSaveData(ULoadScreenSaveGame* SaveData)
+{
+	for (const FSavedAbility& Data : SaveData->SavedAbilities)
+	{
+		const TSubclassOf<UGameplayAbility> LoadedAbilityClass = Data.GameplayAbility;
+		
+		FGameplayAbilitySpec LoadedAbilitySpec = FGameplayAbilitySpec(LoadedAbilityClass, Data.AbilityLevel);
+
+		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilitySlot);
+		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilityStatus);
+
+		if (Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Offensive)
+		{
+			GiveAbility(LoadedAbilitySpec);
+		}
+		else if (Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Passive)
+		{
+			if (Data.AbilityStatus.MatchesTagExact(FMayhemGameplayTags::Get().Abilities_Status_Equipped))
+			{
+				GiveAbilityAndActivateOnce(LoadedAbilitySpec);
+			}
+			else
+			{
+				GiveAbility(LoadedAbilitySpec);
+			}
+		}
+	}
+
+	bStartupAbilitiesGiven = true;
+	AbilitiesGivenDelegate.Broadcast();
 }
 
 //This function will iterate through all startup abilities defined in blueprint and give that ability to the owning actor. Called by AFireMage::InitAbilityActorInfo()
@@ -38,6 +71,7 @@ void UMayhemAbilitySystemComponent::AddCharacterPassiveAbilities(const TArray<TS
 	for (const TSubclassOf<UGameplayAbility> AbilityClass : StartupPassiveAbilities)
 	{
 		FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityClass, 1); //Need to create an ability spec to pass into GAS to grant ability
+		AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Equipped);
 		GiveAbilityAndActivateOnce(AbilitySpec);
 	}
 }
@@ -247,6 +281,9 @@ void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const F
 				if (!(*AbilitySpec).IsActive())
 				{
 					TryActivateAbility((*AbilitySpec).Handle); //Try to activate the ability
+					//Set the passive ability status to equipped
+					AbilitySpec->DynamicAbilityTags.RemoveTag(GetStatusFromSpec(*AbilitySpec));
+					AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Equipped);
 				}
 			}
 		}
@@ -285,7 +322,7 @@ void UMayhemAbilitySystemComponent::ServerEquipAbility_Implementation(const FGam
 			AbilitySpec->DynamicAbilityTags.AddTag(Slot);
 			if (Status.MatchesTagExact(GameplayTags.Abilities_Status_Unlocked))
 			{
-				AbilitySpec->DynamicAbilityTags.RemoveTag(GameplayTags.Abilities_Status_Unlocked);
+				AbilitySpec->DynamicAbilityTags.RemoveTag(GameplayTags.Abilities_Status_Unlocked); // Refactor later - Change this to GerStatusFromSpec call
 				AbilitySpec->DynamicAbilityTags.AddTag(GameplayTags.Abilities_Status_Equipped);
 			}
 			MarkAbilitySpecDirty(*AbilitySpec);
