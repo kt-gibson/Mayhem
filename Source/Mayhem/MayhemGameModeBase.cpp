@@ -7,6 +7,10 @@
 #include "Game/LoadScreenSaveGame.h"
 #include "GameFramework/PlayerStart.h"
 #include "Game/MayhemGameInstance.h"
+#include "EngineUtils.h"
+#include "Interaction/SaveInterface.h"
+#include "Serialization/ObjectAndNameAsStringProxyArchive.h"
+#include "MayhemLogChannels.h"
 
 void AMayhemGameModeBase::SaveSlotData(UMVVM_LoadSlot* LoadSlot, int32 SlotIndex)
 {
@@ -68,6 +72,107 @@ void AMayhemGameModeBase::SaveInGameProgressData(ULoadScreenSaveGame* SaveObject
 	MayhemGameInstance->PlayerStartTag = SaveObject->PlayerStartTag;
 
 	UGameplayStatics::SaveGameToSlot(SaveObject, InGameLoadSlotName, InGameLoadSlotIndex);
+}
+
+void AMayhemGameModeBase::SaveWorldState(UWorld* World) const
+{
+	FString WorldName = World->GetMapName();
+	//Need to remove prefix characters
+	WorldName.RemoveFromStart(World->StreamingLevelsPrefix);
+
+	UMayhemGameInstance* MayhemGI = Cast<UMayhemGameInstance>(GetGameInstance());
+	check(MayhemGI);
+
+	if (ULoadScreenSaveGame* SaveGame = GetSaveSlotData(MayhemGI->LoadSlotName, MayhemGI->LoadSlotIndex))
+	{
+		//If SaveGame doesn't have any reference to the map being saved, add it in
+		if (!SaveGame->HasMap(WorldName))
+		{
+			FSavedMap NewSavedMap;
+			NewSavedMap.MapAssetName = WorldName;
+			SaveGame->SavedMaps.Add(NewSavedMap);
+		}
+
+		FSavedMap SavedMap = SaveGame->GetSavedMapWithMapName(WorldName);
+		SavedMap.SavedActors.Empty(); // Clear out all actors, it will be refilled
+
+		//This solution can be optimized to not iterate over all actors
+		for (FActorIterator It(World); It; ++It)
+		{
+			AActor* Actor = *It;
+
+			if (!IsValid(Actor) || !Actor->Implements<USaveInterface>()) continue; //Skip this actor if it's pending kill or invalid for some reason OR doesn't implement save interface
+
+			FSavedActor SavedActor;
+			SavedActor.ActorName = Actor->GetFName();
+			SavedActor.Transform = Actor->GetTransform();
+
+			FMemoryWriter MemoryWriter(SavedActor.Bytes);
+
+			//This is designed to serialize a uobject and fname as string data
+			FObjectAndNameAsStringProxyArchive Archive(MemoryWriter, true);
+			Archive.ArIsSaveGame = true; //Serializing through save game object
+
+			Actor->Serialize(Archive);
+
+			SavedMap.SavedActors.AddUnique(SavedActor);
+		}
+
+		for (FSavedMap& MapToReplace : SaveGame->SavedMaps)
+		{
+			if (MapToReplace.MapAssetName == WorldName)
+			{
+				MapToReplace = SavedMap;
+			}
+		}
+
+		UGameplayStatics::SaveGameToSlot(SaveGame, MayhemGI->LoadSlotName, MayhemGI->LoadSlotIndex);
+	}
+}
+
+void AMayhemGameModeBase::LoadWorldState(UWorld* World) const
+{
+	FString WorldName = World->GetMapName();
+	//Need to remove prefix characters
+	WorldName.RemoveFromStart(World->StreamingLevelsPrefix);
+
+	UMayhemGameInstance* MayhemGI = Cast<UMayhemGameInstance>(GetGameInstance());
+	check(MayhemGI);
+
+	if (UGameplayStatics::DoesSaveGameExist(MayhemGI->LoadSlotName, MayhemGI->LoadSlotIndex))
+	{
+		ULoadScreenSaveGame* SaveGame = Cast<ULoadScreenSaveGame>(UGameplayStatics::LoadGameFromSlot(MayhemGI->LoadSlotName, MayhemGI->LoadSlotIndex));
+		if (SaveGame == nullptr)
+		{
+			UE_LOG(LogMayhem, Error, TEXT("Failed to load slot"));
+		}
+
+		for (FActorIterator It(World); It; ++It)
+		{
+			AActor* Actor = *It;
+
+			if (!Actor->Implements<USaveInterface>()) continue;
+
+			for (FSavedActor SavedActor : SaveGame->GetSavedMapWithMapName(WorldName).SavedActors)
+			{
+				if (SavedActor.ActorName == Actor->GetFName())
+				{
+					if (ISaveInterface::Execute_ShouldLoadTransform(Actor))
+					{
+						Actor->SetActorTransform(SavedActor.Transform);
+					}
+
+					FMemoryReader MemoryReader(SavedActor.Bytes);
+
+					FObjectAndNameAsStringProxyArchive Archive(MemoryReader, true);
+					Archive.ArIsSaveGame = true;
+					Actor->Serialize(Archive); // Converts binary bytes back into variables
+
+					ISaveInterface::Execute_LoadActor(Actor);
+				}
+			}
+		}
+	}
 }
 
 void AMayhemGameModeBase::TravelToMap(UMVVM_LoadSlot* Slot)

@@ -7,6 +7,8 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "Interaction/PlayerInterface.h"
+#include "Mayhem/MayhemGameModeBase.h"
+#include "Kismet/GameplayStatics.h"
 
 ACheckpoint::ACheckpoint(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -33,11 +35,28 @@ ACheckpoint::ACheckpoint(const FObjectInitializer& ObjectInitializer)
 	RightEye->bAutoActivate = false;
 }
 
+void ACheckpoint::LoadActor_Implementation()
+{
+	if (bReached)
+	{
+		Sphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		LeftEye->Activate();
+		RightEye->Activate();
+	}
+}
+
 //This sphere overlap function will activate the checkpoint Niagara FX and save progress
 void ACheckpoint::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (OtherActor->Implements<UPlayerInterface>())
 	{
+		bReached = true;
+
+		if (AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)))
+		{
+			MayhemGM->SaveWorldState(GetWorld());
+		}
+
 		IPlayerInterface::Execute_SaveProgress(OtherActor, PlayerStartTag);
 		Sphere->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		LeftEye->Activate();

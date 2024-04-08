@@ -65,6 +65,11 @@ void AFireMage::PossessedBy(AController* NewController)
 	LoadProgress();
 	//Todo: Load Abilities from disk
 	//AddCharacterAbilities(); //Add abilities to character from the startup abilities array
+
+	if (AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)))
+	{
+		MayhemGameMode->LoadWorldState(GetWorld());
+	}
 }
 
 void AFireMage::LoadProgress()

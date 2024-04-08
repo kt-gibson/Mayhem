@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerStart.h"
+#include "Interaction/SaveInterface.h"
 #include "Checkpoint.generated.h"
 
 class USphereComponent;
@@ -14,12 +15,19 @@ class UNiagaraComponent;
  * 
  */
 UCLASS()
-class MAYHEM_API ACheckpoint : public APlayerStart
+class MAYHEM_API ACheckpoint : public APlayerStart, public ISaveInterface
 {
 	GENERATED_BODY()
 
 public:
 	ACheckpoint(const FObjectInitializer& ObjectInitializer); //APlayerStart has a different constructor type than default
+
+	//Save Interface
+	virtual bool ShouldLoadTransform_Implementation() override { return false; }
+	virtual void LoadActor_Implementation() override;
+
+	UPROPERTY(BlueprintReadOnly, SaveGame) //Denotes this can be saved (serialized)
+	bool bReached = false;
 
 protected:
 	UFUNCTION()
