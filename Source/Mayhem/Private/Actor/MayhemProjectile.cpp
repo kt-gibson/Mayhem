@@ -78,6 +78,14 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE SPHERE OVERLAP - CHECKING COLLISION"));
 	//GEngine->AddOnScreenDebugMessage(-1, 3.f, FColor::Red, FString::Printf(TEXT("MontageTag: %s"), *OtherActor->GetName()));
 	AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor();
+
+	//Temporary nullptr fix when enemy is destroyed - just destroy this actor and do nothing. Look into later still apply damage if possible
+	if (SourceAvatarActor == nullptr)
+	{
+		Destroy();
+		return;
+	}
+
 	//if (DamageEffectSpecHandle.Data.IsValid() && DamageEffectSpecHandle.Data.Get()->GetContext().GetEffectCauser() == OtherActor) return;
 	if (SourceAvatarActor == OtherActor) return;
 
