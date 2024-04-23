@@ -14,7 +14,9 @@ class UGameplayAbility;
 UENUM(BlueprintType)
 enum class ECharacterClass : uint8
 {
-	FireMage
+	FireMage,
+	Warlord,
+	Warrior
 };
 
 USTRUCT(BlueprintType)

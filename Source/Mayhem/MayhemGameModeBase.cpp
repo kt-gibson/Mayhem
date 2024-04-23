@@ -214,4 +214,5 @@ void AMayhemGameModeBase::BeginPlay()
 {
 	Super::BeginPlay();
 	Maps.Add(DefaultMapName, DefaultMap);
+	//Potential TODO: Add delegate bind here to Enemy Interface that will track kills and summon the boss when needed
 }
