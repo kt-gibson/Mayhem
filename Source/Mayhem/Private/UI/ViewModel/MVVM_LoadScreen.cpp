@@ -10,17 +10,19 @@
 void UMVVM_LoadScreen::InitializeLoadSlots()
 {
 	LoadSlot_0 = NewObject<UMVVM_LoadSlot>(this, LoadSlotViewModelClass);
-	LoadSlot_0->LoadSlotName = FString("LoadSlot_0");
+	LoadSlot_0->SetLoadSlotName(FString("LoadSlot_0"));
 	LoadSlot_0->SlotIndex = 0;
 	LoadSlots.Add(0, LoadSlot_0);
 	LoadSlot_1 = NewObject<UMVVM_LoadSlot>(this, LoadSlotViewModelClass);
-	LoadSlot_1->LoadSlotName = FString("LoadSlot_1");
+	LoadSlot_1->SetLoadSlotName(FString("LoadSlot_1"));
 	LoadSlot_1->SlotIndex = 1;
 	LoadSlots.Add(1, LoadSlot_1);
 	LoadSlot_2 = NewObject<UMVVM_LoadSlot>(this, LoadSlotViewModelClass);
-	LoadSlot_2->LoadSlotName = FString("LoadSlot_2");
+	LoadSlot_2->SetLoadSlotName(FString("LoadSlot_2"));
 	LoadSlot_2->SlotIndex = 2;
 	LoadSlots.Add(2, LoadSlot_2);
+
+	SetNumLoadSlots(LoadSlots.Num()); // This forces the view model to have something to bind to and allows sub widgets to properly get their load screen view model
 }
 
 UMVVM_LoadSlot* UMVVM_LoadScreen::GetLoadSlotViewModelByIndex(int32 Index) const
@@ -43,7 +45,7 @@ void UMVVM_LoadScreen::NewSlotButtonPressed(int32 Slot, const FString& EnteredNa
 
 	//Set the game instance parameters that will persist between maps
 	UMayhemGameInstance* MayhemGameInstance = Cast<UMayhemGameInstance>(MayhemGameMode->GetGameInstance());
-	MayhemGameInstance->LoadSlotName = LoadSlots[Slot]->LoadSlotName;
+	MayhemGameInstance->LoadSlotName = LoadSlots[Slot]->GetLoadSlotName();
 	MayhemGameInstance->LoadSlotIndex = LoadSlots[Slot]->SlotIndex;
 	MayhemGameInstance->PlayerStartTag = MayhemGameMode->DefaultPlayerStartTag;
 }
@@ -70,7 +72,7 @@ void UMVVM_LoadScreen::DeleteButtonPressed()
 {
 	if (IsValid(SelectedSlot))
 	{
-		AMayhemGameModeBase::DeleteSlot(SelectedSlot->LoadSlotName, SelectedSlot->SlotIndex);
+		AMayhemGameModeBase::DeleteSlot(SelectedSlot->GetLoadSlotName(), SelectedSlot->SlotIndex);
 		SelectedSlot->SlotStatus = Vacant;
 		SelectedSlot->InitializeSlot();
 		SelectedSlot->EnableSelectSlotButton.Broadcast(true);
@@ -82,7 +84,7 @@ void UMVVM_LoadScreen::PlayButtonPressed()
 	AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
 	UMayhemGameInstance* MayhemGameInstance = Cast<UMayhemGameInstance>(MayhemGameMode->GetGameInstance());
 	MayhemGameInstance->PlayerStartTag = SelectedSlot->PlayerStartTag;
-	MayhemGameInstance->LoadSlotName = SelectedSlot->LoadSlotName;
+	MayhemGameInstance->LoadSlotName = SelectedSlot->GetLoadSlotName();
 	MayhemGameInstance->LoadSlotIndex = SelectedSlot->SlotIndex;
 
 	if (IsValid(SelectedSlot))
@@ -97,7 +99,7 @@ void UMVVM_LoadScreen::LoadData()
 
 	for (const TTuple<int32, UMVVM_LoadSlot*> LoadSlot : LoadSlots)
 	{
-		ULoadScreenSaveGame* SaveObject = MayhemGameMode->GetSaveSlotData(LoadSlot.Value->LoadSlotName, LoadSlot.Key);
+		ULoadScreenSaveGame* SaveObject = MayhemGameMode->GetSaveSlotData(LoadSlot.Value->GetLoadSlotName(), LoadSlot.Key);
 
 		const FString PlayerName = SaveObject->PlayerName;
 		TEnumAsByte<ESaveSlotStatus> SaveSlotStatus = SaveObject->SaveSlotStatus;
@@ -109,4 +111,9 @@ void UMVVM_LoadScreen::LoadData()
 		LoadSlot.Value->PlayerStartTag = SaveObject->PlayerStartTag;
 		LoadSlot.Value->SetPlayerLevel(SaveObject->PlayerLevel);
 	}
+}
+
+void UMVVM_LoadScreen::SetNumLoadSlots(int32 InNumLoadSlots)
+{
+	UE_MVVM_SET_PROPERTY_VALUE(NumLoadSlots, InNumLoadSlots);
 }

@@ -47,6 +47,12 @@ public:
 
 	void LoadData();
 
+	// This forces the view model to have something to bind to and allows sub widgets to properly get their load screen view model
+	void SetNumLoadSlots(int32 InNumLoadSlots);
+
+	// This forces the view model to have something to bind to and allows sub widgets to properly get their load screen view model
+	int32 GetNumLoadSlots() const { return NumLoadSlots; }
+
 private:
 	UPROPERTY()
 	TMap<int32, UMVVM_LoadSlot*> LoadSlots;
@@ -62,5 +68,8 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UMVVM_LoadSlot> SelectedSlot;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, FieldNotify, Setter, Getter, meta = (AllowPrivateAccess = "true"));
+	int32 NumLoadSlots; // This forces the view model to have something to bind to and allows sub widgets to properly get their load screen view model
 
 };
