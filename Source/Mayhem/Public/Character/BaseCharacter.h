@@ -14,6 +14,7 @@ class UAttributeSet;
 class UGameplayEffect;
 class UGameplayAbility;
 class UAnimMontage;
+class UBoxComponent;
 
 /*
 *	ABaseCharacter
@@ -75,6 +76,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UBoxComponent> WeaponBox;
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	FName WeaponSocketName;

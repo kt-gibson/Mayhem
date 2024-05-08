@@ -7,6 +7,7 @@
 #include "Mayhem/Mayhem.h"
 #include "Components/CapsuleComponent.h"
 #include "Mayhem/Public/MayhemGameplayTags.h"
+#include "Components/BoxComponent.h"
 
 ABaseCharacter::ABaseCharacter()
 {
@@ -14,9 +15,16 @@ ABaseCharacter::ABaseCharacter()
 	GetMesh()->SetCollisionResponseToChannel(ECC_Projectile, ECR_Overlap);
 	//GetMesh()->SetGenerateOverlapEvents(true); //Enable later if doing this in BP is unwieldy
 
-	//Weapon = CreateDefaultSubobject<USkeletalMeshComponent>("Weapon");
-	//Weapon->SetupAttachment(GetMesh(), FName("WeaponHandSocket"));
-	//Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Weapon = CreateDefaultSubobject<USkeletalMeshComponent>("Weapon");
+	Weapon->SetupAttachment(GetMesh(), FName("WeaponHandSocket"));
+	Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	WeaponBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Weapon Box"));
+	WeaponBox->SetupAttachment(Weapon);
+	//Set collision settings
+	WeaponBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WeaponBox->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Overlap);
+	WeaponBox->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Ignore);
 }
 
 UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
