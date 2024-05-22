@@ -53,6 +53,9 @@ public:
 	virtual ECharacterClass GetCharacterClass_Implementation();
 	virtual FOnDamageSignature& GetOnDamageSignature() override;
 
+	UFUNCTION(BlueprintCallable)
+	void SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled);
+
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	TArray<FTaggedMontage> AttackMontages;
 
@@ -68,6 +71,9 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent) //Denotes this will be implemented in BP
 	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
 
+	UFUNCTION()
+	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
 	//Variables
 	UPROPERTY()
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent; //This is the ability system component that child classes need to inherit
@@ -75,7 +81,7 @@ protected:
 	TObjectPtr<UAttributeSet> AttributeSet; //This is the attribute set that child classes need to inherit
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
-	TObjectPtr<USkeletalMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
+	TObjectPtr<UStaticMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	TObjectPtr<UBoxComponent> WeaponBox;

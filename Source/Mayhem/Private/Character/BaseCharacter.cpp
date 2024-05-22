@@ -8,6 +8,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Mayhem/Public/MayhemGameplayTags.h"
 #include "Components/BoxComponent.h"
+#include "Engine/StaticMesh.h"
 
 ABaseCharacter::ABaseCharacter()
 {
@@ -15,7 +16,7 @@ ABaseCharacter::ABaseCharacter()
 	GetMesh()->SetCollisionResponseToChannel(ECC_Projectile, ECR_Overlap);
 	//GetMesh()->SetGenerateOverlapEvents(true); //Enable later if doing this in BP is unwieldy
 
-	Weapon = CreateDefaultSubobject<USkeletalMeshComponent>("Weapon");
+	Weapon = CreateDefaultSubobject<UStaticMeshComponent>("Weapon");
 	Weapon->SetupAttachment(GetMesh(), FName("WeaponHandSocket"));
 	Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
@@ -65,6 +66,14 @@ FOnDamageSignature& ABaseCharacter::GetOnDamageSignature()
 	return OnDamageDelegate;
 }
 
+void ABaseCharacter::SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled)
+{
+	if (Weapon)
+	{
+		WeaponBox->SetCollisionEnabled(CollisionEnabled);
+	}
+}
+
 void ABaseCharacter::Die(const FVector& DeathImpulse)
 {
 	//Note: If a weapon is attached - detach it here using Weapon->DetachFromComponent(EDetachmentRule::KeepWorld, true);
@@ -96,6 +105,8 @@ void ABaseCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	//Bind the weapon box overlap event - this will only be called if anim montage sends the relevant event to enable collision
+	WeaponBox->OnComponentBeginOverlap.AddDynamic(this, &ABaseCharacter::OnBoxOverlap);
 }
 
 FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag)
@@ -163,5 +174,27 @@ void ABaseCharacter::Dissolve()
 		GetMesh()->SetMaterial(0, DynamicMatInst); //Note: If multiple materials used then need to do this for each item
 		StartDissolveTimeline(DynamicMatInst);
 	}
+}
+
+//This implementation of OnBoxOverlap will need to apply damage to opposing character
+void ABaseCharacter::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	//TODO - Make damage effect spec similar to how mayhem projectile does and simply apply damage to the opposing actor.
+
+	/*
+		if (GetOwner()->ActorHasTag(TEXT("Enemy")) && OtherActor->ActorHasTag(TEXT("Enemy"))) return;
+
+	FHitResult BoxHit;
+	BoxTrace(BoxHit);
+
+	if (BoxHit.GetActor())
+	{
+		if (GetOwner()->ActorHasTag(TEXT("Enemy")) && BoxHit.GetActor()->ActorHasTag(TEXT("Enemy"))) return;
+
+		UGameplayStatics::ApplyDamage(BoxHit.GetActor(), Damage, GetInstigator()->GetController(), this, UDamageType::StaticClass());
+		ExecuteGetHit(BoxHit);
+		CreateFields(BoxHit.ImpactPoint);
+	}
+	*/
 }
 
