@@ -49,6 +49,9 @@ protected:
 	virtual void InitAbilityActorInfo() override;
 	virtual void InitializeCoreAttributes() const override;
 
+	//UFUNCTION()
+	//virtual void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Class Defaults")
 	int32 Level = 1;
 

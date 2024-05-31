@@ -9,6 +9,9 @@
 #include "Mayhem/Public/MayhemGameplayTags.h"
 #include "Components/BoxComponent.h"
 #include "Engine/StaticMesh.h"
+//#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+//#include "AbilitySystem/Abilities/MayhemDamageGameplayAbility.h"
+//#include "AbilitySystemBlueprintLibrary.h"
 
 ABaseCharacter::ABaseCharacter()
 {
@@ -70,7 +73,9 @@ void ABaseCharacter::SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled
 {
 	if (Weapon)
 	{
+		GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Green, FString::Printf(TEXT("Setting collision to: %d"), CollisionEnabled));
 		WeaponBox->SetCollisionEnabled(CollisionEnabled);
+		//WeaponBox->SetCollisionResponseToChannel(ECC_Pawn, )
 	}
 }
 
@@ -106,7 +111,7 @@ void ABaseCharacter::BeginPlay()
 	Super::BeginPlay();
 	
 	//Bind the weapon box overlap event - this will only be called if anim montage sends the relevant event to enable collision
-	WeaponBox->OnComponentBeginOverlap.AddDynamic(this, &ABaseCharacter::OnBoxOverlap);
+	//WeaponBox->OnComponentBeginOverlap.AddDynamic(this, &ABaseCharacter::OnBoxOverlap);
 }
 
 FVector ABaseCharacter::GetCombatSocketLocation_Implementation(const FGameplayTag& SocketTag)
@@ -177,11 +182,42 @@ void ABaseCharacter::Dissolve()
 }
 
 //This implementation of OnBoxOverlap will need to apply damage to opposing character
-void ABaseCharacter::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+/*void ABaseCharacter::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
+	GEngine->AddOnScreenDebugMessage(2, 2.f, FColor::Cyan, FString("BOX OVERLAP DETECTED - BASE CHARACTER"));
 	//TODO - Make damage effect spec similar to how mayhem projectile does and simply apply damage to the opposing actor.
+	const FDamageEffectParams DamageEffectParams = UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClassDefaults();
+	AActor* SourceAvatarActor = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor();
 
-	/*
+	if (SourceAvatarActor == OtherActor) return;
+
+	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
+
+	//Apply the attached gameplay effect
+	if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
+	{
+		//Set the death impulse information before passing to ApplyDamageEffect
+		const FVector DeathImpulse = GetActorForwardVector() * DamageEffectParams.DeathImpulseMagnitude;
+		DamageEffectParams.DeathImpulse = DeathImpulse;
+
+		//Set the knockback force IF a random roll allows for it
+		const bool bKnockBack = FMath::RandRange(1, 100) < DamageEffectParams.KnockbackChance;
+		if (bKnockBack)
+		{
+			//Change the rotation to point upwards 45 degrees and apply the knockback for MAGNITUDE
+			FRotator Rotation = GetActorRotation();
+			Rotation.Pitch = 45.f;
+			const FVector KnockbackDirection = Rotation.Vector();
+			const FVector KnockbackForce = GetActorForwardVector() * DamageEffectParams.KnockbackForceMagnitude;
+			DamageEffectParams.KnockbackForce = KnockbackForce;
+		}
+
+		//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
+		DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
+		UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
+	}
+
+	
 		if (GetOwner()->ActorHasTag(TEXT("Enemy")) && OtherActor->ActorHasTag(TEXT("Enemy"))) return;
 
 	FHitResult BoxHit;
@@ -195,6 +231,6 @@ void ABaseCharacter::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 		ExecuteGetHit(BoxHit);
 		CreateFields(BoxHit.ImpactPoint);
 	}
-	*/
-}
+	
+}*/
 

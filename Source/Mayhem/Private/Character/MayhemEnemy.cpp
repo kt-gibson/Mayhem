@@ -12,6 +12,8 @@
 #include "AI/MayhemAIController.h"
 #include "BehaviorTree/BehaviorTree.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "AbilitySystem/Abilities/MayhemMeleeAttack.h"
+#include "Components/BoxComponent.h"
 
 AMayhemEnemy::AMayhemEnemy()
 {
@@ -49,6 +51,7 @@ void AMayhemEnemy::BeginPlay()
 	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
 	InitAbilityActorInfo();
 	UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(this, AbilitySystemComponent, CharacterClass);
+	//WeaponBox->OnComponentBeginOverlap.AddDynamic(this, &AMayhemEnemy::OnBoxOverlap);
 
 	//Set the widget controller
 	if (UMayhemUserWidget* MayhemUserWidget = Cast<UMayhemUserWidget>(HealthBar->GetUserWidgetObject()))
@@ -98,6 +101,22 @@ void AMayhemEnemy::InitializeCoreAttributes() const
 {
 	UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(this, CharacterClass, Level, AbilitySystemComponent);
 }
+
+//This function overrides 
+/*void AMayhemEnemy::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	GEngine->AddOnScreenDebugMessage(2, 2.f, FColor::Blue, FString("BOX OVERLAP DETECTED - ENEMY CHARACTER"));
+	//Include the melee attack header and use the function there to apply damage - the delegate bind was clever but not workable since GAs don't have begin play
+	AActor* SourceAvatarActor = AbilitySystemComponent->GetAvatarActor();
+
+	if (SourceAvatarActor == OtherActor) return;
+
+	if (!UMayhemAbilitySystemBPLibrary::IsNotFriend(SourceAvatarActor, OtherActor)) return;
+
+	//UMayhemMeleeAttack* MeleeAttack = NewObject<UMayhemMeleeAttack>();
+	//MeleeAttack->HandleMeleeHit(SourceAvatarActor, OtherActor);
+	//Basically what needs to happen is that code needs to create a damage effect param struct and use it to apply damage
+}*/
 
 void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewCount)
 {

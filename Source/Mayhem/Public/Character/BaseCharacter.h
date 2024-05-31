@@ -7,6 +7,7 @@
 #include "AbilitySystemInterface.h"
 #include "Interaction/CombatInterface.h"
 #include "AbilitySystem/Data/CharacterClassInfo.h"
+//#include "MayhemAbilityTypes.h"
 #include "BaseCharacter.generated.h"
 
 class UAbilitySystemComponent;
@@ -59,6 +60,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	TArray<FTaggedMontage> AttackMontages;
 
+	//UPROPERTY(BlueprintReadWrite, meta = (ExposeOnSpawn = true))
+	//FDamageEffectParams DamageEffectParams;
+
 	FOnDamageSignature OnDamageDelegate;
 
 protected:
@@ -71,8 +75,8 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent) //Denotes this will be implemented in BP
 	void StartDissolveTimeline(UMaterialInstanceDynamic* DynamicMaterialInstance);
 
-	UFUNCTION()
-	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+	//UFUNCTION()
+	//virtual void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	//Variables
 	UPROPERTY()
