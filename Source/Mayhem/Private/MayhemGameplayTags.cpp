@@ -172,6 +172,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Attack"),
 		FString("Attack ability tag"));
 
+	GameplayTags.Abilities_Secondary_Attack = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Attack.Secondary"),
+		FString("Secondary attack ability tag"));
+
 	GameplayTags.Abilities_None = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.None"),
 		FString("No Ability - Like the nullptr for ability tags"));
@@ -287,4 +291,23 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Montage_Attack_LeftHand = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Montage.Attack.LeftHand"),
 		FString("Attack LeftHand"));
+
+	//Enemies
+
+	//Skeleton Warlord
+	GameplayTags.Abilities_Warlord_Pull = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Warlord.Pull"),
+		FString("Warlord pull ability"));
+
+	GameplayTags.Cooldown_Warlord_Pull = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Cooldown.Warlord.Pull"),
+		FString("Pull cooldown tag"));
+
+	GameplayTags.Abilities_Warlord_AOE = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Warlord.AOE"),
+		FString("Warlord AOE ability"));
+
+	GameplayTags.Cooldown_Warlord_AOE = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Cooldown.Warlord.AOE"),
+		FString("AOE cooldown tag"));
 }

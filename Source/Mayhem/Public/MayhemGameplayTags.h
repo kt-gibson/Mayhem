@@ -67,6 +67,7 @@ public:
 	FGameplayTag Abilities_None;
 
 	FGameplayTag Abilities_Attack;
+	FGameplayTag Abilities_Secondary_Attack;
 
 	FGameplayTag Abilities_HitReact;
 
@@ -110,6 +111,20 @@ public:
 	FGameplayTag Effects_HitReact;
 
 	//TODO: Might need to include my event based tags in the CPP as well if I need to do more advanced animation logic
+
+	//Enemy Tags - Possible future refactor - make the tag structure generic enough to be reused. For MVP just do it explicitly per enemy type
+	
+	//Skeleton Warlord
+	FGameplayTag Abilities_Warlord_Pull;
+	FGameplayTag Cooldown_Warlord_Pull;
+	FGameplayTag Abilities_Warlord_AOE;
+	FGameplayTag Cooldown_Warlord_AOE;
+
+	//Skeleton Mage
+
+	//Skeleton Warrior
+
+	//Bone Pile
 
 protected:
 

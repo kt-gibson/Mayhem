@@ -10,6 +10,8 @@
  *	UBTService_FindNearestPlayer
  * 
  *	This service implements functionality allowing AI to find the nearest player
+ * 
+ * NOTE: This should be obsolecsed - using UBTService_BlueprintBase for native C++ is highly discouraged.
  */
 UCLASS()
 class MAYHEM_API UBTService_FindNearestPlayer : public UBTService_BlueprintBase
