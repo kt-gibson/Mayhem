@@ -51,6 +51,8 @@ public:
 	virtual UAnimMontage* GetHitReactMontage_Implementation() override; //Since this was declared as blueprint native in the combat interface the _Implementation is required.
 	virtual TArray<FTaggedMontage> GetAttackMontages_Implementation() override;
 	virtual FTaggedMontage GetTaggedMontageByTag_Implementation(const FGameplayTag& MontageTag);
+	virtual int32 GetMinionCount_Implementation();
+	virtual void IncrementMinionCount_Implementation(int32 Amount);
 	virtual ECharacterClass GetCharacterClass_Implementation();
 	virtual FOnDamageSignature& GetOnDamageSignature() override;
 
@@ -112,6 +114,8 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Character Class Defaults")
 	ECharacterClass CharacterClass = ECharacterClass::FireMage; //Defaulting to FireMage
 
+	//Minions
+	int32 MinionCount = 0;
 
 private:
 	UPROPERTY(EditAnywhere, Category = "Abilities")

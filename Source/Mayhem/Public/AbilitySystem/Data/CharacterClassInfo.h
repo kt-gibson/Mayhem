@@ -16,7 +16,8 @@ enum class ECharacterClass : uint8
 {
 	FireMage,
 	Warlord,
-	Warrior
+	Warrior,
+	BonePile
 };
 
 USTRUCT(BlueprintType)

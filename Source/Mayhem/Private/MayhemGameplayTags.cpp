@@ -176,6 +176,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.SecondaryAttack"),
 		FString("Secondary attack ability tag"));
 
+	GameplayTags.Abilities_Summon = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Summon"),
+		FString("Summon ability tag"));
+
 	GameplayTags.Abilities_None = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.None"),
 		FString("No Ability - Like the nullptr for ability tags"));
