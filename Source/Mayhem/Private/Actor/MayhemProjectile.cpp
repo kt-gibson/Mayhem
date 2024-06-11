@@ -119,6 +119,15 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 				DamageEffectParams.KnockbackForce = KnockbackForce;
 			}
 
+			//Working - This is meant to check if the hit result is a shield component. If so need to set some data on blocking.
+			//UStaticMeshComponent* StaticMesh = Cast<UStaticMeshComponent>(SweepResult.GetComponent());
+			//SweepResult.Component->ComponentHasTag(FName("Shield"))
+			//Assuming that getting the tag will be enough. This avoids casting.
+			if (SweepResult.Component->ComponentHasTag(FName("Shield")))
+			{
+				DamageEffectParams.bIsBlockedhit = true;
+			}
+
 			//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
 			DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
 			UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);

@@ -166,6 +166,14 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	const float EffectiveCriticalHitChance = SourceCriticalHitChance - TargetCriticalHitResistance * 0.25f;
 	const bool bCriticalHit = FMath::RandRange(1, 100) < EffectiveCriticalHitChance;
 
+	//Check if a blocked hit was detected
+	if (UMayhemAbilitySystemBPLibrary::IsBlockedHit(EffectContextHandle))
+	{
+		//Current logic will just be half the damage when blocked
+		GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Green, FString::Printf(TEXT("BLOCKED HIT DETECTED!")));
+		Damage = Damage / 2.f;
+	}
+
 	//Assign the critical hit bool in MayhemAbilityTypes Context
 	UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(EffectContextHandle, bCriticalHit);
 

@@ -173,6 +173,23 @@ bool UMayhemAbilitySystemBPLibrary::IsCriticalHit(const FGameplayEffectContextHa
 	return false;
 }
 
+bool UMayhemAbilitySystemBPLibrary::IsBlockedHit(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->IsBlockedHit();
+	}
+	return false;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetIsBlockedHit(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, bool bInIsBlockedHit)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetIsBlockedHit(bInIsBlockedHit);
+	}
+}
+
 bool UMayhemAbilitySystemBPLibrary::IsSuccessfulDebuff(const FGameplayEffectContextHandle& EffectContextHandle)
 {
 	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
@@ -420,6 +437,8 @@ FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(co
 	SetRadialDamageInnerRadius(EffectContextHandle, DamageEffectParams.RadialDamageInnerRadius);
 	SetRadialDamageOuterRadius(EffectContextHandle, DamageEffectParams.RadialDamageOuterRadius);
 	SetRadialDamageOrigin(EffectContextHandle, DamageEffectParams.RadialDamageOrigin);
+
+	SetIsBlockedHit(EffectContextHandle, DamageEffectParams.bIsBlockedhit);
 
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
 

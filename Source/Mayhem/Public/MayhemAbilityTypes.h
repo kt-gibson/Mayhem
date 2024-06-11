@@ -77,6 +77,8 @@ struct FDamageEffectParams
 
 	UPROPERTY(BlueprintReadWrite)
 	FVector RadialDamageOrigin = FVector::ZeroVector;
+
+	bool bIsBlockedhit = false;
 };
 
 //FMayhemGameplayEffectContext - This struct inherits from GAS' FGameplayEffectContext struct and is extended to include custom information relevant to Mayhem's implementation of GAS
@@ -88,6 +90,9 @@ struct FMayhemGameplayEffectContext : public FGameplayEffectContext
 public:
 	bool IsCriticalHit() const { return bIsCriticalHit; }
 	void SetIsCriticalHit(bool bInIsCriticalHit) { bIsCriticalHit = bInIsCriticalHit; }
+
+	bool IsBlockedHit() const { return bIsBlockedHit; }
+	void SetIsBlockedHit(bool bInIsBlockedHit) { bIsBlockedHit = bInIsBlockedHit; }
 
 	//Getters
 	bool IsSuccessfulDebuff() const { return bIsSuccessfulDebuff; }
@@ -171,6 +176,9 @@ protected:
 
 	UPROPERTY()
 	FVector RadialDamageOrigin = FVector::ZeroVector;
+
+	UPROPERTY()
+	bool bIsBlockedHit = false;
 };
 
 template<>

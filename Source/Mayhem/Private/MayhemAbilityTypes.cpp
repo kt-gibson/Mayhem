@@ -83,9 +83,13 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 				RepBits |= 1 << 18;
 			}
 		}
+		if (bIsBlockedHit)
+		{
+			RepBits |= 1 << 19;
+		}
 	}
 
-	Ar.SerializeBits(&RepBits, 18); //Important: When adding more NetSerialize bits this must be incremented
+	Ar.SerializeBits(&RepBits, 19); //Important: When adding more NetSerialize bits this must be incremented
 
 	if (RepBits & (1 << 0))
 	{
@@ -182,6 +186,10 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 		{
 			RadialDamageOrigin.NetSerialize(Ar, Map, bOutSuccess);
 		}
+	}
+	if (RepBits & (1 << 19))
+	{
+		Ar << bIsBlockedHit;
 	}
 	if (Ar.IsLoading())
 	{
