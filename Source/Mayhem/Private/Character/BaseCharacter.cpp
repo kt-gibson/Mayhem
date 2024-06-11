@@ -23,6 +23,10 @@ ABaseCharacter::ABaseCharacter()
 	Weapon->SetupAttachment(GetMesh(), FName("WeaponHandSocket"));
 	Weapon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+	Shield = CreateDefaultSubobject<UStaticMeshComponent>("Shield");
+	Shield->SetupAttachment(GetMesh(), FName("ShieldSocket"));
+	Shield->SetCollisionResponseToChannel(ECC_Projectile, ECR_Overlap);
+
 	WeaponBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Weapon Box"));
 	WeaponBox->SetupAttachment(Weapon);
 	//Set collision settings
@@ -106,6 +110,18 @@ float ABaseCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageE
 //Note: Could be super fun to have ragdolls that go flying when player really blasts foes (could have magnitude set by amount damage went past zero)
 void ABaseCharacter::MulticastHandleDeath_Implementation(const FVector& DeathImpulse) //Multicast functions need _Implementation
 {
+	//Detach Weapon - curious if I need a nullptr check
+	Weapon->SetSimulatePhysics(true);
+	Weapon->SetEnableGravity(true);
+	Weapon->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	Weapon->AddImpulse(DeathImpulse * 0.1f, NAME_None, true);
+	SetWeaponCollision(ECollisionEnabled::NoCollision);
+
+	Shield->SetSimulatePhysics(true);
+	Shield->SetEnableGravity(true);
+	Shield->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
+	Shield->AddImpulse(DeathImpulse * 0.1f, NAME_None, true);
+
 	GetMesh()->SetSimulatePhysics(true);
 	GetMesh()->SetEnableGravity(true);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);

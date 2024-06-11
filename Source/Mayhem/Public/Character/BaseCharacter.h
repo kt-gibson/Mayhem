@@ -90,10 +90,16 @@ protected:
 	TObjectPtr<UStaticMeshComponent> Weapon; //Note - might need to move this later or create a second socket so both hands are handled
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UStaticMeshComponent> Shield;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	TObjectPtr<UBoxComponent> WeaponBox;
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	FName WeaponSocketName;
+
+	UPROPERTY(EditAnywhere, Category = "Combat")
+	FName ShieldSocketName;
 
 	UPROPERTY(EditAnywhere, Category = "Combat")
 	FName LeftHandSocketName;
