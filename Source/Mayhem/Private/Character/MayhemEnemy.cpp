@@ -48,7 +48,7 @@ void AMayhemEnemy::PossessedBy(AController* NewController)
 void AMayhemEnemy::BeginPlay()
 {
 	Super::BeginPlay();
-	GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
+	//GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
 	InitAbilityActorInfo();
 	UMayhemAbilitySystemBPLibrary::GiveStartupAbilities(this, AbilitySystemComponent, CharacterClass);
 	//WeaponBox->OnComponentBeginOverlap.AddDynamic(this, &AMayhemEnemy::OnBoxOverlap);

@@ -9,6 +9,7 @@
 #include "Mayhem/Public/MayhemGameplayTags.h"
 #include "Components/BoxComponent.h"
 #include "Engine/StaticMesh.h"
+#include "GameFramework/CharacterMovementComponent.h"
 //#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 //#include "AbilitySystem/Abilities/MayhemDamageGameplayAbility.h"
 //#include "AbilitySystemBlueprintLibrary.h"
@@ -81,6 +82,21 @@ ECharacterClass ABaseCharacter::GetCharacterClass_Implementation()
 FOnDamageSignature& ABaseCharacter::GetOnDamageSignature()
 {
 	return OnDamageDelegate;
+}
+
+//Note - if used by character may need to make this an overridable function
+void ABaseCharacter::SetIsBlocking_Implementation(bool bInIsBlocking)
+{
+	//GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Green, FString::Printf(TEXT("Setting collision to: %s"), bInIsBlocking));
+	bIsBlocking = bInIsBlocking;
+	//Change movement speed based on blocking status
+	GetCharacterMovement()->MaxWalkSpeed = bIsBlocking ? BlockMovementSpeed : MaxMovementSpeed;
+}
+
+//Note - if used by character may need to make this an overridable function
+bool ABaseCharacter::GetIsBlocking_Implementation()
+{
+	return bIsBlocking;
 }
 
 void ABaseCharacter::SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled)

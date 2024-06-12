@@ -87,5 +87,11 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void SetInSwirlLoop(bool bInLoop);
 
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void SetIsBlocking(bool bInIsBlocking);
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	bool GetIsBlocking();
+
 	virtual FOnDamageSignature& GetOnDamageSignature() = 0;
 };

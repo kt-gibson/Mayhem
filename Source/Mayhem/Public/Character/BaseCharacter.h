@@ -55,6 +55,8 @@ public:
 	virtual void IncrementMinionCount_Implementation(int32 Amount);
 	virtual ECharacterClass GetCharacterClass_Implementation();
 	virtual FOnDamageSignature& GetOnDamageSignature() override;
+	virtual void SetIsBlocking_Implementation(bool bInIsBlocking);
+	virtual bool GetIsBlocking_Implementation();
 
 	UFUNCTION(BlueprintCallable)
 	void SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled);
@@ -110,7 +112,15 @@ protected:
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, Category = "Attributes")
 	TSubclassOf<UGameplayEffect> DefaultCoreAttributes;
 
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float MaxMovementSpeed = 300.f;
+
+	UPROPERTY(EditAnywhere, Category = "Movement")
+	float BlockMovementSpeed = 125.f;
+
 	bool bDead = false;
+
+	bool bIsBlocking = false; // Currently only used by skeleton warriors to check if they should block or not
 
 	//Dissolve effects
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
