@@ -9,6 +9,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "Components/AudioComponent.h"
 
 AMayhemProjectile::AMayhemProjectile()
 {
@@ -48,6 +49,9 @@ void AMayhemProjectile::BeginPlay()
 	}
 
 	SetLifeSpan(LifeSpan);
+
+	TrailingSoundComponent = UGameplayStatics::SpawnSoundAttached(TrailingSound, GetRootComponent());
+
 	Sphere->OnComponentBeginOverlap.AddDynamic(this, &AMayhemProjectile::OnSphereOverlap);
 }
 
@@ -57,12 +61,20 @@ void AMayhemProjectile::Destroyed()
 	if (!bHit && !HasAuthority())
 	{
 		//TODO: Play sound and particles at location. If looping sound, stop it.
-		//UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
+		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
 		//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
 		//LoopingSoundComponent->Stop();
 		if (ImpactParticles)
 		{
 			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, GetActorTransform());
+		}
+
+		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
+
+		if (TrailingSoundComponent)
+		{
+			TrailingSoundComponent->Stop();
+			TrailingSoundComponent->DestroyComponent();
 		}
 	}
 	Super::Destroyed();

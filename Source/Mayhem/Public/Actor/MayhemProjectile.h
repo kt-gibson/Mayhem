@@ -12,6 +12,7 @@ class USphereComponent;
 class UProjectileMovementComponent;
 class UParticleSystem;
 class UParticleSystemComponent;
+class USoundBase;
 
 /*
 *	AMayhemProjectile
@@ -46,6 +47,8 @@ protected:
 	UFUNCTION()
 	void OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	TObjectPtr<UAudioComponent> TrailingSoundComponent;
+
 private:
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<USphereComponent> Sphere; //Making the assumption that all projectiles will use sphere for collision. If this changes make the class more generic so blueprints can be used to set features
@@ -56,6 +59,12 @@ private:
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UParticleSystem> ImpactParticles;
 	TObjectPtr<UParticleSystemComponent> TracerParticleSystem;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> ImpactSound;
+
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> TrailingSound;
 
 	float LifeSpan = 10.f;
 	bool bHit = false; //Using this for the edge case that destroy replciates before sphere overlap does to clients. Will only be an issue if MP becomes in scope but getting ahead of that now

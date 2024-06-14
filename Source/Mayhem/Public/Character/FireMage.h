@@ -14,6 +14,7 @@ class UInputComponent;
 class UInputAction;
 class UMayhemInputConfig;
 class UMayhemAbilitySystemComponent;
+class UMetaSoundSource;
 struct FInputActionValue;
 
 /*
@@ -28,6 +29,24 @@ struct FInputActionValue;
 *		- Implements ability input actions that are bound via delegate in MayhemInputComponent
 *		
 */
+
+USTRUCT(BlueprintType)
+struct FMusicInputParams
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	TObjectPtr<UMetaSoundSource> MetaSoundSong;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	float SongLength;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	float SongReverbTail;
+
+};
+
 UCLASS()
 class MAYHEM_API AFireMage : public ABaseCharacter, public IPlayerInterface
 {
@@ -78,6 +97,10 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	TObjectPtr<UInputAction> JumpAction;
+
+	//Audio
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Music")
+	TArray<FMusicInputParams> MusicParams;
 
 private:
 	//Functions
