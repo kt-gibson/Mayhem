@@ -61,7 +61,7 @@ void AMayhemProjectile::Destroyed()
 	if (!bHit && !HasAuthority())
 	{
 		//TODO: Play sound and particles at location. If looping sound, stop it.
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
+		//UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
 		//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
 		//LoopingSoundComponent->Stop();
 		if (ImpactParticles)

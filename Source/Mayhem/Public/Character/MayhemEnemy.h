@@ -11,6 +11,7 @@
 class UWidgetComponent;
 class UBehaviorTree;
 class AMayhemAIController;
+class AFireMage;
 
 /**
  * 

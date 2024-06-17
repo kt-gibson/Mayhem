@@ -4,6 +4,8 @@
 #include "AbilitySystem/Abilities/MayhemMeleeAttack.h"
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 void UMayhemMeleeAttack::HandleMeleeHit(AActor* OtherActor)
 {
@@ -35,6 +37,8 @@ void UMayhemMeleeAttack::HandleMeleeHit(AActor* OtherActor)
 			DamageEffectParams.KnockbackForce = KnockbackForce;
 		}
 
+		//Play sound component at hit actor location
+		UGameplayStatics::PlaySoundAtLocation(this, FleshHit, OtherActor->GetActorLocation(), FRotator::ZeroRotator);
 		
 		DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
 		UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);

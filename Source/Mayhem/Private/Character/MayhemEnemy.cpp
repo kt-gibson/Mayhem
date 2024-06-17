@@ -14,6 +14,7 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "AbilitySystem/Abilities/MayhemMeleeAttack.h"
 #include "Components/BoxComponent.h"
+//#include "Character/FireMage.h"
 
 AMayhemEnemy::AMayhemEnemy()
 {
@@ -127,6 +128,9 @@ void AMayhemEnemy::HitReactTagChanged(const FGameplayTag CallbackTag, int32 NewC
 
 void AMayhemEnemy::Die(const FVector& DeathImpulse)
 {
+	//Decrement the engaged target count for music tempo purposes
+	//CombatTarget->IncrementEngageCount(-1);
+
 	SetLifeSpan(LifeSpan);
 	if (MayhemAIController)
 	{
@@ -138,6 +142,8 @@ void AMayhemEnemy::Die(const FVector& DeathImpulse)
 void AMayhemEnemy::SetCombatTarget_Implementation(AActor* InCombatTarget)
 {
 	CombatTarget = InCombatTarget;
+	//Increment the engaged target count for music tempo purposes
+	//CombatTarget->IncrementEngageCount(1);
 }
 
 AActor* AMayhemEnemy::GetCombatTarget_Implementation() const

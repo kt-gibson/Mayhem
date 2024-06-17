@@ -7,6 +7,8 @@
 #include "MayhemAbilityTypes.h"
 #include "MayhemMeleeAttack.generated.h"
 
+class USoundBase;
+
 /**
  * 
  */
@@ -20,7 +22,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void HandleMeleeHit(AActor* OtherActor);
 
-	//UPROPERTY(BlueprintReadWrite)
-	//FDamageEffectParams DamageEffectParams;
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<USoundBase> FleshHit;
 	
 };

@@ -21,6 +21,7 @@
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "AbilitySystem/Data/AbilityInfo.h"
+#include "Character/MayhemEnemy.h"
 
 AFireMage::AFireMage()
 {
@@ -213,6 +214,21 @@ void AFireMage::Jump()
 {
 	Super::Jump();
 }
+
+/*void AFireMage::IncrementEngageCount(int32 Amount)
+{
+	EngagedEnemyCount += Amount;
+
+	//Resolve the potential tempo change and broadcast
+	const int32 Tempo = FMath::Clamp(EngagedEnemyCount, 1, 3);
+
+	//Broadcast the value if needed
+	if (MusicIntensity != Tempo)
+	{
+		MusicIntensity = Tempo;
+		OnMusicTempoChangeDelegate.Broadcast(MusicIntensity);
+	}
+}*/
 
 void AFireMage::AddToXP_Implementation(int32 InXP)
 {

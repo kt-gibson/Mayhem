@@ -17,6 +17,8 @@ class UMayhemAbilitySystemComponent;
 class UMetaSoundSource;
 struct FInputActionValue;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMusicTempoChange, int32, Tempo);
+
 /*
 *	AFireMage
 *
@@ -58,6 +60,7 @@ public:
 	virtual void PossessedBy(AController* NewController) override; // This is used for ability system replication. Since a player state is being used need to initialize GAS when pawn is possessed. This sets server side
 	virtual void OnRep_PlayerState() override; //Similar to possessedby but is for client
 	virtual void Jump() override;
+	//void IncrementEngageCount(int32 Amount);
 
 	//Player interface
 	virtual void AddToXP_Implementation(int32 InXP) override;
@@ -74,6 +77,9 @@ public:
 
 	//Combat interface
 	virtual int32 GetPlayerLevel_Implementation() override;
+
+	UPROPERTY(BlueprintAssignable)
+	FMusicTempoChange OnMusicTempoChangeDelegate;
 
 protected:
 	virtual void BeginPlay() override;
@@ -123,5 +129,9 @@ private:
 	TObjectPtr<UMayhemAbilitySystemComponent> MayhemAbilitySystemComponent;
 
 	UMayhemAbilitySystemComponent* GetASC();
+
+	//Music
+	//int32 EngagedEnemyCount = 0;
+	//int32 MusicIntensity = 1;
 
 };
