@@ -10,6 +10,7 @@
 #include "AbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Components/AudioComponent.h"
+#include "NiagaraFunctionLibrary.h"
 
 AMayhemProjectile::AMayhemProjectile()
 {
@@ -36,7 +37,7 @@ void AMayhemProjectile::BeginPlay()
 	Super::BeginPlay();
 	
 	//Spawn particle system and attach to collision sphere
-	if (TracerParticles)
+	/*if (TracerParticles)
 	{
 		TracerParticleSystem = UGameplayStatics::SpawnEmitterAttached(
 			TracerParticles,
@@ -45,6 +46,19 @@ void AMayhemProjectile::BeginPlay()
 			GetActorLocation(),
 			GetActorRotation(),
 			EAttachLocation::KeepWorldPosition
+		);
+	}*/
+
+	if (ProjectileEffect)
+	{
+		ProjectileEffectComponent = UNiagaraFunctionLibrary::SpawnSystemAttached(
+			ProjectileEffect,
+			Sphere,
+			FName(),
+			GetActorLocation(),
+			GetActorRotation(),
+			EAttachLocation::KeepWorldPosition,
+			true
 		);
 	}
 
@@ -55,28 +69,29 @@ void AMayhemProjectile::BeginPlay()
 	Sphere->OnComponentBeginOverlap.AddDynamic(this, &AMayhemProjectile::OnSphereOverlap);
 }
 
+void AMayhemProjectile::OnHit()
+{
+	UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
+	if (TrailingSoundComponent)
+	{
+		TrailingSoundComponent->Stop();
+		TrailingSoundComponent->DestroyComponent();
+	}
+	bHit = true;
+}
+
 //This function is primarily called for the edge case that Destroy might replicate before overlap does to clients. It's MP specific so unlikely to happen in SP
 void AMayhemProjectile::Destroyed()
 {
-	if (!bHit && !HasAuthority())
+	if (TrailingSoundComponent)
 	{
-		//TODO: Play sound and particles at location. If looping sound, stop it.
-		//UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
-		//UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
-		//LoopingSoundComponent->Stop();
-		if (ImpactParticles)
-		{
-			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, GetActorTransform());
-		}
-
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
-
-		if (TrailingSoundComponent)
-		{
-			TrailingSoundComponent->Stop();
-			TrailingSoundComponent->DestroyComponent();
-		}
+		TrailingSoundComponent->Stop();
+		TrailingSoundComponent->DestroyComponent();
 	}
+
+	if (!bHit && !HasAuthority()) OnHit();
+
 	Super::Destroyed();
 }
 
@@ -108,10 +123,9 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 	{
 		//GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("INSIDE DESTROY BLOCK"));
 		//Play hit particles at impact location
-		if (ImpactParticles)
-		{
-			UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), ImpactParticles, GetActorTransform());
-		}
+		UGameplayStatics::PlaySoundAtLocation(this, ImpactSound, GetActorLocation(), FRotator::ZeroRotator);
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, ImpactEffect, GetActorLocation());
+
 		//Apply the attached gameplay effect
 		if (UAbilitySystemComponent* TargetASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OtherActor))
 		{
@@ -152,5 +166,4 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 		bHit = true; //This is used by Destroyed when replicating to clients so that necessary effects get played regardless of what replicates first
 	}
 }
-
 

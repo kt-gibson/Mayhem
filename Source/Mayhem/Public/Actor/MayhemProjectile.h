@@ -12,7 +12,9 @@ class USphereComponent;
 class UProjectileMovementComponent;
 class UParticleSystem;
 class UParticleSystemComponent;
-class USoundBase;
+class UNiagaraSystem;
+class UNiagaraComponent;
+//class USoundBase;
 
 /*
 *	AMayhemProjectile
@@ -47,6 +49,9 @@ protected:
 	UFUNCTION()
 	void OnSphereOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
+	UFUNCTION(BlueprintCallable)
+	virtual void OnHit();
+
 	TObjectPtr<UAudioComponent> TrailingSoundComponent;
 
 private:
@@ -54,11 +59,18 @@ private:
 	TObjectPtr<USphereComponent> Sphere; //Making the assumption that all projectiles will use sphere for collision. If this changes make the class more generic so blueprints can be used to set features
 
 	//TODO: Add particle/niagara effects and sounds
+	//UPROPERTY(EditAnywhere)
+	//TObjectPtr<UParticleSystem> TracerParticles;
+	//UPROPERTY(EditAnywhere)
+	//TObjectPtr<UParticleSystem> ImpactParticles;
+	//TObjectPtr<UParticleSystemComponent> TracerParticleSystem;
+
 	UPROPERTY(EditAnywhere)
-	TObjectPtr<UParticleSystem> TracerParticles;
+	TObjectPtr<UNiagaraSystem> ImpactEffect;
+
 	UPROPERTY(EditAnywhere)
-	TObjectPtr<UParticleSystem> ImpactParticles;
-	TObjectPtr<UParticleSystemComponent> TracerParticleSystem;
+	TObjectPtr<UNiagaraSystem> ProjectileEffect;
+	TObjectPtr<UNiagaraComponent> ProjectileEffectComponent;
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<USoundBase> ImpactSound;
