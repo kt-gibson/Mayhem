@@ -55,4 +55,7 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void SaveProgress(const FName& CheckpointTag);
 
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+	void IncrementEngagedEnemyCount(int32 Amount);
+
 };

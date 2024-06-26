@@ -131,7 +131,7 @@ private:
 	UMayhemAbilitySystemComponent* GetASC();
 
 	//Music
-	//int32 EngagedEnemyCount = 0;
-	//int32 MusicIntensity = 1;
+	int32 EngagedEnemyCount = 0;
+	int32 MusicIntensity = 1;
 
 };
