@@ -26,6 +26,9 @@ protected:
 	UFUNCTION(BlueprintCallable, Category = "Beam")
 	void MultiLineBeamTrace(const FVector& CenterLocation, const FVector& ForwardVector, TArray<AActor*>& OutHitActors, int32 NumXYPoints = 4, int32 NumZPoints = 4, float DistanceFromCenter = 15.f);
 
+	UFUNCTION(BlueprintCallable, Category = "Beam")
+	void MultiBoxBeamTrace(TArray<AActor*>& OutHitActors, FVector BoxExtent = FVector(12.f, 12.f, 12.f));
+
 	//May not need capsule radius / half height. Clean up later
 	UPROPERTY(EditAnywhere)
 	float CapsuleRadius = 50.f;

@@ -4,6 +4,7 @@
 #include "AbilitySystem/Abilities/MayhemBeamSpell.h"
 #include "Kismet/GameplayStatics.h"
 #include "Interaction/EnemyInterface.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 //Historic function in case needed for reference. Clean up close to release.
 /*void UMayhemBeamSpell::MultiLineXYTrace(const FVector& CenterLocation, const FVector& ForwardVector, int32 NumPoints, float DistanceFromCenter)
@@ -135,6 +136,55 @@ void UMayhemBeamSpell::MultiLineBeamTrace(const FVector& CenterLocation, const F
 					OutHitActors.Add(HitActor);
 					//UE_LOG(LogTemp, Warning, TEXT("Hit Actor: %s"), *HitActor->GetName());
 				}
+			}
+		}
+	}
+}
+
+//This function will trace a box in a line towards center screen at the angle player is looking.
+void UMayhemBeamSpell::MultiBoxBeamTrace(TArray<AActor*>& OutHitActors, FVector BoxExtent)
+{
+	int32 SizeX;
+	int32 SizeY;
+	APlayerController* PlayerController = UGameplayStatics::GetPlayerController(this, 0); //Going to let game crash if this is null
+
+	PlayerController->GetViewportSize(SizeX, SizeY);
+	FVector2D CenterLocation(SizeX / 2, SizeY / 2);
+	FVector CenterWorldLocation;
+	FVector CenterWorldDirection;
+
+	bool bScreenToWorld = PlayerController->DeprojectScreenPositionToWorld(CenterLocation.X, CenterLocation.Y, CenterWorldLocation, CenterWorldDirection);
+
+	if (bScreenToWorld)
+	{
+		FVector Start = CenterWorldLocation;
+		FVector Target = Start + CenterWorldDirection * 5000.f;
+		TArray<AActor*> ActorsToIgnore;
+		ActorsToIgnore.Add(GetAvatarActorFromActorInfo());
+		TArray<FHitResult> OutHits;
+
+		//Do the multi box trace
+		UKismetSystemLibrary::BoxTraceMulti(this,
+			Start,
+			Target,
+			BoxExtent,
+			FRotator::ZeroRotator,
+			UEngineTypes::ConvertToTraceType(ECC_Visibility),
+			false,
+			ActorsToIgnore,
+			EDrawDebugTrace::ForDuration,
+			OutHits,
+			true);
+
+		//Loop through hits and add unique results to OutHitActors
+		for (const FHitResult& HitResult : OutHits)
+		{
+			AActor* HitActor = HitResult.GetActor();
+			//Only include actors that implement the enemy interface, meaning they are actual enemies
+			if (HitActor && HitActor->Implements<UEnemyInterface>() && !OutHitActors.Contains(HitActor))
+			{
+				OutHitActors.Add(HitActor);
+				UE_LOG(LogTemp, Warning, TEXT("Hit Actor: %s"), *HitActor->GetName());
 			}
 		}
 	}
