@@ -12,6 +12,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "MayhemGameplayTags.h"
 #include "Game/LoadScreenSaveGame.h"
+#include "Engine/OverlapResult.h"
 
 bool UMayhemAbilitySystemBPLibrary::MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD)
 {
