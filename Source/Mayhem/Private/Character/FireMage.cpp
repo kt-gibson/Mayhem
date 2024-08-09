@@ -79,9 +79,9 @@ void AFireMage::LoadProgress()
 	if (MayhemGameMode)
 	{
 		ULoadScreenSaveGame* SaveData = MayhemGameMode->RetrieveInGameSaveData();
-		if (SaveData == nullptr) return;
+		//if (SaveData == nullptr) return; // This is what's causing test levels to break. SaveData isn't captured for PIE sessions
 
-		if (SaveData->bFirstTimeLoadIn)
+		if (SaveData == nullptr || SaveData->bFirstTimeLoadIn)
 		{
 			InitializeCoreAttributes();
 			AddCharacterAbilities();
