@@ -371,3 +371,10 @@ int32 AFireMage::GetPlayerLevel_Implementation()
 	check(MayhemPlayerState);
 	return MayhemPlayerState->GetPlayerLevel();
 }
+
+void AFireMage::Die(const FVector& DeathImpulse)
+{
+	Super::Die(DeathImpulse);
+
+	OnPlayerDeathDelegate.Broadcast();
+}

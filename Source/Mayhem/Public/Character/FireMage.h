@@ -18,6 +18,7 @@ class UMetaSoundSource;
 struct FInputActionValue;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FMusicTempoChange, int32, Tempo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDeathSignature);
 
 /*
 *	AFireMage
@@ -77,9 +78,13 @@ public:
 
 	//Combat interface
 	virtual int32 GetPlayerLevel_Implementation() override;
+	virtual void Die(const FVector& DeathImpulse) override;
 
 	UPROPERTY(BlueprintAssignable)
 	FMusicTempoChange OnMusicTempoChangeDelegate;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnPlayerDeathSignature OnPlayerDeathDelegate;
 
 protected:
 	virtual void BeginPlay() override;
