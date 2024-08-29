@@ -62,6 +62,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SpellRowGlobePressed(const FGameplayTag& SlotTag, const FGameplayTag& AbilityType);
 
+	UFUNCTION(BlueprintCallable)
+	void SpellDragDropEquip(const FGameplayTag& SlotTag, const FGameplayTag& AbilityTag);
+
 	void OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot);
 
 private:

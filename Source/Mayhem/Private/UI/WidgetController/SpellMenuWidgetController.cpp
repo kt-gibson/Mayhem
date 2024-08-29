@@ -154,6 +154,11 @@ void USpellMenuWidgetController::SpellRowGlobePressed(const FGameplayTag& SlotTa
 	GetMayhemASC()->ServerEquipAbility(SelectedAbility.Ability, SlotTag); //Call the equip ability function to handle clearing current slot info and applying new ones for incoming slot choice.
 }
 
+void USpellMenuWidgetController::SpellDragDropEquip(const FGameplayTag& SlotTag, const FGameplayTag& AbilityTag)
+{
+	GetMayhemASC()->ServerEquipAbility(AbilityTag, SlotTag);
+}
+
 //This function listens for a delegate broadcast from MayhemASC and will broadcast to widgets
 void USpellMenuWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot)
 {
