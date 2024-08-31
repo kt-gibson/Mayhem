@@ -420,7 +420,8 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 			Cooldown,
 			ScaledDamage);
 			*/
-			const float AbilityLevel = MayhemAbility->GetAbilityLevel();
+			const int32 AbilityLevel = AbilitySpec->Level;
+			const int32 Damage = MayhemAbility->GetDamageAtLevel(); // Refactor GetDamageAtLevel to take an input level
 
 			OutDescription = FString::Printf(TEXT(
 				"<Small>Level: </><Level>%d</>\n"
@@ -432,7 +433,7 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 				AbilityLevel,
 				MayhemAbility->GetCost(AbilityLevel),
 				MayhemAbility->GetCooldown(AbilityLevel),
-				MayhemAbility->GetDamageAtLevel(), // Refactor GetDamageAtLevel to take an input level
+				Damage,
 				*MayhemAbility->AbilityDescription.Description);
 
 			//OutDescription = MayhemAbility->AbilityDescription.Description;
