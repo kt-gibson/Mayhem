@@ -65,6 +65,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SpellDragDropEquip(const FGameplayTag& SlotTag, const FGameplayTag& AbilityTag);
 
+	UFUNCTION(BlueprintCallable)
+	void GetAbilityDescription(const FGameplayTag& AbilityTag, FString& OutTile, FString& OutDescription/*, FString& OutNextLevelDescription*/);
+
 	void OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot);
 
 private:

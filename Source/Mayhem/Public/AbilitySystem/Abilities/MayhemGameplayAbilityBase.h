@@ -6,6 +6,18 @@
 #include "Abilities/GameplayAbility.h"
 #include "MayhemGameplayAbilityBase.generated.h"
 
+USTRUCT(BlueprintType)
+struct FAbilityDescriptionInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString Title;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FString Description;
+};
+
 /**
  * 
  */
@@ -18,6 +30,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	FGameplayTag StartupInputTag;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Ability Info")
+	FAbilityDescriptionInfo AbilityDescription;
+
 	//UPROPERTY(EditDefaultsOnly, Category = "Ability")
 	//bool bActivateAbilityOnGranted = false;
 
@@ -26,8 +41,10 @@ public:
 	static FString GetLockedDescription(int32 Level);
 	//virtual void OnAvatarSet(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec) override;
 
-protected:
 	float GetCost(float InLevel = 1.f) const;
 	float GetCooldown(float InLevel = 1.f) const;
+
+protected:
+
 
 };

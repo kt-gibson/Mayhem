@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
+#include "AbilitySystem/Abilities/MayhemDamageGameplayAbility.h"
 #include "Mayhem/MayhemLogChannels.h"
 #include "MayhemGameplayTags.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
@@ -392,6 +393,51 @@ bool UMayhemAbilitySystemComponent::AbilityHasSlot(FGameplayAbilitySpec* Spec, c
 		if (Tag.MatchesTagExact(Slot)) return true;
 	}
 	return false;
+}
+
+void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription)
+{
+	OutTitle = FString();
+	OutDescription = FString();
+	if (const FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
+	{
+		if (UMayhemDamageGameplayAbility* MayhemAbility = Cast<UMayhemDamageGameplayAbility>(AbilitySpec->Ability))
+		{
+			OutTitle = FString::Printf(TEXT("<Title>%s</>"), *MayhemAbility->AbilityDescription.Title);
+
+			/*
+					return FString::Printf(TEXT(
+			"<Title>FIRE BOLT</>\n\n"
+			"<Small>Level: </><Level>%d</>\n"
+			"<Small>Cost: </><Cost>%.1f</>\n"
+			"<Small>Cooldown: </><Cooldown>%.1f</>\n\n"
+			"<Default>Launches a bolt of fire, "
+			"exploding on impact and dealing</>"
+			"<Damage>%d</><Default> fire damage</>\n\n"
+			),
+			Level,
+			Cost,
+			Cooldown,
+			ScaledDamage);
+			*/
+			const float AbilityLevel = MayhemAbility->GetAbilityLevel();
+
+			OutDescription = FString::Printf(TEXT(
+				"<Small>Level: </><Level>%d</>\n"
+				"<Small>Cost: </><Cost>%.1f</>\n"
+				"<Small>Cooldown: </><Cooldown>%.1f</>\n"
+				"<Small>Fire Damage: </><Damage>%d</>\n"
+				"<Default>%s</>"
+				),
+				AbilityLevel,
+				MayhemAbility->GetCost(AbilityLevel),
+				MayhemAbility->GetCooldown(AbilityLevel),
+				MayhemAbility->GetDamageAtLevel(), // Refactor GetDamageAtLevel to take an input level
+				*MayhemAbility->AbilityDescription.Description);
+
+			//OutDescription = MayhemAbility->AbilityDescription.Description;
+		}
+	}
 }
 
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality

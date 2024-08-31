@@ -159,6 +159,11 @@ void USpellMenuWidgetController::SpellDragDropEquip(const FGameplayTag& SlotTag,
 	GetMayhemASC()->ServerEquipAbility(AbilityTag, SlotTag);
 }
 
+void USpellMenuWidgetController::GetAbilityDescription(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription/*, FString& OutNextLevelDescription*/)
+{
+	GetMayhemASC()->GetDescriptionByAbilityTag(AbilityTag, OutTitle, OutDescription);
+}
+
 //This function listens for a delegate broadcast from MayhemASC and will broadcast to widgets
 void USpellMenuWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot)
 {
