@@ -139,6 +139,7 @@ void UMayhemAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 		}
 
 		//Add resource if this player has the relevant passive - for now just see if it's possible to set the source resource gen
+		//Props.EffectContextHandle.GetAbility()->AbilityTags;
 		if (Props.SourceAvatarActor->Implements<UPlayerInterface>())
 		{
 			if (UMayhemAttributeSet* AS = const_cast<UMayhemAttributeSet*>(Cast<UMayhemAttributeSet>(Props.SourceASC->GetAttributeSet(this->GetClass()))))
