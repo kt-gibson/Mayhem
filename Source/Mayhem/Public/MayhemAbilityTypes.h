@@ -79,6 +79,12 @@ struct FDamageEffectParams
 	FVector RadialDamageOrigin = FVector::ZeroVector;
 
 	bool bIsBlockedhit = false;
+
+	UPROPERTY(BlueprintReadWrite)
+	FGameplayTag AbilityTag = FGameplayTag();
+
+	UPROPERTY(BlueprintReadWrite)
+	float ChaosGain = 0.f;
 };
 
 //FMayhemGameplayEffectContext - This struct inherits from GAS' FGameplayEffectContext struct and is extended to include custom information relevant to Mayhem's implementation of GAS
@@ -106,6 +112,8 @@ public:
 	float GetRadialDamageInnerRadius() const { return RadialDamageInnerRadius; }
 	float GetRadialDamageOuterRadius() const { return RadialDamageOuterRadius; }
 	FVector GetRadialDamageOrigin() const { return RadialDamageOrigin; }
+	TSharedPtr<FGameplayTag> GetAbilityTag() const { return AbilityTag; }
+	float GetChaosGain() const { return ChaosGain; }
 
 	//Setters
 	void SetIsSuccessfulDebuff(bool bInIsDebuff) { bIsSuccessfulDebuff = bInIsDebuff; }
@@ -119,6 +127,8 @@ public:
 	void SetRadialDamageInnerRadius(float InRadialDamageInnerRadius) { RadialDamageInnerRadius = InRadialDamageInnerRadius; }
 	void SetRadialDamageOuterRadius(float InRadialDamageOuterRadius) { RadialDamageOuterRadius = InRadialDamageOuterRadius; }
 	void SetRadialDamageOrigin(const FVector& InRadialDamageOrigin) { RadialDamageOrigin = InRadialDamageOrigin; }
+	void SetAbilityTag(TSharedPtr<FGameplayTag> InAbilityTag) { AbilityTag = InAbilityTag; }
+	void SetChaosGain(float InChaosGain) { ChaosGain = InChaosGain; }
 
 	virtual UScriptStruct* GetScriptStruct() const //Overridden from GameplayEffectTypes
 	{
@@ -179,6 +189,11 @@ protected:
 
 	UPROPERTY()
 	bool bIsBlockedHit = false;
+
+	TSharedPtr<FGameplayTag> AbilityTag;
+
+	UPROPERTY()
+	float ChaosGain = 0.f;
 };
 
 template<>

@@ -10,6 +10,7 @@
 #include "AbilitySystem/Data/AbilityInfo.h"
 #include "Interaction/PlayerInterface.h"
 #include "Game/LoadScreenSaveGame.h"
+#include "AbilitySystem/Data/SpellLevelUpInfo.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -142,6 +143,57 @@ void UMayhemAbilitySystemComponent::ForEachAbility(const FForEachAbility& Delega
 		if (!Delegate.ExecuteIfBound(AbilitySpec))
 		{
 			UE_LOG(LogMayhem, Error, TEXT("Failed to execute delegate in %hs"), __FUNCTION__);//%hs and __FUNCTION__ tells system to log function name we're currently in
+		}
+	}
+}
+
+void UMayhemAbilitySystemComponent::AddToSpellXP(int32 InSpellXP, const USpellLevelUpInfo* SpellLevelUpInfo)
+{
+	//FScopedAbilityListLock ActiveScopeLock(*this); 
+	TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+	const int32 PartitionedXP = InSpellXP / Abilities.Num(); //Be wary of zero division FYI
+
+	for (FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
+		{
+			const float CurrentAbilityXP = GABase->GetCurrentXP();
+			const float CurrentAbilityLevel = GABase->GetCurrentLevel();
+
+			//Using the level up info, calculate how many levels (if any) were gained and set the XP and Level on the ability itself
+			TArray<FGameplayTag> Keys;
+			SpellLevelUpInfo->SpellLevelUpInfoMap.GetKeys(Keys);
+
+			for (const FGameplayTag& AbilityTag : Keys)
+			{
+				if (GABase->AbilityTags.HasTag(AbilityTag))
+				{
+					// Matched the ability to the Spell XP struct entry. Now calculate XP and level ups
+					int32 NumLevelUps = 0;
+					int32 LevelOffset = 1;
+					int32 NextLevelXP = SpellLevelUpInfo->FindXPForLevel(AbilityTag, CurrentAbilityLevel + LevelOffset);
+					const int32 NewAbilityXP = CurrentAbilityXP + InSpellXP;
+
+					//If they didn't gain a level then this will just exit
+					//Keep checking for level ups until the ability XP no longer exceed the NextLevelXP
+					while (NewAbilityXP >= NextLevelXP)
+					{
+						NumLevelUps++;
+						LevelOffset++;
+						NextLevelXP = SpellLevelUpInfo->FindXPForLevel(AbilityTag, CurrentAbilityLevel + LevelOffset);
+					}
+
+					GABase->AddToCurrentXP(NewAbilityXP);
+
+					//Actually level up ability and assign level to GABase
+					if (NumLevelUps > 0)
+					{
+						AbilitySpec.Level += NumLevelUps;
+						MarkAbilitySpecDirty(AbilitySpec);
+						GABase->AddToCurrentLevel(NumLevelUps);
+					}
+				}
+			}
 		}
 	}
 }

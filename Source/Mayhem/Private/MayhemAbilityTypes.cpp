@@ -87,9 +87,17 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 		{
 			RepBits |= 1 << 19;
 		}
+		if (AbilityTag.IsValid())
+		{
+			RepBits |= 1 << 20;
+		}
+		if (ChaosGain > 0.f)
+		{
+			RepBits |= 1 << 21;
+		}
 	}
 
-	Ar.SerializeBits(&RepBits, 19); //Important: When adding more NetSerialize bits this must be incremented
+	Ar.SerializeBits(&RepBits, 21); //Important: When adding more NetSerialize bits this must be incremented
 
 	if (RepBits & (1 << 0))
 	{
@@ -190,6 +198,21 @@ bool FMayhemGameplayEffectContext::NetSerialize(FArchive& Ar, UPackageMap* Map, 
 	if (RepBits & (1 << 19))
 	{
 		Ar << bIsBlockedHit;
+	}
+	if (RepBits & (1 << 20))
+	{
+		if (Ar.IsLoading())
+		{
+			if (!AbilityTag.IsValid())
+			{
+				AbilityTag = TSharedPtr<FGameplayTag>(new FGameplayTag());
+			}
+		}
+		AbilityTag->NetSerialize(Ar, Map, bOutSuccess);
+	}
+	if (RepBits & (1 << 21))
+	{
+		Ar << ChaosGain;
 	}
 	if (Ar.IsLoading())
 	{

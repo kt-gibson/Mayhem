@@ -237,6 +237,13 @@ void AFireMage::AddToXP_Implementation(int32 InXP)
 	MayhemPlayerState->AddToXP(InXP);
 }
 
+void AFireMage::AddToSpellXP_Implementation(int32 InSpellXP)
+{
+	AMayhemPlayerState* MayhemPlayerState = GetPlayerState<AMayhemPlayerState>();
+	check(MayhemPlayerState);
+	MayhemPlayerState->AddToSpellXP(InSpellXP);
+}
+
 void AFireMage::LevelUp_Implementation()
 {
 

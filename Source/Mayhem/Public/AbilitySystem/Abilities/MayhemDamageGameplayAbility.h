@@ -82,4 +82,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Damage")
 	float RadialDamageOuterRadius = 0.f;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	FGameplayTag AbilityTag;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Damage")
+	float ChaosGain = 0.f;
+
 };

@@ -197,7 +197,7 @@ bool UMayhemAbilitySystemBPLibrary::IsSuccessfulDebuff(const FGameplayEffectCont
 	{
 		return MayhemEffectContext->IsSuccessfulDebuff();
 	}
-	return false;;
+	return false;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetIsSuccessfulDebuff(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, bool bInSuccessfulDebuff)
@@ -214,7 +214,7 @@ float UMayhemAbilitySystemBPLibrary::GetDebuffDamage(const FGameplayEffectContex
 	{
 		return MayhemEffectContext->GetDebuffDamage();
 	}
-	return 0.f;;
+	return 0.f;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetDebuffDamage(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InDamage)
@@ -231,7 +231,7 @@ float UMayhemAbilitySystemBPLibrary::GetDebuffDuration(const FGameplayEffectCont
 	{
 		return MayhemEffectContext->GetDebuffDuration();
 	}
-	return 0.f;;
+	return 0.f;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetDebuffDuration(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InDuration)
@@ -248,7 +248,7 @@ float UMayhemAbilitySystemBPLibrary::GetDebuffFrequency(const FGameplayEffectCon
 	{
 		return MayhemEffectContext->GetDebuffFrequency();
 	}
-	return 0.f;;
+	return 0.f;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InFrequency)
@@ -337,7 +337,7 @@ float UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(const FGameplayE
 	{
 		return MayhemEffectContext->GetRadialDamageInnerRadius();
 	}
-	return 0.f;;
+	return 0.f;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetRadialDamageInnerRadius(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InInnerRadius)
@@ -354,7 +354,7 @@ float UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(const FGameplayE
 	{
 		return MayhemEffectContext->GetRadialDamageOuterRadius();
 	}
-	return 0.f;;
+	return 0.f;
 }
 
 void UMayhemAbilitySystemBPLibrary::SetRadialDamageOuterRadius(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InOuterRadius)
@@ -379,6 +379,44 @@ void UMayhemAbilitySystemBPLibrary::SetRadialDamageOrigin(UPARAM(ref)FGameplayEf
 	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
 	{
 		MayhemEffectContext->SetRadialDamageOrigin(InOrigin);
+	}
+}
+
+FGameplayTag UMayhemAbilitySystemBPLibrary::GetAbilityTag(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		if (MayhemEffectContext->GetAbilityTag().IsValid())
+		{
+			return *MayhemEffectContext->GetAbilityTag();
+		}
+	}
+	return FGameplayTag();
+}
+
+void UMayhemAbilitySystemBPLibrary::SetAbilityTag(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, const FGameplayTag& InAbilityTag)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		const TSharedPtr<FGameplayTag> AbilityTag = MakeShared<FGameplayTag>(InAbilityTag);
+		MayhemEffectContext->SetAbilityTag(AbilityTag);
+	}
+}
+
+float UMayhemAbilitySystemBPLibrary::GetChaosGain(const FGameplayEffectContextHandle& EffectContextHandle)
+{
+	if (const FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<const FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		return MayhemEffectContext->GetChaosGain();
+	}
+	return 0.f;
+}
+
+void UMayhemAbilitySystemBPLibrary::SetChaosGain(UPARAM(ref)FGameplayEffectContextHandle& EffectContextHandle, float InChaosGain)
+{
+	if (FMayhemGameplayEffectContext* MayhemEffectContext = static_cast<FMayhemGameplayEffectContext*>(EffectContextHandle.Get()))
+	{
+		MayhemEffectContext->SetChaosGain(InChaosGain);
 	}
 }
 
@@ -440,6 +478,9 @@ FGameplayEffectContextHandle UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(co
 	SetRadialDamageOrigin(EffectContextHandle, DamageEffectParams.RadialDamageOrigin);
 
 	SetIsBlockedHit(EffectContextHandle, DamageEffectParams.bIsBlockedhit);
+
+	SetAbilityTag(EffectContextHandle, DamageEffectParams.AbilityTag);
+	SetChaosGain(EffectContextHandle, DamageEffectParams.ChaosGain);
 
 	const FGameplayEffectSpecHandle SpecHandle = DamageEffectParams.SourceAbilitySystemComponent->MakeOutgoingSpec(DamageEffectParams.DamageGameplayEffectClass, DamageEffectParams.AbilityLevel, EffectContextHandle);
 

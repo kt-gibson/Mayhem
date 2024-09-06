@@ -35,6 +35,9 @@ public:
 	void AddToXP(int32 InXP);
 
 	UFUNCTION(BlueprintNativeEvent)
+	void AddToSpellXP(int32 InSpellXP);
+
+	UFUNCTION(BlueprintNativeEvent)
 	void AddToPlayerLevel(int32 InPlayerLevel);
 
 	UFUNCTION(BlueprintNativeEvent)

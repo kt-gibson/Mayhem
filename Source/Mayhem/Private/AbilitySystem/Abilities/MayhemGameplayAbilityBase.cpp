@@ -60,3 +60,13 @@ float UMayhemGameplayAbilityBase::GetCooldown(float InLevel) const
 	}
 	return Cooldown;
 }
+
+void UMayhemGameplayAbilityBase::AddToCurrentXP(int32 InXP)
+{
+	CurrentXP += InXP;
+}
+
+void UMayhemGameplayAbilityBase::AddToCurrentLevel(int32 InLevel)
+{
+	CurrentLevel += InLevel;
+}

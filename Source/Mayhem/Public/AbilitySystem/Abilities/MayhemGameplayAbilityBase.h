@@ -44,7 +44,17 @@ public:
 	float GetCost(float InLevel = 1.f) const;
 	float GetCooldown(float InLevel = 1.f) const;
 
+	//These getters and setters are used by Mayhem ASC to calculate actual ability level ups and are merely data holders on the ability class
+	float GetCurrentXP() const { return CurrentXP; };
+	float GetCurrentLevel() const { return CurrentLevel; };
+
+	void AddToCurrentXP(int32 InXP);
+	void AddToCurrentLevel(int32 InLevel);
+
 protected:
 
+private:
+	float CurrentXP = 0.f;
+	float CurrentLevel = 1.f; // May want to have this return GetAbilityLevel() instead
 
 };

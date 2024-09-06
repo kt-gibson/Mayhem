@@ -139,7 +139,6 @@ void UMayhemAttributeSet::HandleIncomingDamage(const FEffectProperties& Props)
 		}
 
 		//Add resource if this player has the relevant passive - for now just see if it's possible to set the source resource gen
-		//Props.EffectContextHandle.GetAbility()->AbilityTags;
 		if (Props.SourceAvatarActor->Implements<UPlayerInterface>())
 		{
 			if (UMayhemAttributeSet* AS = const_cast<UMayhemAttributeSet*>(Cast<UMayhemAttributeSet>(Props.SourceASC->GetAttributeSet(this->GetClass()))))
@@ -251,12 +250,22 @@ void UMayhemAttributeSet::SendXPEvent(const FEffectProperties& Props)
 	{
 		const int32 TargetLevel = ICombatInterface::Execute_GetPlayerLevel(Props.TargetCharacter);
 		const ECharacterClass TargetClass = ICombatInterface::Execute_GetCharacterClass(Props.TargetCharacter); // GetCharacterClass is a blueprint native event - need the execute_
-		const int32 XPReward = UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(TargetClass, TargetLevel, Props.TargetCharacter);
+		int32 XPReward = UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(TargetClass, TargetLevel, Props.TargetCharacter);
+
+		//If Source Character implements the player interface then shave off a portion of XPReward (for now 20%) and send that to player interface function that will give spell xp
+		if (Props.SourceCharacter->Implements<UPlayerInterface>())
+		{
+			const int32 SpellXPReward = XPReward * 0.2f;
+			XPReward -= SpellXPReward;
+
+			//Call player interface function here
+			IPlayerInterface::Execute_AddToSpellXP(Props.SourceCharacter, SpellXPReward);
+		}
 
 		const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
 		FGameplayEventData Payload;
 		Payload.EventTag = GameplayTags.Attributes_Meta_IncomingXP;
-		Payload.EventMagnitude = XPReward;
+		Payload.EventMagnitude = XPReward; // Could create another Meta attribute for spell xp and broadcast that as well
 		UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(Props.SourceCharacter, GameplayTags.Attributes_Meta_IncomingXP, Payload);
 	}
 }

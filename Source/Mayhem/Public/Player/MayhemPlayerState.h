@@ -10,6 +10,7 @@
 class UAbilitySystemComponent;
 class UAttributeSet;
 class ULevelUpInfo;
+class USpellLevelUpInfo;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnPlayerStatChanged, int32 /*StatValue*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnLevelChanged, int32 /*StatValue*/, bool /*bLevelUp*/);
@@ -33,6 +34,8 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<ULevelUpInfo> LevelUpInfo;
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<USpellLevelUpInfo> SpellLevelUpInfo;
 
 	FOnPlayerStatChanged OnXPChangedDelegate;
 	FOnLevelChanged OnLevelChangedDelegate;
@@ -43,6 +46,7 @@ public:
 	FORCEINLINE int32 GetSpellPoints() const { return SpellPoints; }
 
 	void AddToXP(int32 InXP);
+	void AddToSpellXP(int32 InSpellXP);
 	void AddToLevel(int32 InLevel);
 	void AddToSpellPoints(int32 InPoints);
 

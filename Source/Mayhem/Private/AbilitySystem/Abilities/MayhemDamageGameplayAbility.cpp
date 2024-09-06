@@ -34,6 +34,8 @@ FDamageEffectParams UMayhemDamageGameplayAbility::MakeDamageEffectParamsFromClas
 	Params.DeathImpulseMagnitude = DeathImpulseMagnitude;
 	Params.KnockbackForceMagnitude = KnockbackForceMagnitude;
 	Params.KnockbackChance = KnockbackChance;
+	Params.AbilityTag = AbilityTag;
+	Params.ChaosGain = ChaosGain;
 
 	if (IsValid(TargetActor))
 	{

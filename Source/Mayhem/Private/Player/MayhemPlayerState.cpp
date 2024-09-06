@@ -36,6 +36,14 @@ void AMayhemPlayerState::AddToXP(int32 InXP)
 	OnXPChangedDelegate.Broadcast(XP);
 }
 
+void AMayhemPlayerState::AddToSpellXP(int32 InSpellXP)
+{
+	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent))
+	{
+		MayhemASC->AddToSpellXP(InSpellXP, SpellLevelUpInfo);
+	}
+}
+
 void AMayhemPlayerState::AddToLevel(int32 InLevel)
 {
 	Level += InLevel;

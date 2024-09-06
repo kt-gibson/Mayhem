@@ -65,6 +65,7 @@ public:
 
 	//Player interface
 	virtual void AddToXP_Implementation(int32 InXP) override;
+	virtual void AddToSpellXP_Implementation(int32 InSpellXP) override;
 	virtual void LevelUp_Implementation() override;
 	virtual int32 GetXP_Implementation() const override;
 	virtual int32 FindLevelForXP_Implementation(int32 InXP) const override;
