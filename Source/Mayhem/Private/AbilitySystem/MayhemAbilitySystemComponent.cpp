@@ -188,8 +188,10 @@ void UMayhemAbilitySystemComponent::AddToSpellXP(int32 InSpellXP, const USpellLe
 					//Actually level up ability and assign level to GABase
 					if (NumLevelUps > 0)
 					{
-						AbilitySpec.Level += NumLevelUps;
-						MarkAbilitySpecDirty(AbilitySpec);
+						//Calling MarkAbilitySpecDirty using the AbilitySpecs doesn't work for some reason (might be because I have it as a ref)
+						FGameplayAbilitySpec* SpecToMod = GetSpecFromAbilityTag(AbilityTag);
+						SpecToMod->Level += NumLevelUps;
+						MarkAbilitySpecDirty(*SpecToMod);
 						GABase->AddToCurrentLevel(NumLevelUps);
 					}
 				}
