@@ -35,4 +35,6 @@ public:
 
 	int32 FindXPForLevel(FGameplayTag KeyTag, int32 Level) const;
 
+	bool IsValidLevel(FGameplayTag KeyTag, int32 Level) const;
+
 };

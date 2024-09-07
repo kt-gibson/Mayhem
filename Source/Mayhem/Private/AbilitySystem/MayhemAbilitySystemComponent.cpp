@@ -176,8 +176,11 @@ void UMayhemAbilitySystemComponent::AddToSpellXP(int32 InSpellXP, const USpellLe
 
 					//If they didn't gain a level then this will just exit
 					//Keep checking for level ups until the ability XP no longer exceed the NextLevelXP
+					//NOTE: Need to also check if ability is actually unlocked before giving it XP!
 					while (NewAbilityXP >= NextLevelXP)
 					{
+						if (!SpellLevelUpInfo->IsValidLevel(AbilityTag, CurrentAbilityLevel + LevelOffset))
+							break;
 						NumLevelUps++;
 						LevelOffset++;
 						NextLevelXP = SpellLevelUpInfo->FindXPForLevel(AbilityTag, CurrentAbilityLevel + LevelOffset);

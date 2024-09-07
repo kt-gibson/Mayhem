@@ -9,3 +9,11 @@ int32 USpellLevelUpInfo::FindXPForLevel(FGameplayTag KeyTag, int32 Level) const
 
 	return XP;
 }
+
+bool USpellLevelUpInfo::IsValidLevel(FGameplayTag KeyTag, int32 Level) const
+{
+	FString ContextString;
+	int32 MaxLevel = SpellLevelUpInfoMap.Find(KeyTag)->XPCurveTable.Curve.GetRichCurve(ContextString)->GetLastKey().Time;
+	bool bIsValidLevel = MaxLevel >= Level;
+	return bIsValidLevel;
+}
