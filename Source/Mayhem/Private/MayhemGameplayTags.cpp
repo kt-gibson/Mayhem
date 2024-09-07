@@ -314,4 +314,21 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Cooldown_Warlord_AOE = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Cooldown.Warlord.AOE"),
 		FString("AOE cooldown tag"));
+
+	//Loot
+	GameplayTags.Loot_Spell = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Loot.Spell"),
+		FString("Tag denoting the spell loot category."));
+
+	GameplayTags.Loot_Perk = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Loot.Perk"),
+		FString("Tag denoting the perk loot category."));
+
+	GameplayTags.Loot_Effect = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Loot.Effect"),
+		FString("Tag denoting the effect loot category."));
+
+	GameplayTags.Loot_Modifier = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Loot.Modifier"),
+		FString("Tag denoting the modifier loot category."));
 }

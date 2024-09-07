@@ -127,6 +127,12 @@ public:
 
 	//Bone Pile
 
+	//Loot Tags
+	FGameplayTag Loot_Spell;
+	FGameplayTag Loot_Perk;
+	FGameplayTag Loot_Effect;
+	FGameplayTag Loot_Modifier;
+
 protected:
 
 
