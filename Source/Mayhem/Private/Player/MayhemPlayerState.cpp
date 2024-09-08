@@ -5,6 +5,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "Net/UnrealNetwork.h"
+//#include "AbilitySystem/Data/LootTable.h"
 
 AMayhemPlayerState::AMayhemPlayerState()
 {

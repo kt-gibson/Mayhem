@@ -11,6 +11,7 @@ class UAbilitySystemComponent;
 class UAttributeSet;
 class ULevelUpInfo;
 class USpellLevelUpInfo;
+class ULootTable;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnPlayerStatChanged, int32 /*StatValue*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnLevelChanged, int32 /*StatValue*/, bool /*bLevelUp*/);
@@ -34,8 +35,12 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<ULevelUpInfo> LevelUpInfo;
+
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<USpellLevelUpInfo> SpellLevelUpInfo;
+
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<ULootTable> LootTable;
 
 	FOnPlayerStatChanged OnXPChangedDelegate;
 	FOnLevelChanged OnLevelChangedDelegate;

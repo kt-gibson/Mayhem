@@ -11,6 +11,18 @@
 class UGameplayAbility;
 class UGameplayEffect;
 
+//Use this enum as an indexer of the relevant loot item. Would be based off a switch statement
+//Once a loot type is chosen it will just be a matter of picking an item out of the array
+UENUM(BlueprintType)
+enum class ELootType : uint8
+{
+	Spell,
+	Perk,
+	Effect,
+	Modifier,
+	Count //This entry is used as a quick hack to know the size of enum entries
+};
+
 /*
 	FMayhemLootTable serves as a wrapper struct that contains the following differing loot items:
 	1. Spells - These are gameplay abilities that are randomly granted. If a player doesn't have the ability they are given it. If they have the ability it upgrades their current version
@@ -38,6 +50,12 @@ struct FSpellLootTable
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayAbility> Spell;
 
+	UPROPERTY(EditDefaultsOnly)
+	FString Title;
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Description;
+
 	//TODO: Implement spell quality tiers (basically modifies damage, xp gain, w/e else I come up with)
 };
 
@@ -51,6 +69,12 @@ struct FPerkLootTable
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayAbility> Perk;
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Title;
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Description;
 
 	//TODO: Implement perk quality tiers (basically modifies damage, xp gain, w/e else I come up with)
 };
@@ -66,6 +90,12 @@ struct FEffectLootTable
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayEffect> Effect;
 
+	UPROPERTY(EditDefaultsOnly)
+	FString Title;
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Description;
+
 	//TODO: Implement effect quality tiers (basically modifies damage, xp gain, w/e else I come up with)
 };
 
@@ -80,6 +110,12 @@ struct FModifiersLootTable
 	UPROPERTY(EditDefaultsOnly)
 	float Modifier;
 
+	UPROPERTY(EditDefaultsOnly)
+	FString Title;
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Description;
+
 	//TODO: Think out what possible modifier types there might be and update this struct as needed
 };
 
@@ -89,16 +125,16 @@ struct FMayhemLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	TMap<FGameplayTag, FSpellLootTable> SpellTableMap;
+	TArray<FSpellLootTable> SpellTable;
 
 	UPROPERTY(EditDefaultsOnly)
-	TMap<FGameplayTag, FPerkLootTable> PerkTableMap;
+	TArray<FPerkLootTable> PerkTable;
 
 	UPROPERTY(EditDefaultsOnly)
-	TMap<FGameplayTag, FEffectLootTable> EffectTableMap;
+	TArray<FEffectLootTable> EffectTable;
 
 	UPROPERTY(EditDefaultsOnly)
-	TMap<FGameplayTag, FModifiersLootTable> ModifierTableMap;
+	TArray<FModifiersLootTable> ModifierTable;
 };
 
 /**
@@ -114,6 +150,15 @@ public:
 	FMayhemLootTable LootTable;
 
 	//TODO: Logic related to loot draws goes inside this class. It will only check and redraw exact duplicates. Duplicates of category will be ignored.
-	//Caller will be the player state, which is called by widget controller. 
+	//Caller will be the player state, which is called by widget controller.
+	void GetLootDraws(TArray<FSpellLootTable>& SpellLoot, TArray<FPerkLootTable>& PerkLoot, TArray<FEffectLootTable>& EffectLoot, TArray<FModifiersLootTable>& ModifierLoot);
+
+private:
+	void GetRandomLootTypes(TArray<ELootType>& LootTypes);
+	void AddRandomSpellLoot(TArray<FSpellLootTable>& SpellLoot);
+	void AddRandomPerkLoot(TArray<FPerkLootTable>& PerkLoot);
+	void AddRandomEffectLoot(TArray<FEffectLootTable>& EffectLoot);
+	void AddRandomModifierLoot(TArray<FModifiersLootTable>& ModifierLoot);
+	int32 GetRandomLootIndex(int32 NumItems) const;
 
 };
