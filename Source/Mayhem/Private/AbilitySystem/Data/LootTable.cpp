@@ -3,7 +3,7 @@
 
 #include "AbilitySystem/Data/LootTable.h"
 
-void ULootTable::GetLootDraws(TArray<FSpellLootTable>& SpellLoot, TArray<FPerkLootTable>& PerkLoot, TArray<FEffectLootTable>& EffectLoot, TArray<FModifiersLootTable>& ModifierLoot)
+void ULootTable::GetLootDraws(FMayhemLootTable& LootDraw)
 {
     TArray<ELootType> LootTypes;
     GetRandomLootTypes(LootTypes);
@@ -14,16 +14,16 @@ void ULootTable::GetLootDraws(TArray<FSpellLootTable>& SpellLoot, TArray<FPerkLo
         switch (LootTypes[i])
         {
             case ELootType::Spell:
-                AddRandomSpellLoot(SpellLoot);
+                AddRandomSpellLoot(LootDraw.SpellTable);
                 break;
             case ELootType::Perk:
-                AddRandomPerkLoot(PerkLoot);
+                AddRandomPerkLoot(LootDraw.PerkTable);
                 break;
             case ELootType::Effect:
-                AddRandomEffectLoot(EffectLoot);
+                AddRandomEffectLoot(LootDraw.EffectTable);
                 break;
             case ELootType::Modifier:
-                AddRandomModifierLoot(ModifierLoot);
+                AddRandomModifierLoot(LootDraw.ModifierTable);
                 break;
         }
     }

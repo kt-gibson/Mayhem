@@ -151,7 +151,8 @@ public:
 
 	//TODO: Logic related to loot draws goes inside this class. It will only check and redraw exact duplicates. Duplicates of category will be ignored.
 	//Caller will be the player state, which is called by widget controller.
-	void GetLootDraws(TArray<FSpellLootTable>& SpellLoot, TArray<FPerkLootTable>& PerkLoot, TArray<FEffectLootTable>& EffectLoot, TArray<FModifiersLootTable>& ModifierLoot);
+	//Change this function to just take in an FMayhemLootTable param
+	void GetLootDraws(FMayhemLootTable& LootDraw);
 
 private:
 	void GetRandomLootTypes(TArray<ELootType>& LootTypes);
