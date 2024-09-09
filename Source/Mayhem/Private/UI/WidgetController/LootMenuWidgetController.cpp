@@ -2,4 +2,67 @@
 
 
 #include "UI/WidgetController/LootMenuWidgetController.h"
+#include "Player/MayhemPlayerState.h"
 
+//This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
+void ULootMenuWidgetController::GetRandomLootDraw()
+{
+	//1. Clear out the member struct that contains all the loot information on each draw request.
+	LocalLootTable = FMayhemLootTable{}; //Consider just emptying out arrays
+
+	//2. Perform the loot draws and populate this loot table.
+	GetMayhemPS()->LootTable->GetLootDraws(LocalLootTable);
+
+	//3. Handle delegate broadcasts for Spells, Perks, Effects, and Modifiers, if applicable.
+	if (LocalLootTable.SpellTable.Num() > 0)
+	{
+		BroadcastSpellLoot();
+	}
+
+	if (LocalLootTable.PerkTable.Num() > 0)
+	{
+		BroadcastPerkLoot();
+	}
+
+	if (LocalLootTable.EffectTable.Num() > 0)
+	{
+		BroadcastEffectLoot();
+	}
+
+	if (LocalLootTable.ModifierTable.Num() > 0)
+	{
+		BroadcastModifierLoot();
+	}
+}
+
+void ULootMenuWidgetController::BroadcastSpellLoot()
+{
+	for (int32 i = 0; i < LocalLootTable.SpellTable.Num(); i++)
+	{
+		LootItemDelegate.Broadcast(LocalLootTable.SpellTable[i].LootTypeTag, LocalLootTable.SpellTable[i].SpellTag, LocalLootTable.SpellTable[i].Title, LocalLootTable.SpellTable[i].Description);
+	}
+}
+
+void ULootMenuWidgetController::BroadcastPerkLoot()
+{
+	for (int32 i = 0; i < LocalLootTable.PerkTable.Num(); i++)
+	{
+		LootItemDelegate.Broadcast(LocalLootTable.PerkTable[i].LootTypeTag, LocalLootTable.PerkTable[i].PerkTag, LocalLootTable.PerkTable[i].Title, LocalLootTable.PerkTable[i].Description);
+	}
+}
+
+void ULootMenuWidgetController::BroadcastEffectLoot()
+{
+	for (int32 i = 0; i < LocalLootTable.EffectTable.Num(); i++)
+	{
+		LootItemDelegate.Broadcast(LocalLootTable.EffectTable[i].LootTypeTag, LocalLootTable.EffectTable[i].EffectTag, LocalLootTable.EffectTable[i].Title, LocalLootTable.EffectTable[i].Description);
+	}
+}
+
+void ULootMenuWidgetController::BroadcastModifierLoot()
+{
+	for (int32 i = 0; i < LocalLootTable.ModifierTable.Num(); i++)
+	{
+		LootItemDelegate.Broadcast(LocalLootTable.ModifierTable[i].LootTypeTag, LocalLootTable.ModifierTable[i].ModifierTag, LocalLootTable.ModifierTable[i].Title, LocalLootTable.ModifierTable[i].Description);
+	}
+}

@@ -7,9 +7,10 @@ void ULootTable::GetLootDraws(FMayhemLootTable& LootDraw)
 {
     TArray<ELootType> LootTypes;
     GetRandomLootTypes(LootTypes);
+    AddRandomSpellLoot(LootDraw.SpellTable); //Note: remove this when block below is un-commented
 
     //Now that the loot categories have been drawn, iterate through them and populate the relevant loot arrays.
-    for (int32 i = 0; i < LootTypes.Num(); i++)
+    /*for (int32 i = 0; i < LootTypes.Num(); i++)
     {
         switch (LootTypes[i])
         {
@@ -26,7 +27,7 @@ void ULootTable::GetLootDraws(FMayhemLootTable& LootDraw)
                 AddRandomModifierLoot(LootDraw.ModifierTable);
                 break;
         }
-    }
+    }*/
 }
 
 //This function generates an array of enums for use in picking what loot to distribute
@@ -35,7 +36,7 @@ void ULootTable::GetRandomLootTypes(TArray<ELootType>& LootTypes)
     int32 NumLootTypes = static_cast<int32>(ELootType::Count);
     for (int32 i = 0; i < 3; i++) //Currently hard coding 3 loot draws
     {
-        ELootType Loot = static_cast<ELootType>(FMath::RandRange(0, NumLootTypes));
+        ELootType Loot = static_cast<ELootType>(FMath::RandRange(0, NumLootTypes - 1));
         LootTypes.Add(Loot);
     }
 }
@@ -70,5 +71,5 @@ void ULootTable::AddRandomModifierLoot(TArray<FModifiersLootTable>& ModifierLoot
 
 int32 ULootTable::GetRandomLootIndex(int32 NumItems) const
 {
-    return FMath::RandRange(0, NumItems);
+    return FMath::RandRange(0, NumItems - 1);
 }

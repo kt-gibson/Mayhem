@@ -6,6 +6,7 @@
 #include "Engine/DataAsset.h"
 #include "ScalableFloat.h"
 #include "GameplayTagContainer.h"
+#include "MayhemGameplayTags.h"
 #include "LootTable.generated.h"
 
 class UGameplayAbility;
@@ -45,7 +46,10 @@ struct FSpellLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag SpellTag;
+	FGameplayTag LootTypeTag = FMayhemGameplayTags::Get().Loot_Spell;
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag SpellTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayAbility> Spell;
@@ -65,7 +69,10 @@ struct FPerkLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag PerkTag;
+	FGameplayTag LootTypeTag = FMayhemGameplayTags::Get().Loot_Perk;
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag PerkTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayAbility> Perk;
@@ -85,7 +92,10 @@ struct FEffectLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag EffectTag;
+	FGameplayTag LootTypeTag = FMayhemGameplayTags::Get().Loot_Effect;
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag EffectTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayEffect> Effect;
@@ -105,10 +115,13 @@ struct FModifiersLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag ModifierTag;
+	FGameplayTag LootTypeTag = FMayhemGameplayTags::Get().Loot_Modifier;
 
 	UPROPERTY(EditDefaultsOnly)
-	float Modifier;
+	FGameplayTag ModifierTag = FGameplayTag();
+
+	UPROPERTY(EditDefaultsOnly)
+	float Modifier = 0.f;
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title;
@@ -125,16 +138,16 @@ struct FMayhemLootTable
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FSpellLootTable> SpellTable;
+	TArray<FSpellLootTable> SpellTable = TArray<FSpellLootTable>();
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FPerkLootTable> PerkTable;
+	TArray<FPerkLootTable> PerkTable = TArray<FPerkLootTable>();
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FEffectLootTable> EffectTable;
+	TArray<FEffectLootTable> EffectTable = TArray<FEffectLootTable>();
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FModifiersLootTable> ModifierTable;
+	TArray<FModifiersLootTable> ModifierTable = TArray<FModifiersLootTable>();
 };
 
 /**

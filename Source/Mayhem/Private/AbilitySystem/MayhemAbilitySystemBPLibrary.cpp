@@ -70,6 +70,18 @@ USpellMenuWidgetController* UMayhemAbilitySystemBPLibrary::GetSpellMenuWidgetCon
 	return nullptr;
 }
 
+ULootMenuWidgetController* UMayhemAbilitySystemBPLibrary::GetLootMenuWidgetController(const UObject* WorldContextObject)
+{
+	FWidgetControllerParams WCParams;
+	AMayhemHUD* MayhemHUD = nullptr;
+	if (MakeWidgetControllerParams(WorldContextObject, WCParams, MayhemHUD))
+	{
+		return MayhemHUD->GetLootMenuWidgetController(WCParams);
+	}
+
+	return nullptr;
+}
+
 //This function will initialize default attributes (health, etc) to an actor
 void UMayhemAbilitySystemBPLibrary::InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC)
 {
