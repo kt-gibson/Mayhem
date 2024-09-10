@@ -308,7 +308,7 @@ void UMayhemAbilitySystemComponent::UpdateAbilityStatuses(int32 Level)
 			AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Eligible); //Give the new ability an eligible status so player can purchase it (even though it's given, they can't use it)
 			GiveAbility(AbilitySpec);
 			MarkAbilitySpecDirty(AbilitySpec); //IMPORTANT: This FORCES replication of the ability spec
-			ClientUpdateAbilityStatus(Info.AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Eligible, 1);
+			ClientUpdateAbilityStatus(Info.AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Eligible, 1); //2024-09-10 - This likely needs refactoring after stripping down spell widget controller
 		}
 	}
 }
@@ -351,7 +351,7 @@ void UMayhemAbilitySystemComponent::ServerSpendSpellPoint_Implementation(const F
 			//No status changed needed. Must update it's ability level instead.
 			AbilitySpec->Level += 1; //This increases the level without ending the current ability instance
 		}
-		ClientUpdateAbilityStatus(AbilityTag, Status, AbilitySpec->Level); //Broadcast ability change
+		ClientUpdateAbilityStatus(AbilityTag, Status, AbilitySpec->Level); //Broadcast ability change //2024-09-10 - This likely needs refactoring after stripping down spell widget controller
 		MarkAbilitySpecDirty(*AbilitySpec); //Force replication
 	}
 }
@@ -496,6 +496,18 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 			//OutDescription = MayhemAbility->AbilityDescription.Description;
 		}
 	}
+}
+
+void UMayhemAbilitySystemComponent::GrantNewAbility(TSubclassOf<UGameplayAbility> AbilityToGive, const FGameplayTag& AbilityTag, float Level)
+{
+	//1. Grant the ability
+	FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(AbilityToGive, Level);
+	AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Unlocked);
+	GiveAbility(AbilitySpec);
+	MarkAbilitySpecDirty(AbilitySpec);
+	ClientUpdateAbilityStatus(AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Unlocked, Level);
+
+	//2. Broadcast the new ability information to relevant widgets
 }
 
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality

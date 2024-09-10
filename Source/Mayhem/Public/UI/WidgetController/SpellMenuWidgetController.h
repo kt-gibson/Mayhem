@@ -16,7 +16,7 @@ struct FSelectedAbility //Used to track an ability selected in UI and its status
 {
 	FGameplayTag Ability = FGameplayTag();
 	FGameplayTag Status = FGameplayTag();
-};
+};//remove
 
 /**
  *	USpellMenuWidgetController
@@ -36,32 +36,32 @@ public:
 	FOnPlayerStatChangedSignature SpellPointsChanged;
 
 	UPROPERTY(BlueprintAssignable)
-	FSpellGlobeSelectedSignature SpellGlobeSelectedDelegate;
+	FSpellGlobeSelectedSignature SpellGlobeSelectedDelegate;//remove
 
 	UPROPERTY(BlueprintAssignable)
-	FWaitForEquipSelectionSignature WaitForEquipDelegate;
+	FWaitForEquipSelectionSignature WaitForEquipDelegate;//remove
 
 	UPROPERTY(BlueprintAssignable)
-	FWaitForEquipSelectionSignature StopWaitingForEquipDelegate;
+	FWaitForEquipSelectionSignature StopWaitingForEquipDelegate;//remove
 
 	UPROPERTY(BlueprintAssignable)
 	FSpellGlobeReassignedSignature SpellGlobeReassignedDelegate;
 
-	UFUNCTION(BlueprintCallable)
-	void SpellGlobeSelected(const FGameplayTag& AbilityTag);
+	/*UFUNCTION(BlueprintCallable)
+	void SpellGlobeSelected(const FGameplayTag& AbilityTag);//remove
 
 	UFUNCTION(BlueprintCallable)
-	void SpendPointButtonPressed();
+	void SpendPointButtonPressed();//remove
 
 	UFUNCTION(BlueprintCallable)
-	void GlobeDeselect();
+	void GlobeDeselect();//remove
 
 	UFUNCTION(BlueprintCallable)
-	void EquipButtonPressed();
-
+	void EquipButtonPressed();//remove
+	
 	UFUNCTION(BlueprintCallable)
-	void SpellRowGlobePressed(const FGameplayTag& SlotTag, const FGameplayTag& AbilityType);
-
+	void SpellRowGlobePressed(const FGameplayTag& SlotTag, const FGameplayTag& AbilityType);//remove
+	*/
 	UFUNCTION(BlueprintCallable)
 	void SpellDragDropEquip(const FGameplayTag& SlotTag, const FGameplayTag& AbilityTag);
 
@@ -71,10 +71,10 @@ public:
 	void OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot);
 
 private:
-	static void ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton, bool bIsPassive = false);
+	//static void ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton, bool bIsPassive = false);
 	FSelectedAbility SelectedAbility = { FMayhemGameplayTags::Get().Abilities_None, FMayhemGameplayTags::Get().Abilities_Status_Locked };
 	int32 CurrentSpellPoints = 0;
-	bool bWaitingForEquipSelection = false;
-	FGameplayTag SelectedSlot;
+	//bool bWaitingForEquipSelection = false;
+	//FGameplayTag SelectedSlot;
 
 };

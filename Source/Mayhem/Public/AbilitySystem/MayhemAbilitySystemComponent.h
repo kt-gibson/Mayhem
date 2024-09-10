@@ -75,6 +75,7 @@ public:
 	static bool AbilityHasSlot(FGameplayAbilitySpec* Spec, const FGameplayTag& Slot);
 
 	void GetDescriptionByAbilityTag(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription);
+	void GrantNewAbility(TSubclassOf<UGameplayAbility> AbilityToGive, const FGameplayTag& AbilityTag, float Level = 1.f);
 	
 protected:
 	void EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle);

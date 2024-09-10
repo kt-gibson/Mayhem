@@ -3,6 +3,7 @@
 
 #include "UI/WidgetController/LootMenuWidgetController.h"
 #include "Player/MayhemPlayerState.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "MayhemGameplayTags.h"
 
 //This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
@@ -101,7 +102,15 @@ void ULootMenuWidgetController::HandleSpellLootSelection(const FGameplayTag& Loo
 	{
 		if (LocalLootTable.SpellTable[i].SpellTag.MatchesTagExact(LootTag))
 		{
-			//Found the item, grant the ability and break
+			//Found the item, grant the ability and exit
+			/*
+				General logic for giving an ability:
+				1. Use give ability to actually grant the ability
+				2. Give it the unlocked tag
+				3. broadcast this to the relevant widgets in spell menu - basically find the next Status_None tagged spell widget and update that one to now hold the spell
+			*/
+			GetMayhemASC()->GrantNewAbility(LocalLootTable.SpellTable[i].Spell, LocalLootTable.SpellTable[i].SpellTag); //TODO: Grant different bonuses if player already has this spell
+			return;
 		}
 	}
 }

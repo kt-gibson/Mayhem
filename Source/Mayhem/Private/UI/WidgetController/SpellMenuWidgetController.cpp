@@ -14,10 +14,11 @@ void USpellMenuWidgetController::BroadcastInitialValues()
 void USpellMenuWidgetController::BindCallbacksToDependencies()
 {
 	//Bind to ASC AbilityStatusChangedDelegate and broadcast any ability changes to the spell menu UI
+	//REFACTOR: Most of this can likely go. Just need to either have a tag as available or none. New concept is you either have an ability or you don't
 	GetMayhemASC()->AbilityStatusChangedDelegate.AddLambda([this](const FGameplayTag& AbilityTag, const FGameplayTag& StatusTag, int32 NewLevel)
 		{
 			//If the ability in question is currently selected get the button bool logic and broadcast to BP
-			if (SelectedAbility.Ability.MatchesTagExact(AbilityTag))
+			/*if (SelectedAbility.Ability.MatchesTagExact(AbilityTag))
 			{
 				SelectedAbility.Status = StatusTag;
 
@@ -25,12 +26,12 @@ void USpellMenuWidgetController::BindCallbacksToDependencies()
 				bool bEnableEquip = false;
 				const FGameplayAbilitySpec* AbilitySpec = GetMayhemASC()->GetSpecFromAbilityTag(SelectedAbility.Ability);
 				bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
-				ShouldEnableButtons(StatusTag, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
+				//ShouldEnableButtons(StatusTag, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
 				FString Description;
 				FString NextLevelDescription;
 				GetMayhemASC()->GetDescriptionsByAbilityTag(AbilityTag, Description, NextLevelDescription);
 				SpellGlobeSelectedDelegate.Broadcast(bEnableSpendPoints, bEnableEquip, Description, NextLevelDescription);
-			}
+			}*/
 
 			if (AbilityInfo)
 			{
@@ -49,20 +50,22 @@ void USpellMenuWidgetController::BindCallbacksToDependencies()
 			CurrentSpellPoints = SpellPoints;
 
 			//If spell points changed, rebroadcast button logic to BP
-			bool bEnableSpendPoints = false;
-			bool bEnableEquip = false;
-			const FGameplayAbilitySpec* AbilitySpec = GetMayhemASC()->GetSpecFromAbilityTag(SelectedAbility.Ability);
-			bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
-			ShouldEnableButtons(SelectedAbility.Status, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
-			FString Description;
-			FString NextLevelDescription;
-			GetMayhemASC()->GetDescriptionsByAbilityTag(SelectedAbility.Ability, Description, NextLevelDescription);
-			SpellGlobeSelectedDelegate.Broadcast(bEnableSpendPoints, bEnableEquip, Description, NextLevelDescription);
+			//REFACTOR: Everything below can likely go
+			//bool bEnableSpendPoints = false;
+			//bool bEnableEquip = false;
+			//const FGameplayAbilitySpec* AbilitySpec = GetMayhemASC()->GetSpecFromAbilityTag(SelectedAbility.Ability);
+			//bool bIsPassive = AbilitySpec == nullptr ? false : GetMayhemASC()->IsPassiveAbility(*AbilitySpec);
+			//ShouldEnableButtons(SelectedAbility.Status, CurrentSpellPoints, bEnableSpendPoints, bEnableEquip, bIsPassive);
+			//FString Description;
+			//FString NextLevelDescription;
+			//GetMayhemASC()->GetDescriptionsByAbilityTag(SelectedAbility.Ability, Description, NextLevelDescription);
+			//SpellGlobeSelectedDelegate.Broadcast(bEnableSpendPoints, bEnableEquip, Description, NextLevelDescription);
 		}
 	);
 }
 
-void USpellMenuWidgetController::SpellGlobeSelected(const FGameplayTag& AbilityTag)
+//REFACTOR: Likely no longer need this function as selecting spells is now gone
+/*void USpellMenuWidgetController::SpellGlobeSelected(const FGameplayTag& AbilityTag)
 {
 	//If another globe is selected broadcast the delegate to stop
 	if (bWaitingForEquipSelection)
@@ -107,6 +110,7 @@ void USpellMenuWidgetController::SpellGlobeSelected(const FGameplayTag& AbilityT
 	SpellGlobeSelectedDelegate.Broadcast(bEnableSpendPoints, bEnableEquip, Description, NextLevelDescription);
 }
 
+//REFACTOR: Can likely go as spells now level up on their own
 void USpellMenuWidgetController::SpendPointButtonPressed()
 {
 	if (GetMayhemASC())
@@ -116,6 +120,7 @@ void USpellMenuWidgetController::SpendPointButtonPressed()
 }
 
 //This function will tell the widget to remove the select animation
+//REFACTOR: Everything below can likely go
 void USpellMenuWidgetController::GlobeDeselect()
 {
 	if (bWaitingForEquipSelection)
@@ -132,6 +137,7 @@ void USpellMenuWidgetController::GlobeDeselect()
 }
 
 //This function will tell the widget to display the relevant equip animation
+//REFACTOR: Everything below can likely go because equip is now click and drag
 void USpellMenuWidgetController::EquipButtonPressed()
 {
 	const FGameplayTag AbilityType = AbilityInfo->FindAbilityInfoForTag(SelectedAbility.Ability).AbilityType;
@@ -145,6 +151,7 @@ void USpellMenuWidgetController::EquipButtonPressed()
 	}
 }
 
+//REFACTOR: Everything below can likely go
 void USpellMenuWidgetController::SpellRowGlobePressed(const FGameplayTag& SlotTag, const FGameplayTag& AbilityType)
 {
 	if (!bWaitingForEquipSelection) return;
@@ -152,7 +159,7 @@ void USpellMenuWidgetController::SpellRowGlobePressed(const FGameplayTag& SlotTa
 	const FGameplayTag& SelectedAbilityType = AbilityInfo->FindAbilityInfoForTag(SelectedAbility.Ability).AbilityType;
 
 	GetMayhemASC()->ServerEquipAbility(SelectedAbility.Ability, SlotTag); //Call the equip ability function to handle clearing current slot info and applying new ones for incoming slot choice.
-}
+}*/
 
 void USpellMenuWidgetController::SpellDragDropEquip(const FGameplayTag& SlotTag, const FGameplayTag& AbilityTag)
 {
@@ -165,9 +172,10 @@ void USpellMenuWidgetController::GetAbilityDescription(const FGameplayTag& Abili
 }
 
 //This function listens for a delegate broadcast from MayhemASC and will broadcast to widgets
+//REFACTOR: Review how tags are removed and assigned. Only need Unlocked / available and None. Eligible status is now irrelevant
 void USpellMenuWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTag, const FGameplayTag& Status, const FGameplayTag& Slot, const FGameplayTag& PreviousSlot)
 {
-	bWaitingForEquipSelection = false;
+	//bWaitingForEquipSelection = false; //remove
 
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 
@@ -184,14 +192,15 @@ void USpellMenuWidgetController::OnAbilityEquipped(const FGameplayTag& AbilityTa
 	Info.InputTag = Slot;
 	//Broadcast info for the new slot
 	AbilityInfoDelegate.Broadcast(Info);
-
-	StopWaitingForEquipDelegate.Broadcast(AbilityInfo->FindAbilityInfoForTag(AbilityTag).AbilityType); //Stop playing animations if they're playing
-	SpellGlobeReassignedDelegate.Broadcast(AbilityTag);
-	GlobeDeselect(); //Clear descriptions and disable buttons
+	 
+	StopWaitingForEquipDelegate.Broadcast(AbilityInfo->FindAbilityInfoForTag(AbilityTag).AbilityType); //Stop playing animations if they're playing //remove
+	SpellGlobeReassignedDelegate.Broadcast(AbilityTag); //remove - don't think is actually assigned a listener? Test this one out
+	//GlobeDeselect(); //Clear descriptions and disable buttons //remove
 }
 
 //Currently hacked in bIsPassive to check. This requires callers to get the Spec and use IsPassiveAbility on the ASC to provide this variable. Consider refactoring to have only one call for Spec done inside this function
-void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton, bool bIsPassive)
+//REFACTOR: Everything below can likely go
+/*void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& AbilityStatus, int32 SpellPoints, bool& bShouldEnableSpellPointsButton, bool& bShouldEnableEquipButton, bool bIsPassive)
 {
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 
@@ -222,4 +231,4 @@ void USpellMenuWidgetController::ShouldEnableButtons(const FGameplayTag& Ability
 			bShouldEnableSpellPointsButton = true;
 		}
 	}
-}
+}*/

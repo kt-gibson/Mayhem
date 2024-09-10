@@ -225,6 +225,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Status.Locked"),
 		FString("Locked status"));
 
+	GameplayTags.Abilities_Status_None = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Status.None"),
+		FString("None status"));
+
 	GameplayTags.Abilities_Status_Unlocked = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Status.Unlocked"),
 		FString("Unlocked status"));

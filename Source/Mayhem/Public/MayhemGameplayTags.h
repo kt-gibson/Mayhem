@@ -74,8 +74,9 @@ public:
 
 	FGameplayTag Abilities_Status_Locked;
 	FGameplayTag Abilities_Status_Eligible;
+	FGameplayTag Abilities_Status_None;
 	FGameplayTag Abilities_Status_Unlocked;
-	FGameplayTag Abilities_Status_Equipped;
+	FGameplayTag Abilities_Status_Equipped; //For new spell menu should need: NONE, UNLOCKED, EQUIPPED
 
 	FGameplayTag Abilities_Type_Offensive;
 	FGameplayTag Abilities_Type_Passive;
