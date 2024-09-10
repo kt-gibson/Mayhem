@@ -23,6 +23,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void GetRandomLootDraw();
 
+	UFUNCTION(BlueprintCallable)
+	void HandleLootSelection(const FGameplayTag& LootTypeTag, const FGameplayTag& ItemTypeTag);
+
 	UPROPERTY(BlueprintAssignable)
 	FLootItemSignature LootItemDelegate;
 
@@ -33,5 +36,10 @@ private:
 	void BroadcastPerkLoot();
 	void BroadcastEffectLoot();
 	void BroadcastModifierLoot();
+
+	void HandleSpellLootSelection(const FGameplayTag& LootTag);
+	void HandlePerkLootSelection(const FGameplayTag& LootTag);
+	void HandleEffectLootSelection(const FGameplayTag& LootTag);
+	void HandleModifierLootSelection(const FGameplayTag& LootTag);
 
 };

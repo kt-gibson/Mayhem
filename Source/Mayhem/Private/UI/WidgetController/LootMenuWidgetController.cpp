@@ -3,6 +3,7 @@
 
 #include "UI/WidgetController/LootMenuWidgetController.h"
 #include "Player/MayhemPlayerState.h"
+#include "MayhemGameplayTags.h"
 
 //This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
 void ULootMenuWidgetController::GetRandomLootDraw()
@@ -32,6 +33,32 @@ void ULootMenuWidgetController::GetRandomLootDraw()
 	if (LocalLootTable.ModifierTable.Num() > 0)
 	{
 		BroadcastModifierLoot();
+	}
+}
+
+void ULootMenuWidgetController::HandleLootSelection(const FGameplayTag& LootTypeTag, const FGameplayTag& ItemTypeTag)
+{
+	//Determine the loot category and call the relevant function to handle processing
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+
+	if (LootTypeTag.MatchesTagExact(GameplayTags.Loot_Spell))
+	{
+		HandleSpellLootSelection(ItemTypeTag);
+	}
+
+	if (LootTypeTag.MatchesTagExact(GameplayTags.Loot_Perk))
+	{
+		HandlePerkLootSelection(ItemTypeTag);
+	}
+
+	if (LootTypeTag.MatchesTagExact(GameplayTags.Loot_Effect))
+	{
+		HandleEffectLootSelection(ItemTypeTag);
+	}
+
+	if (LootTypeTag.MatchesTagExact(GameplayTags.Loot_Modifier))
+	{
+		HandleModifierLootSelection(ItemTypeTag);
 	}
 }
 
@@ -65,4 +92,31 @@ void ULootMenuWidgetController::BroadcastModifierLoot()
 	{
 		LootItemDelegate.Broadcast(LocalLootTable.ModifierTable[i].LootTypeTag, LocalLootTable.ModifierTable[i].ModifierTag, LocalLootTable.ModifierTable[i].Title, LocalLootTable.ModifierTable[i].Description);
 	}
+}
+
+void ULootMenuWidgetController::HandleSpellLootSelection(const FGameplayTag& LootTag)
+{
+	//Find the spell by tag and grant it to the player (or level it up in some way - do this later)
+	for (int32 i = 0; i < LocalLootTable.SpellTable.Num(); i++)
+	{
+		if (LocalLootTable.SpellTable[i].SpellTag.MatchesTagExact(LootTag))
+		{
+			//Found the item, grant the ability and break
+		}
+	}
+}
+
+void ULootMenuWidgetController::HandlePerkLootSelection(const FGameplayTag& LootTag)
+{
+	//Find the perk by tag and grant it to the player (or level it up in some way - do this later)
+}
+
+void ULootMenuWidgetController::HandleEffectLootSelection(const FGameplayTag& LootTag)
+{
+	//Find the effect by tag and grant it to the player
+}
+
+void ULootMenuWidgetController::HandleModifierLootSelection(const FGameplayTag& LootTag)
+{
+	//Find the modifier by tag and apply it to relevant assets
 }
