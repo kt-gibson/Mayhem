@@ -123,6 +123,32 @@ void ULootMenuWidgetController::HandlePerkLootSelection(const FGameplayTag& Loot
 void ULootMenuWidgetController::HandleEffectLootSelection(const FGameplayTag& LootTag)
 {
 	//Find the effect by tag and grant it to the player
+	/*
+		Loot options:
+		1. Increase max health
+		2. Increase max chaos
+		3. Grant XP - this might not be from effect and can be handled differently
+		4. Increase resistances
+		5. Increase crit chance
+		6. Increase crit damage
+		7. Increase spell penetration
+
+		Note - all of these should have rarity tiers with modifier ranges:
+		Example: Health
+		---------------
+
+		Basic - Grant 3 - 5 max HP
+		Rare - Grant 5 - 10 max HP
+		Legendary - Grant 10 - 20 max HP
+
+		How to handle the ranges? Set up a curve table for each tier and randomly draw a level from the curve?
+		eg. Basic has 3 keys, with values 3,4,5 and we draw one random key from the set
+		Would this mean I need three gameplay effects per tier?
+		- Could be some advantage to that. Would make each tier data driven
+		- Might be able to use a composite curve table to contain these. Would mean I have three curve tables in the composite
+		and I would just do a random index draw to get the tier
+		NOTE: Need to have some visualization (White = basic, Gold = rare, Purple/Orange = Legendary)
+	*/
 }
 
 void ULootMenuWidgetController::HandleModifierLootSelection(const FGameplayTag& LootTag)

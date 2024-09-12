@@ -277,10 +277,11 @@ void AFireMage::AddToPlayerLevel_Implementation(int32 InPlayerLevel)
 	MayhemPlayerState->AddToLevel(InPlayerLevel);
 
 	//Add any new abilities that are met by new level
-	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(GetAbilitySystemComponent()))
+	//TODO: This is now deprecated with how abilities are granted. UpdateAbilityStatuses should be removed fully
+	/*if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(GetAbilitySystemComponent()))
 	{
 		MayhemASC->UpdateAbilityStatuses(MayhemPlayerState->GetPlayerLevel());
-	}
+	}*/
 }
 
 void AFireMage::AddToSpellPoints_Implementation(int32 InSpellPoints)
