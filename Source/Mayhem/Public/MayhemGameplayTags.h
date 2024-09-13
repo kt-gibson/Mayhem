@@ -64,6 +64,7 @@ public:
 	FGameplayTag Debuff_Duration;
 	FGameplayTag Debuff_Frequency;
 
+	//Abilities
 	FGameplayTag Abilities_None;
 
 	FGameplayTag Abilities_Attack;
@@ -90,15 +91,18 @@ public:
 	FGameplayTag Abilities_Fire_Fireblast;
 	FGameplayTag Abilities_Fire_PlasmaBeam;
 
+	//Cooldowns
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator
 	FGameplayTag Cooldown_Fire_Fireblast;
 	FGameplayTag Cooldown_Fire_Meteor;
 	FGameplayTag Cooldown_Dash;
 
+	//Sockets
 	FGameplayTag CombatSocket_Weapon;
 	FGameplayTag CombatSocket_RightHand;
 	FGameplayTag CombatSocket_LeftHand;
 
+	//Montages
 	FGameplayTag Montage_Attack_1;
 	FGameplayTag Montage_Attack_2;
 	FGameplayTag Montage_Attack_3;

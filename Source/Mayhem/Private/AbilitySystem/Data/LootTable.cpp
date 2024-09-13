@@ -8,6 +8,7 @@ void ULootTable::GetLootDraws(FMayhemLootTable& LootDraw)
     TArray<ELootType> LootTypes;
     GetRandomLootTypes(LootTypes);
     AddRandomSpellLoot(LootDraw.SpellTable); //Note: remove this when block below is un-commented
+    AddRandomEffectLoot(LootDraw.EffectTable);
 
     //Now that the loot categories have been drawn, iterate through them and populate the relevant loot arrays.
     /*for (int32 i = 0; i < LootTypes.Num(); i++)

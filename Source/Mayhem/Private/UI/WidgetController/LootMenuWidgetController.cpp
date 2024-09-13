@@ -5,12 +5,15 @@
 #include "Player/MayhemPlayerState.h"
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "MayhemGameplayTags.h"
+#include "ScalableFloat.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 //This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
 void ULootMenuWidgetController::GetRandomLootDraw()
 {
 	//1. Clear out the member struct that contains all the loot information on each draw request.
 	LocalLootTable = FMayhemLootTable{}; //Consider just emptying out arrays
+	EffectDataArray.Empty();
 
 	//2. Perform the loot draws and populate this loot table.
 	GetMayhemPS()->LootTable->GetLootDraws(LocalLootTable);
@@ -83,6 +86,9 @@ void ULootMenuWidgetController::BroadcastEffectLoot()
 {
 	for (int32 i = 0; i < LocalLootTable.EffectTable.Num(); i++)
 	{
+		//TODO: Perform the necessary massaging to determine the final loot tier and exact range value rolled when pushing to UI. Store the result to local struct
+		//This struct will then be used to apply the gameplay effect
+		DetermineEffectLootQuality(i);
 		LootItemDelegate.Broadcast(LocalLootTable.EffectTable[i].LootTypeTag, LocalLootTable.EffectTable[i].EffectTag, LocalLootTable.EffectTable[i].Title, LocalLootTable.EffectTable[i].Description);
 	}
 }
@@ -122,36 +128,65 @@ void ULootMenuWidgetController::HandlePerkLootSelection(const FGameplayTag& Loot
 
 void ULootMenuWidgetController::HandleEffectLootSelection(const FGameplayTag& LootTag)
 {
-	//Find the effect by tag and grant it to the player
-	/*
-		Loot options:
-		1. Increase max health
-		2. Increase max chaos
-		3. Grant XP - this might not be from effect and can be handled differently
-		4. Increase resistances
-		5. Increase crit chance
-		6. Increase crit damage
-		7. Increase spell penetration
-
-		Note - all of these should have rarity tiers with modifier ranges:
-		Example: Health
-		---------------
-
-		Basic - Grant 3 - 5 max HP
-		Rare - Grant 5 - 10 max HP
-		Legendary - Grant 10 - 20 max HP
-
-		How to handle the ranges? Set up a curve table for each tier and randomly draw a level from the curve?
-		eg. Basic has 3 keys, with values 3,4,5 and we draw one random key from the set
-		Would this mean I need three gameplay effects per tier?
-		- Could be some advantage to that. Would make each tier data driven
-		- Might be able to use a composite curve table to contain these. Would mean I have three curve tables in the composite
-		and I would just do a random index draw to get the tier
-		NOTE: Need to have some visualization (White = basic, Gold = rare, Purple/Orange = Legendary)
-	*/
+	//Find the item in the struct array with matching LootTag and call ASC function to apply it
+	for (int32 i = 0; i < EffectDataArray.Num(); i++)
+	{
+		if (EffectDataArray[i].EffectTag.MatchesTagExact(LootTag))
+		{
+			UMayhemAbilitySystemBPLibrary::ApplyGameplayEffect(GetMayhemASC()->GetAvatarActor(),
+				EffectDataArray[i].LootEffect,
+				GetMayhemPS()->GetAbilitySystemComponent(),
+				EffectDataArray[i].EffectTag,
+				EffectDataArray[i].EffectMagnitude);
+			return;
+		}
+	}
 }
 
 void ULootMenuWidgetController::HandleModifierLootSelection(const FGameplayTag& LootTag)
 {
 	//Find the modifier by tag and apply it to relevant assets
+}
+
+//This function determines the effect loot tier and the actual magnitude it applies when calling Mayhem ASC
+void ULootMenuWidgetController::DetermineEffectLootQuality(int32 Index)
+{
+	FEffectData EffectData;
+	EffectData.EffectTag = LocalLootTable.EffectTable[Index].EffectTag;
+	EffectData.LootEffect = LocalLootTable.EffectTable[Index].Effect;
+
+	//LocalLootTable.EffectTable[Index].LootTiers;
+	//1. Get a random int between 1-100 to determine quality (what curve to pick)
+	const int32 Roll = FMath::RandRange(1, 100);
+	int32 LootTierIdx = 0;
+
+	//Note: $T == Title replace str, $D == Description replace str. These will be used to modify the loot tier in title and the loot range in description
+	if (Roll >= 1 && Roll <= 60)
+	{
+		//Common loot
+		LootTierIdx = 0;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (COMMON)"));
+	}
+	else if (Roll >= 61 && Roll <= 85)
+	{
+		//Rare loot
+		LootTierIdx = 1;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (RARE)"));
+	}
+	else if (Roll >= 86)
+	{
+		//Legendary loot
+		LootTierIdx = 2;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (LEGENDARY)"));
+	}
+
+	//2. Now that tier has been found, roll a random range inside that tier for final effect magnitude
+	FString ContextString;
+	int32 FirstMagnitude = LocalLootTable.EffectTable[Index].LootTiers[LootTierIdx].Curve.GetRichCurve(ContextString)->GetFirstKey().Value;
+	int32 LastMagnitude = LocalLootTable.EffectTable[Index].LootTiers[LootTierIdx].Curve.GetRichCurve(ContextString)->GetLastKey().Value;
+
+	EffectData.EffectMagnitude = FMath::RandRange(FirstMagnitude, LastMagnitude);
+	LocalLootTable.EffectTable[Index].Description.ReplaceInline(TEXT("$D"), *FString::Printf(TEXT("%.0f"), EffectData.EffectMagnitude));
+
+	EffectDataArray.Add(EffectData);
 }

@@ -7,6 +7,7 @@
 #include "ScalableFloat.h"
 #include "GameplayTagContainer.h"
 #include "MayhemGameplayTags.h"
+#include "ScalableFloat.h"
 #include "LootTable.generated.h"
 
 class UGameplayAbility;
@@ -99,6 +100,9 @@ struct FEffectLootTable
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UGameplayEffect> Effect;
+
+	UPROPERTY(EditDefaultsOnly)
+	TArray<FScalableFloat> LootTiers; //Common, Rare, and Legendary curve tables for determining actualy gameplay effect magnitude
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title;

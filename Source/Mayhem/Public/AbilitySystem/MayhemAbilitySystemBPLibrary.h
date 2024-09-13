@@ -167,4 +167,6 @@ public:
 
 	static int32 GetXPRewardForClassAndLevel(ECharacterClass CharacterClass, int32 CharacterLevel, const UObject* WorldContextObject);
 
+	static void ApplyGameplayEffect(const AActor* AvatarActor, TSubclassOf<UGameplayEffect> EffectToApply, UAbilitySystemComponent* ASC, const FGameplayTag& TagToApply, float Magnitude);
+
 };
