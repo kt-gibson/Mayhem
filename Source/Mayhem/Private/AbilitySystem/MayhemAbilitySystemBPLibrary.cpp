@@ -178,35 +178,11 @@ int32 UMayhemAbilitySystemBPLibrary::GetXPRewardForClassAndLevel(ECharacterClass
 
 void UMayhemAbilitySystemBPLibrary::ApplyGameplayEffect(const AActor* AvatarActor, TSubclassOf<UGameplayEffect> EffectToApply, UAbilitySystemComponent* ASC, const FGameplayTag& TagToApply, float Magnitude)
 {
-	if (AvatarActor == nullptr) return;
-	//FGameplayEffectContextHandle EffectContextHandle = ASC->MakeEffectContext();
-	//EffectContextHandle.AddSourceObject(AvatarActor);
-	//FGameplayEffectSpecHandle EffectSpecHandle = ASC->MakeOutgoingSpec(EffectToApply, 1.0f, EffectContextHandle);
-	//FGameplayEffectSpec* EffectSpec = EffectSpecHandle.Data.Get();
-	//if (EffectSpec)
-	//{
-	//	for (const FGameplayModifierInfo& ModifierInfo : EffectSpec->Def.Get()->Modifiers)
-	//	{
-	//		if (ModifierInfo.ModifierMagnitude.GetMagnitudeCalculationType() == EGameplayEffectMagnitudeCalculation::ScalableFloat)
-	//		{
-				// We cannot modify the ScalableFloatMagnitude directly.
-				// Instead, we dynamically modify the effect via the effect spec.
-
-				// Assuming you want to adjust the magnitude by scaling it (can be anything):
-	//			EffectSpec->SetSetByCallerMagnitude(TagToApply, Magnitude);
-
-				//UE_LOG(LogTemp, Warning, TEXT("Modified magnitude dynamically to: %f"), NewMagnitude);
-	//		}
-	//	}
-
-		// Apply the modified GameplayEffectSpec to the TargetActor
-		//ASC->ApplyGameplayEffectSpecToSelf(*EffectSpec);
-	//}
+	if (AvatarActor == nullptr || ASC == nullptr) return;
 
 	//Build the effect context handle for use in make outgoing spec. This is needed to apply the spec to self
 	FGameplayEffectContextHandle EffectContextHandle = ASC->MakeEffectContext();
 	EffectContextHandle.AddSourceObject(AvatarActor);
-	//const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
 
 	FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(EffectToApply, 1.f, EffectContextHandle);
 	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, TagToApply, Magnitude);
