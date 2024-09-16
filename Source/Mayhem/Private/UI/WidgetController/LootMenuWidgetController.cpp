@@ -124,6 +124,7 @@ void ULootMenuWidgetController::HandleSpellLootSelection(const FGameplayTag& Loo
 void ULootMenuWidgetController::HandlePerkLootSelection(const FGameplayTag& LootTag)
 {
 	//Find the perk by tag and grant it to the player (or level it up in some way - do this later)
+	//Perks can have 3 levels (1 = common, 2 = rare, 3 = legendary)
 }
 
 void ULootMenuWidgetController::HandleEffectLootSelection(const FGameplayTag& LootTag)
