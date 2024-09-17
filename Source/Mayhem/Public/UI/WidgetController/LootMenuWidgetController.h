@@ -10,6 +10,16 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FLootItemSignature, FGameplayTag, LootTypeTag, FGameplayTag, ItemTypeTag, FString, ItemTitle, FString, ItemDescription);
 
 USTRUCT()
+struct FPerkData
+{
+	GENERATED_BODY()
+
+	FGameplayTag PerkTag;
+
+	int32 PerkLevel;
+};
+
+USTRUCT()
 struct FEffectData
 {
 	GENERATED_BODY()
@@ -19,6 +29,16 @@ struct FEffectData
 	TSubclassOf<UGameplayEffect> LootEffect;
 
 	float EffectMagnitude;
+};
+
+USTRUCT()
+struct FModifierData
+{
+	GENERATED_BODY()
+
+	FGameplayTag ModifierTag;
+
+	float ModifierMagnitude;
 };
 
 /**
@@ -43,7 +63,9 @@ public:
 
 private:
 	FMayhemLootTable LocalLootTable;
+	TArray<FPerkData> PerkDataArray;
 	TArray<FEffectData> EffectDataArray;
+	TArray<FModifierData> ModifierDataArray;
 
 	void BroadcastSpellLoot();
 	void BroadcastPerkLoot();
@@ -55,6 +77,8 @@ private:
 	void HandleEffectLootSelection(const FGameplayTag& LootTag);
 	void HandleModifierLootSelection(const FGameplayTag& LootTag);
 
+	void DeterminePerkLootQuality(int32 Index);
 	void DetermineEffectLootQuality(int32 Index);
+	void DetermineModifierLootQuality(int32 Index);
 
 };

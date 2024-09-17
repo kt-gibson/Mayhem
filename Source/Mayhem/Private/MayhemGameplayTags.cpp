@@ -205,6 +205,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Passive.FlamesOfChaos"),
 		FString("Flames Of Chaos passive ability tag"));
 
+	GameplayTags.Abilities_Passive_GlassCannon = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.GlassCannon"),
+		FString("Glass Cannon passive ability tag"));
+
 	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.ListenForEvent"),
 		FString("ListenForEvent passive ability tag"));
@@ -335,4 +339,8 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Loot_Modifier = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Loot.Modifier"),
 		FString("Tag denoting the modifier loot category."));
+
+	GameplayTags.Modifier_XP_Gain = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Modifier.XP.Multiplier"),
+		FString("Tag denoting XP multiplier."));
 }

@@ -125,7 +125,7 @@ struct FModifiersLootTable
 	FGameplayTag ModifierTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly)
-	float Modifier = 0.f;
+	FScalableFloat Modifier;
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title;

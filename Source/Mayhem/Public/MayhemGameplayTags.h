@@ -84,6 +84,7 @@ public:
 	FGameplayTag Abilities_Type_None;
 
 	FGameplayTag Abilities_Passive_FlamesOfChaos;
+	FGameplayTag Abilities_Passive_GlassCannon;
 	FGameplayTag Abilities_Passive_ListenForEvent;
 
 	FGameplayTag Abilities_Fire_Firebolt;
@@ -137,6 +138,8 @@ public:
 	FGameplayTag Loot_Perk;
 	FGameplayTag Loot_Effect;
 	FGameplayTag Loot_Modifier;
+
+	FGameplayTag Modifier_XP_Gain;
 
 protected:
 
