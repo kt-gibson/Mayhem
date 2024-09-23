@@ -102,7 +102,7 @@ struct FEffectLootTable
 	TSubclassOf<UGameplayEffect> Effect;
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FScalableFloat> LootTiers; //Common, Rare, and Legendary curve tables for determining actualy gameplay effect magnitude
+	FScalableFloat LootTiers; //Common, Rare, and Legendary curve tables for determining actualy gameplay effect magnitude
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title;

@@ -505,9 +505,17 @@ void UMayhemAbilitySystemComponent::GrantNewAbility(TSubclassOf<UGameplayAbility
 	AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Unlocked);
 	GiveAbility(AbilitySpec);
 	MarkAbilitySpecDirty(AbilitySpec);
-	ClientUpdateAbilityStatus(AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Unlocked, Level);
 
 	//2. Broadcast the new ability information to relevant widgets
+	ClientUpdateAbilityStatus(AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Unlocked, Level);
+}
+
+void UMayhemAbilitySystemComponent::GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level)
+{
+	FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(PerkToGive, Level);
+	//AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Unlocked); //Not sure we actually need an 'unlocked' state for perks. You just have them
+	GiveAbilityAndActivateOnce(AbilitySpec);
+	MarkAbilitySpecDirty(AbilitySpec);
 }
 
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality

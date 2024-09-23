@@ -7,6 +7,7 @@
 #include "MayhemGameplayTags.h"
 #include "ScalableFloat.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "Mayhem/Mayhem.h"
 
 //This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
 void ULootMenuWidgetController::GetRandomLootDraw()
@@ -133,7 +134,8 @@ void ULootMenuWidgetController::HandlePerkLootSelection(const FGameplayTag& Loot
 	{
 		if (PerkDataArray[i].PerkTag.MatchesTagExact(LootTag)) //Note: There may be an edge case where there are two items of same tag and this gets the wrong one
 		{
-			//TODO: Grant and activate the passive ability perk
+			//TODO: Will need to check if player has this perk already. If so it needs to be upgraded
+			GetMayhemASC()->GrantNewPerk(LocalLootTable.PerkTable[i].Perk, LocalLootTable.PerkTable[i].PerkTag);
 			return;
 		}
 	}
@@ -180,20 +182,22 @@ void ULootMenuWidgetController::DeterminePerkLootQuality(int32 Index)
 	{
 		//Common loot
 		PerkData.PerkLevel = 1;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (COMMON)"));
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_COMMON);
 	}
 	else if (Roll >= 61 && Roll <= 85)
 	{
 		//Rare loot
 		PerkData.PerkLevel = 2;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (RARE)"));
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_RARE);
 	}
 	else if (Roll >= 86)
 	{
 		//Legendary loot
 		PerkData.PerkLevel = 3;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (LEGENDARY)"));
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_LEGENDARY);
 	}
+
+	PerkDataArray.Add(PerkData);
 }
 
 //This function determines the effect loot tier and the actual magnitude it applies when calling Mayhem ASC
@@ -206,33 +210,39 @@ void ULootMenuWidgetController::DetermineEffectLootQuality(int32 Index)
 	//LocalLootTable.EffectTable[Index].LootTiers;
 	//1. Get a random int between 1-100 to determine quality (what curve to pick)
 	const int32 Roll = FMath::RandRange(1, 100);
-	int32 LootTierIdx = 0;
+	FName RowName;
 
 	//Note: $T == Title replace str, $D == Description replace str. These will be used to modify the loot tier in title and the loot range in description
 	if (Roll >= 1 && Roll <= 60)
 	{
 		//Common loot
-		LootTierIdx = 0;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (COMMON)"));
+		RowName = LOOT_TIER_ROW_COMMON;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_COMMON);
 	}
 	else if (Roll >= 61 && Roll <= 85)
 	{
 		//Rare loot
-		LootTierIdx = 1;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (RARE)"));
+		RowName = LOOT_TIER_ROW_RARE;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_RARE);
 	}
 	else if (Roll >= 86)
 	{
 		//Legendary loot
-		LootTierIdx = 2;
-		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (LEGENDARY)"));
+		RowName = LOOT_TIER_ROW_LEGENDARY;
+		LocalLootTable.EffectTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_LEGENDARY);
 	}
 
 	//2. Now that tier has been found, roll a random range inside that tier for final effect magnitude
+	//Get the first and last curve row key handles to determine magnitude range
 	FString ContextString;
-	int32 FirstMagnitude = LocalLootTable.EffectTable[Index].LootTiers[LootTierIdx].Curve.GetRichCurve(ContextString)->GetFirstKey().Value;
-	int32 LastMagnitude = LocalLootTable.EffectTable[Index].LootTiers[LootTierIdx].Curve.GetRichCurve(ContextString)->GetLastKey().Value;
+	FKeyHandle FirstKeyHandle = LocalLootTable.EffectTable[Index].LootTiers.Curve.CurveTable->FindCurve(RowName, ContextString)->GetFirstKeyHandle();
+	FKeyHandle LastKeyHandle = LocalLootTable.EffectTable[Index].LootTiers.Curve.CurveTable->FindCurve(RowName, ContextString)->GetLastKeyHandle();
 
+	//Get first and last magnitudes
+	int32 FirstMagnitude = LocalLootTable.EffectTable[Index].LootTiers.Curve.CurveTable->FindCurve(RowName, ContextString)->GetKeyValue(FirstKeyHandle);
+	int32 LastMagnitude = LocalLootTable.EffectTable[Index].LootTiers.Curve.CurveTable->FindCurve(RowName, ContextString)->GetKeyValue(LastKeyHandle);
+
+	//Roll final result and update description accordingly
 	EffectData.EffectMagnitude = FMath::RandRange(FirstMagnitude, LastMagnitude);
 	LocalLootTable.EffectTable[Index].Description.ReplaceInline(TEXT("$D"), *FString::Printf(TEXT("%.0f"), EffectData.EffectMagnitude));
 
@@ -252,20 +262,20 @@ void ULootMenuWidgetController::DetermineModifierLootQuality(int32 Index)
 	if (Roll >= 1 && Roll <= 60)
 	{
 		//Common loot
-		RowName = TEXT("Common"); //Consider making macros out of these as they'll be pretty common (whee pun)
-		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (COMMON)"));
+		RowName = LOOT_TIER_ROW_COMMON;
+		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_COMMON);
 	}
 	else if (Roll >= 61 && Roll <= 85)
 	{
 		//Rare loot
-		RowName = TEXT("Rare");
-		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (RARE)"));
+		RowName = LOOT_TIER_ROW_RARE;
+		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_RARE);
 	}
 	else if (Roll >= 86)
 	{
 		//Legendary loot
-		RowName = TEXT("Legendary");
-		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), TEXT(" (LEGENDARY)"));
+		RowName = LOOT_TIER_ROW_LEGENDARY;
+		LocalLootTable.ModifierTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_LEGENDARY);
 	}
 	//Get the first and last curve row key handles to determine magnitude range
 	FString ContextString;

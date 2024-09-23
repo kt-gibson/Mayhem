@@ -86,6 +86,7 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	//Exit early if the enemy is dead
 	if (Props.TargetCharacter->Implements<UCombatInterface>() && ICombatInterface::Execute_IsDead(Props.TargetCharacter)) return;
 
+	//TODO: When max health / max chaos change need to recalculate here
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
 		SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth())); //Need to clamp here as well because values can be recalculated after preattributechange runs
