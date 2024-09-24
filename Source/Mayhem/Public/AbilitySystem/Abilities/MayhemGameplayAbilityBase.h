@@ -47,14 +47,27 @@ public:
 	//These getters and setters are used by Mayhem ASC to calculate actual ability level ups and are merely data holders on the ability class
 	float GetCurrentXP() const { return CurrentXP; };
 	float GetCurrentLevel() const { return CurrentLevel; };
+	float GetMaxLevel() const { return MaxLevel; };
+	float GetXPModifer() const { return XPModifier; };
 
 	void AddToCurrentXP(int32 InXP);
 	void AddToCurrentLevel(int32 InLevel);
+	void AddToMaxLevel(int32 InLevel);
+	void AddToXPModifier(float InModifier);
 
 protected:
 
 private:
 	float CurrentXP = 0.f;
 	float CurrentLevel = 1.f; // May want to have this return GetAbilityLevel() instead
+
+	UPROPERTY(EditDefaultsOnly, Category = "Spell Info")
+	float MaxLevel = 3.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Spell Info")
+	float MaxLevelCap = 20.f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Spell Info")
+	float XPModifier = 1.f;
 
 };

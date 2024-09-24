@@ -74,9 +74,15 @@ public:
 	void ClearAbilitiesOfSlot(const FGameplayTag& Slot);
 	static bool AbilityHasSlot(FGameplayAbilitySpec* Spec, const FGameplayTag& Slot);
 
+	//Loot system based functions
 	void GetDescriptionByAbilityTag(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription);
 	void GrantNewAbility(TSubclassOf<UGameplayAbility> AbilityToGive, const FGameplayTag& AbilityTag, float Level = 1.f);
 	void GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
+
+	void AddToXPModifiers(float InXPModifier);
+	void AddToMaxLevelCap(const FGameplayTag& AbilityTag, float InCapRaiseAmount);
+	void AddToMaxLevelCaps(float InCapRaiseAmount);
+	bool HasAbility(const FGameplayTag& AbilityTag);
 	
 protected:
 	void EffectApplied(UAbilitySystemComponent* AbilitySystemComponent, const FGameplayEffectSpec& EffectSpec, FActiveGameplayEffectHandle ActiveEffectHandle);

@@ -149,16 +149,19 @@ void UMayhemAbilitySystemComponent::ForEachAbility(const FForEachAbility& Delega
 
 void UMayhemAbilitySystemComponent::AddToSpellXP(int32 InSpellXP, const USpellLevelUpInfo* SpellLevelUpInfo)
 {
-	//FScopedAbilityListLock ActiveScopeLock(*this); 
-	TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
 	const int32 PartitionedXP = InSpellXP / Abilities.Num(); //Be wary of zero division FYI
 
-	for (FGameplayAbilitySpec& AbilitySpec : Abilities)
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
 	{
 		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
 		{
 			const float CurrentAbilityXP = GABase->GetCurrentXP();
 			const float CurrentAbilityLevel = GABase->GetCurrentLevel();
+			const float MaxAbilityLevel = GABase->GetMaxLevel();
+
+			//If ability is already at max level do nothing - possible future iteration could have it grant its xp amongst remaining abilities
+			if (CurrentAbilityLevel >= MaxAbilityLevel) continue;
 
 			//Using the level up info, calculate how many levels (if any) were gained and set the XP and Level on the ability itself
 			TArray<FGameplayTag> Keys;
@@ -172,7 +175,7 @@ void UMayhemAbilitySystemComponent::AddToSpellXP(int32 InSpellXP, const USpellLe
 					int32 NumLevelUps = 0;
 					int32 LevelOffset = 1;
 					int32 NextLevelXP = SpellLevelUpInfo->FindXPForLevel(AbilityTag, CurrentAbilityLevel + LevelOffset);
-					const int32 NewAbilityXP = CurrentAbilityXP + InSpellXP;
+					const int32 NewAbilityXP = CurrentAbilityXP + (InSpellXP * GABase->GetXPModifer()); //Scale XP given based on XP modifier
 
 					//If they didn't gain a level then this will just exit
 					//Keep checking for level ups until the ability XP no longer exceed the NextLevelXP
@@ -516,6 +519,64 @@ void UMayhemAbilitySystemComponent::GrantNewPerk(TSubclassOf<UGameplayAbility> P
 	//AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Unlocked); //Not sure we actually need an 'unlocked' state for perks. You just have them
 	GiveAbilityAndActivateOnce(AbilitySpec);
 	MarkAbilitySpecDirty(AbilitySpec);
+}
+
+void UMayhemAbilitySystemComponent::AddToXPModifiers(float InXPModifier)
+{
+	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
+		{
+			GABase->AddToXPModifier(InXPModifier);
+		}
+	}
+}
+
+void UMayhemAbilitySystemComponent::AddToMaxLevelCap(const FGameplayTag& AbilityTag, float InCapRaiseAmount)
+{
+	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
+		{
+			if (GABase->AbilityTags.HasTag(AbilityTag))
+			{
+				GABase->AddToMaxLevel(InCapRaiseAmount);
+				return;
+			}
+		}
+	}
+}
+
+void UMayhemAbilitySystemComponent::AddToMaxLevelCaps(float InCapRaiseAmount)
+{
+	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
+		{
+			GABase->AddToMaxLevel(InCapRaiseAmount);
+		}
+	}
+}
+
+bool UMayhemAbilitySystemComponent::HasAbility(const FGameplayTag& AbilityTag)
+{
+	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();
+
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemGameplayAbilityBase* GABase = Cast<UMayhemGameplayAbilityBase>(AbilitySpec.Ability.Get()))
+		{
+			if (GABase->AbilityTags.HasTag(AbilityTag)) return true;
+		}
+	}
+
+	return false;
 }
 
 //Currently this function is a trace effect to indicate an effect was applied. Can be extended to add more trace functionality

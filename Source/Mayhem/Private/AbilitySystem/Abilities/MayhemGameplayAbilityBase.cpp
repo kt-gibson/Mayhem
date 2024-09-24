@@ -70,3 +70,14 @@ void UMayhemGameplayAbilityBase::AddToCurrentLevel(int32 InLevel)
 {
 	CurrentLevel += InLevel;
 }
+
+void UMayhemGameplayAbilityBase::AddToMaxLevel(int32 InLevel)
+{
+	MaxLevel += InLevel;
+	MaxLevel = FMath::Clamp(MaxLevel, 1.f, MaxLevelCap);
+}
+
+void UMayhemGameplayAbilityBase::AddToXPModifier(float InModifier)
+{
+	XPModifier += InModifier;
+}

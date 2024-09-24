@@ -120,7 +120,10 @@ void ULootMenuWidgetController::HandleSpellLootSelection(const FGameplayTag& Loo
 				2. Give it the unlocked tag
 				3. broadcast this to the relevant widgets in spell menu - basically find the next Status_None tagged spell widget and update that one to now hold the spell
 			*/
-			GetMayhemASC()->GrantNewAbility(LocalLootTable.SpellTable[i].Spell, LocalLootTable.SpellTable[i].SpellTag); //TODO: Grant different bonuses if player already has this spell
+			if (GetMayhemASC()->HasAbility(LocalLootTable.SpellTable[i].SpellTag))
+				GetMayhemASC()->AddToMaxLevelCap(LocalLootTable.SpellTable[i].SpellTag, 1.f); //Hard coding 1 level for now. Will need to refactor spell loot quality, which will have level granted
+			else
+				GetMayhemASC()->GrantNewAbility(LocalLootTable.SpellTable[i].Spell, LocalLootTable.SpellTable[i].SpellTag);
 			return;
 		}
 	}
