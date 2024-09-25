@@ -61,7 +61,7 @@ struct FSpellLootTable
 	UPROPERTY(EditDefaultsOnly)
 	FString Description;
 
-	//TODO: Implement spell quality tiers (basically modifies damage, xp gain, w/e else I come up with)
+	int32 SpellLevel;
 };
 
 USTRUCT(BlueprintType)
@@ -84,7 +84,7 @@ struct FPerkLootTable
 	UPROPERTY(EditDefaultsOnly)
 	FString Description;
 
-	//TODO: Implement perk quality tiers (basically modifies damage, xp gain, w/e else I come up with)
+	int32 PerkLevel;
 };
 
 USTRUCT(BlueprintType)
@@ -110,6 +110,8 @@ struct FEffectLootTable
 	UPROPERTY(EditDefaultsOnly)
 	FString Description;
 
+	float EffectMagnitude;
+
 	//TODO: Implement effect quality tiers (basically modifies damage, xp gain, w/e else I come up with)
 };
 
@@ -132,6 +134,8 @@ struct FModifiersLootTable
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Description;
+
+	float ModifierMagnitude;
 
 	//TODO: Think out what possible modifier types there might be and update this struct as needed
 };

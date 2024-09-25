@@ -7,9 +7,9 @@
 #include "AbilitySystem/Data/LootTable.h"
 #include "LootMenuWidgetController.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FLootItemSignature, FGameplayTag, LootTypeTag, FGameplayTag, ItemTypeTag, FString, ItemTitle, FString, ItemDescription);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FLootItemSignature, FGameplayTag, LootTypeTag, FGameplayTag, ItemTypeTag, FString, ItemTitle, FString, ItemDescription, int32, ItemIndex);
 
-USTRUCT()
+/*USTRUCT()
 struct FPerkData
 {
 	GENERATED_BODY()
@@ -39,7 +39,7 @@ struct FModifierData
 	FGameplayTag ModifierTag;
 
 	float ModifierMagnitude;
-};
+};*/
 
 /**
  *	ULootMenuWidgetController
@@ -56,26 +56,26 @@ public:
 	void GetRandomLootDraw();
 
 	UFUNCTION(BlueprintCallable)
-	void HandleLootSelection(const FGameplayTag& LootTypeTag, const FGameplayTag& ItemTypeTag);
+	void HandleLootSelection(const FGameplayTag& LootTypeTag, int32 ItemIndex /*const FGameplayTag& ItemTypeTag*/);
 
 	UPROPERTY(BlueprintAssignable)
 	FLootItemSignature LootItemDelegate;
 
 private:
 	FMayhemLootTable LocalLootTable;
-	TArray<FPerkData> PerkDataArray;
-	TArray<FEffectData> EffectDataArray;
-	TArray<FModifierData> ModifierDataArray;
+	//TArray<FPerkData> PerkDataArray;
+	//TArray<FEffectData> EffectDataArray;
+	//TArray<FModifierData> ModifierDataArray;
 
 	void BroadcastSpellLoot();
 	void BroadcastPerkLoot();
 	void BroadcastEffectLoot();
 	void BroadcastModifierLoot();
 
-	void HandleSpellLootSelection(const FGameplayTag& LootTag);
-	void HandlePerkLootSelection(const FGameplayTag& LootTag);
-	void HandleEffectLootSelection(const FGameplayTag& LootTag);
-	void HandleModifierLootSelection(const FGameplayTag& LootTag);
+	void HandleSpellLootSelection(int32 ItemIndex);
+	void HandlePerkLootSelection(int32 ItemIndex);
+	void HandleEffectLootSelection(int32 ItemIndex);
+	void HandleModifierLootSelection(int32 ItemIndex);
 
 	void DeterminePerkLootQuality(int32 Index);
 	void DetermineEffectLootQuality(int32 Index);

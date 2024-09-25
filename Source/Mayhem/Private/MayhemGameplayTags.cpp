@@ -343,4 +343,8 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Modifier_XP_Gain = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Modifier.XP.Multiplier"),
 		FString("Tag denoting XP multiplier."));
+
+	GameplayTags.Modifier_Level_Cap = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Modifier.LevelCap"),
+		FString("Tag denoting Level Cap modifier."));
 }

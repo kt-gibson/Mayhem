@@ -140,6 +140,7 @@ public:
 	FGameplayTag Loot_Modifier;
 
 	FGameplayTag Modifier_XP_Gain;
+	FGameplayTag Modifier_Level_Cap;
 
 protected:
 
