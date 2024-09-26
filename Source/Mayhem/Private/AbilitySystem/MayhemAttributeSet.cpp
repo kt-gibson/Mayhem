@@ -74,6 +74,13 @@ void UMayhemAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute
 	{
 		NewValue = FMath::Clamp(NewValue, 0.f, GetMaxChaos());
 	}
+	if (Attribute == GetMaxHealthAttribute())
+	{
+		if (GetHealth() > NewValue)
+		{
+			SetHealth(FMath::Clamp(GetHealth(), 0.f, NewValue));
+		}
+	}
 }
 //This function is used for clamping attributes as they can go past max values after PreAttributeChange is called
 void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
@@ -95,6 +102,13 @@ void UMayhemAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCall
 	if (Data.EvaluatedData.Attribute == GetChaosAttribute())
 	{
 		SetChaos(FMath::Clamp(GetChaos(), 0.f, GetMaxChaos()));
+	}
+	if (Data.EvaluatedData.Attribute == GetMaxHealthAttribute())
+	{
+		if (GetHealth() > GetMaxHealth())
+		{
+			SetHealth(FMath::Clamp(GetHealth(), 0.f, GetMaxHealth()));
+		}
 	}
 	if (Data.EvaluatedData.Attribute == GetIncomingDamageAttribute())
 	{
