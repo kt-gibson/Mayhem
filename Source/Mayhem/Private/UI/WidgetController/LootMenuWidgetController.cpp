@@ -119,9 +119,9 @@ void ULootMenuWidgetController::HandlePerkLootSelection(int32 ItemIndex)
 	if (ItemIndex < LocalLootTable.PerkTable.Num())
 	{
 		if (GetMayhemASC()->HasAbility(LocalLootTable.PerkTable[ItemIndex].PerkTag))
-			GetMayhemASC()->AddToMaxLevelCap(LocalLootTable.PerkTable[ItemIndex].PerkTag, 1.f); //Note: This is incorrect. Need to actually raise level here
+			GetMayhemASC()->UpgradePerk(LocalLootTable.PerkTable[ItemIndex].Perk, LocalLootTable.PerkTable[ItemIndex].PerkTag, LocalLootTable.PerkTable[ItemIndex].PerkLevel);
 		else
-			GetMayhemASC()->GrantNewPerk(LocalLootTable.PerkTable[ItemIndex].Perk, LocalLootTable.PerkTable[ItemIndex].PerkTag);
+			GetMayhemASC()->GrantNewPerk(LocalLootTable.PerkTable[ItemIndex].Perk, LocalLootTable.PerkTable[ItemIndex].PerkTag, LocalLootTable.PerkTable[ItemIndex].PerkLevel);
 	}
 }
 

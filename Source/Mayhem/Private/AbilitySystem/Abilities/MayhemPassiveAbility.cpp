@@ -20,6 +20,8 @@ void UMayhemPassiveAbility::ActivateAbility(const FGameplayAbilitySpecHandle Han
 		const FGameplayEffectSpecHandle EffectSpecHandle = MayhemASC->MakeOutgoingSpec(GameplayEffectClass, GetAbilityLevel(), EffectContextHandle);
 		const FActiveGameplayEffectHandle ActiveEffectHandle = MayhemASC->ApplyGameplayEffectSpecToSelf(*EffectSpecHandle.Data.Get());
 
+		StoredActiveEffectHandle = ActiveEffectHandle;
+
 		//Bind the delegate
 		MayhemASC->DeactivatePassiveAbility.AddUObject(this, &UMayhemPassiveAbility::ReceiveDeactivate);
 	}
@@ -31,6 +33,11 @@ void UMayhemPassiveAbility::ReceiveDeactivate(const FGameplayTag& AbilityTag)
 	if (AbilityTags.HasTagExact(AbilityTag))
 	{
 		//Possible TODO: Remove the GE applied when ability is activated
+		if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo())))
+		{
+			MayhemASC->RemoveActiveGameplayEffect(StoredActiveEffectHandle);
+		}
+
 		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, true);
 	}
 }

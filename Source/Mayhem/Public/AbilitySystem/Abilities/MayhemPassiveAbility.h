@@ -27,4 +27,6 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects")
 	TSubclassOf<UGameplayEffect> GameplayEffectClass;
 
+	FActiveGameplayEffectHandle StoredActiveEffectHandle;
+
 };

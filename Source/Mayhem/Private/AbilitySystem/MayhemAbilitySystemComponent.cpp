@@ -11,6 +11,7 @@
 #include "Interaction/PlayerInterface.h"
 #include "Game/LoadScreenSaveGame.h"
 #include "AbilitySystem/Data/SpellLevelUpInfo.h"
+#include "AbilitySystem/Abilities/MayhemPassiveAbility.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -499,9 +500,36 @@ void UMayhemAbilitySystemComponent::GrantNewAbility(TSubclassOf<UGameplayAbility
 void UMayhemAbilitySystemComponent::GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level)
 {
 	FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(PerkToGive, Level);
-	//AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Unlocked); //Not sure we actually need an 'unlocked' state for perks. You just have them
+	AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Equipped); //Not sure we actually need an 'unlocked' state for perks. You just have them
 	GiveAbilityAndActivateOnce(AbilitySpec);
 	MarkAbilitySpecDirty(AbilitySpec);
+	ClientUpdateAbilityStatus(PerkTag, FMayhemGameplayTags::Get().Abilities_Status_Equipped, Level);
+}
+
+void UMayhemAbilitySystemComponent::UpgradePerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level)
+{
+	bool bAbilityEnded = false;
+	int32 NewLevel;
+
+	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(PerkTag))
+	{
+		if (UMayhemPassiveAbility* PassiveAbility = Cast<UMayhemPassiveAbility>(AbilitySpec->Ability))
+		{
+			if (Level < PassiveAbility->GetMaxLevel())
+			{
+				NewLevel = FMath::Clamp(AbilitySpec->Level + Level, 1.f, PassiveAbility->GetMaxLevel());
+
+				DeactivatePassiveAbility.Broadcast(PerkTag); //Broadcast to the passive ability listener to end ability and remove gameplay effect
+				bAbilityEnded = true;
+			}
+		}
+	}
+
+	//If we successfully ended the ability then re-apply it with the new level
+	if (bAbilityEnded)
+	{
+		GrantNewPerk(PerkToGive, PerkTag, NewLevel);
+	}
 }
 
 void UMayhemAbilitySystemComponent::AddToXPModifiers(float InXPModifier)

@@ -78,6 +78,7 @@ public:
 	void GetDescriptionByAbilityTag(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription);
 	void GrantNewAbility(TSubclassOf<UGameplayAbility> AbilityToGive, const FGameplayTag& AbilityTag, float Level = 1.f);
 	void GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
+	void UpgradePerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
 
 	void AddToXPModifiers(float InXPModifier);
 	void AddToMaxLevelCap(const FGameplayTag& AbilityTag, float InCapRaiseAmount);
