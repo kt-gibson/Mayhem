@@ -14,9 +14,6 @@ void ULootMenuWidgetController::GetRandomLootDraw()
 {
 	//1. Clear out the member struct that contains all the loot information on each draw request.
 	LocalLootTable = FMayhemLootTable{}; //Consider just emptying out arrays
-	//PerkDataArray.Empty();
-	//EffectDataArray.Empty();
-	//ModifierDataArray.Empty();
 
 	//2. Perform the loot draws and populate this loot table.
 	GetMayhemPS()->LootTable->GetLootDraws(LocalLootTable);
@@ -43,7 +40,7 @@ void ULootMenuWidgetController::GetRandomLootDraw()
 	}
 }
 
-void ULootMenuWidgetController::HandleLootSelection(const FGameplayTag& LootTypeTag, int32 ItemIndex /*const FGameplayTag& ItemTypeTag*/)
+void ULootMenuWidgetController::HandleLootSelection(const FGameplayTag& LootTypeTag, int32 ItemIndex)
 {
 	//Determine the loot category and call the relevant function to handle processing
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
@@ -122,7 +119,7 @@ void ULootMenuWidgetController::HandlePerkLootSelection(int32 ItemIndex)
 	if (ItemIndex < LocalLootTable.PerkTable.Num())
 	{
 		if (GetMayhemASC()->HasAbility(LocalLootTable.PerkTable[ItemIndex].PerkTag))
-			GetMayhemASC()->AddToMaxLevelCap(LocalLootTable.PerkTable[ItemIndex].PerkTag, 1.f); //Need to add level in parent struct
+			GetMayhemASC()->AddToMaxLevelCap(LocalLootTable.PerkTable[ItemIndex].PerkTag, 1.f); //Note: This is incorrect. Need to actually raise level here
 		else
 			GetMayhemASC()->GrantNewPerk(LocalLootTable.PerkTable[ItemIndex].Perk, LocalLootTable.PerkTable[ItemIndex].PerkTag);
 	}
@@ -164,43 +161,31 @@ void ULootMenuWidgetController::HandleModifierLootSelection(int32 ItemIndex)
 
 void ULootMenuWidgetController::DeterminePerkLootQuality(int32 Index)
 {
-	//FPerkData PerkData;
-	//PerkData.PerkTag = LocalLootTable.PerkTable[Index].PerkTag;
 	const int32 Roll = FMath::RandRange(1, 100);
 
 	if (Roll >= 1 && Roll <= 60)
 	{
 		//Common loot
-		//PerkData.PerkLevel = 1;
 		LocalLootTable.PerkTable[Index].PerkLevel = 1;
 		LocalLootTable.PerkTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_COMMON);
 	}
 	else if (Roll >= 61 && Roll <= 85)
 	{
 		//Rare loot
-		//PerkData.PerkLevel = 2;
 		LocalLootTable.PerkTable[Index].PerkLevel = 2;
 		LocalLootTable.PerkTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_RARE);
 	}
 	else if (Roll >= 86)
 	{
 		//Legendary loot
-		//PerkData.PerkLevel = 3;
 		LocalLootTable.PerkTable[Index].PerkLevel = 3;
 		LocalLootTable.PerkTable[Index].Title.ReplaceInline(TEXT("$T"), LOOT_TIER_TEXT_LEGENDARY);
 	}
-
-	//PerkDataArray.Add(PerkData);
 }
 
 //This function determines the effect loot tier and the actual magnitude it applies when calling Mayhem ASC
 void ULootMenuWidgetController::DetermineEffectLootQuality(int32 Index)
 {
-	//FEffectData EffectData;
-	//EffectData.EffectTag = LocalLootTable.EffectTable[Index].EffectTag;
-	//EffectData.LootEffect = LocalLootTable.EffectTable[Index].Effect;
-
-	//LocalLootTable.EffectTable[Index].LootTiers;
 	//1. Get a random int between 1-100 to determine quality (what curve to pick)
 	const int32 Roll = FMath::RandRange(1, 100);
 	FName RowName;
@@ -236,18 +221,12 @@ void ULootMenuWidgetController::DetermineEffectLootQuality(int32 Index)
 	int32 LastMagnitude = LocalLootTable.EffectTable[Index].LootTiers.Curve.CurveTable->FindCurve(RowName, ContextString)->GetKeyValue(LastKeyHandle);
 
 	//Roll final result and update description accordingly
-	//EffectData.EffectMagnitude = FMath::RandRange(FirstMagnitude, LastMagnitude);
 	LocalLootTable.EffectTable[Index].EffectMagnitude = FMath::RandRange(FirstMagnitude, LastMagnitude);
 	LocalLootTable.EffectTable[Index].Description.ReplaceInline(TEXT("$D"), *FString::Printf(TEXT("%.0f"), LocalLootTable.EffectTable[Index].EffectMagnitude));
-
-	///EffectDataArray.Add(EffectData);
 }
 
 void ULootMenuWidgetController::DetermineModifierLootQuality(int32 Index)
 {
-	//FModifierData ModifierData;
-	//ModifierData.ModifierTag = LocalLootTable.ModifierTable[Index].ModifierTag;
-	
 	//1. Get a random int between 1-100 to determine quality (what curve to pick)
 	const int32 Roll = FMath::RandRange(1, 100);
 	FName RowName;
@@ -283,6 +262,4 @@ void ULootMenuWidgetController::DetermineModifierLootQuality(int32 Index)
 	//Roll final result and update description accordingly
 	LocalLootTable.ModifierTable[Index].ModifierMagnitude = FMath::RandRange(FirstMagnitude, LastMagnitude);
 	LocalLootTable.ModifierTable[Index].Description.ReplaceInline(TEXT("$D"), *FString::Printf(TEXT("%.0f"), LocalLootTable.ModifierTable[Index].ModifierMagnitude));
-
-	//ModifierDataArray.Add(ModifierData);
 }

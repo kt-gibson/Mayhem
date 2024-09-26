@@ -9,38 +9,6 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FLootItemSignature, FGameplayTag, LootTypeTag, FGameplayTag, ItemTypeTag, FString, ItemTitle, FString, ItemDescription, int32, ItemIndex);
 
-/*USTRUCT()
-struct FPerkData
-{
-	GENERATED_BODY()
-
-	FGameplayTag PerkTag;
-
-	int32 PerkLevel;
-};
-
-USTRUCT()
-struct FEffectData
-{
-	GENERATED_BODY()
-
-	FGameplayTag EffectTag;
-
-	TSubclassOf<UGameplayEffect> LootEffect;
-
-	float EffectMagnitude;
-};
-
-USTRUCT()
-struct FModifierData
-{
-	GENERATED_BODY()
-
-	FGameplayTag ModifierTag;
-
-	float ModifierMagnitude;
-};*/
-
 /**
  *	ULootMenuWidgetController
  *
@@ -56,16 +24,13 @@ public:
 	void GetRandomLootDraw();
 
 	UFUNCTION(BlueprintCallable)
-	void HandleLootSelection(const FGameplayTag& LootTypeTag, int32 ItemIndex /*const FGameplayTag& ItemTypeTag*/);
+	void HandleLootSelection(const FGameplayTag& LootTypeTag, int32 ItemIndex);
 
 	UPROPERTY(BlueprintAssignable)
 	FLootItemSignature LootItemDelegate;
 
 private:
 	FMayhemLootTable LocalLootTable;
-	//TArray<FPerkData> PerkDataArray;
-	//TArray<FEffectData> EffectDataArray;
-	//TArray<FModifierData> ModifierDataArray;
 
 	void BroadcastSpellLoot();
 	void BroadcastPerkLoot();

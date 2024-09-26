@@ -111,8 +111,6 @@ struct FEffectLootTable
 	FString Description;
 
 	float EffectMagnitude;
-
-	//TODO: Implement effect quality tiers (basically modifies damage, xp gain, w/e else I come up with)
 };
 
 USTRUCT(BlueprintType)
@@ -136,8 +134,6 @@ struct FModifiersLootTable
 	FString Description;
 
 	float ModifierMagnitude;
-
-	//TODO: Think out what possible modifier types there might be and update this struct as needed
 };
 
 USTRUCT(BlueprintType)
@@ -172,7 +168,6 @@ public:
 
 	//TODO: Logic related to loot draws goes inside this class. It will only check and redraw exact duplicates. Duplicates of category will be ignored.
 	//Caller will be the player state, which is called by widget controller.
-	//Change this function to just take in an FMayhemLootTable param
 	void GetLootDraws(FMayhemLootTable& LootDraw);
 
 private:

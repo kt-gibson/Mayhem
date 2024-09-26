@@ -465,21 +465,6 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 		{
 			OutTitle = FString::Printf(TEXT("<Title>%s</>"), *MayhemAbility->AbilityDescription.Title);
 
-			/*
-					return FString::Printf(TEXT(
-			"<Title>FIRE BOLT</>\n\n"
-			"<Small>Level: </><Level>%d</>\n"
-			"<Small>Cost: </><Cost>%.1f</>\n"
-			"<Small>Cooldown: </><Cooldown>%.1f</>\n\n"
-			"<Default>Launches a bolt of fire, "
-			"exploding on impact and dealing</>"
-			"<Damage>%d</><Default> fire damage</>\n\n"
-			),
-			Level,
-			Cost,
-			Cooldown,
-			ScaledDamage);
-			*/
 			const int32 AbilityLevel = AbilitySpec->Level;
 			const int32 Damage = MayhemAbility->GetDamageAtLevel(); // Refactor GetDamageAtLevel to take an input level
 
@@ -495,8 +480,6 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 				MayhemAbility->GetCooldown(AbilityLevel),
 				Damage,
 				*MayhemAbility->AbilityDescription.Description);
-
-			//OutDescription = MayhemAbility->AbilityDescription.Description;
 		}
 	}
 }
