@@ -56,10 +56,10 @@ struct FSpellLootTable
 	TSubclassOf<UGameplayAbility> Spell;
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title;
+	FString Title = TEXT("<Title></>$T");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description;
+	FString Description = TEXT("<Small>$D</>");
 
 	int32 SpellLevel;
 };
@@ -79,10 +79,10 @@ struct FPerkLootTable
 	TSubclassOf<UGameplayAbility> Perk;
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title;
+	FString Title = TEXT("<Title></>$T");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description;
+	FString Description = TEXT("<Small>$D</>");
 
 	int32 PerkLevel;
 };
@@ -105,10 +105,10 @@ struct FEffectLootTable
 	FScalableFloat LootTiers; //Common, Rare, and Legendary curve tables for determining actualy gameplay effect magnitude
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title;
+	FString Title = TEXT("<Title></>$T");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description;
+	FString Description = TEXT("<Small>$D</>");
 
 	float EffectMagnitude;
 };
@@ -128,10 +128,10 @@ struct FModifiersLootTable
 	FScalableFloat Modifier;
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title;
+	FString Title = TEXT("<Title></>$T");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description;
+	FString Description = TEXT("<Small>$D</>");
 
 	float ModifierMagnitude;
 };
