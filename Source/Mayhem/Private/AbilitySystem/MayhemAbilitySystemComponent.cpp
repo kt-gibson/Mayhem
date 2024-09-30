@@ -462,6 +462,7 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 	OutDescription = FString();
 	if (const FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
 	{
+		// Handle damage abilities
 		if (UMayhemDamageGameplayAbility* MayhemAbility = Cast<UMayhemDamageGameplayAbility>(AbilitySpec->Ability))
 		{
 			OutTitle = FString::Printf(TEXT("<Title>%s</>"), *MayhemAbility->AbilityDescription.Title);
@@ -482,7 +483,31 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 				Damage,
 				*MayhemAbility->AbilityDescription.Description);
 		}
-		// TODO: Handle other if case where this is NOT a damage ability. Need to cast to passive ability as well
+		// Handle passive abilities
+		if (UMayhemPassiveAbility* MayhemPassiveAbility = Cast<UMayhemPassiveAbility>(AbilitySpec->Ability))
+		{
+			OutTitle = FString::Printf(TEXT("<Title>%s</>"), *MayhemPassiveAbility->AbilityDescription.Title);
+			const int32 AbilityLevel = AbilitySpec->Level;
+			OutDescription = FString::Printf(TEXT(
+				"<Small>Level: </><Level>%d</>\n"
+				"<Default>%s</>"
+			),
+			AbilityLevel,
+			*MayhemPassiveAbility->AbilityDescription.Description);
+
+			//Need to handle displaying what magnitudes of each attribute are modified
+			//Description of perks should contain $ string identifiers that are used for instring replacement
+			// THIS IS COMMENTED OUT FOR NOW. THIS BREAKS ON GetAvatarActorFromActorInfo - FOR SOME REASON
+			//TArray<float> Magnitudes = MayhemPassiveAbility->GetPassiveMagnitudes(AbilityTag);
+			
+			/*for (int32 i = 0; i < Magnitudes.Num(); i++)
+			{
+				//This should translate to $D0, $D1, $D2, etc. These values should be set in the ability description
+				const FString InStringSearch = FString::Printf(TEXT("$D%d"), i);
+				const FString InStringReplace = FString::Printf(TEXT("%.0f"), Magnitudes[i]);
+				OutDescription.ReplaceInline(*InStringSearch, *InStringReplace);
+			}*/
+		}
 	}
 }
 
