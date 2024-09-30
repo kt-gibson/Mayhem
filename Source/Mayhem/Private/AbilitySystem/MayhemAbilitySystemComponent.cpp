@@ -366,8 +366,8 @@ void UMayhemAbilitySystemComponent::ServerEquipAbility_Implementation(const FGam
 	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(AbilityTag))
 	{
 		//First passive implementation attempt - Return early if this is a passive ability as current design has passives always active.
-		if (IsPassiveAbility(*AbilitySpec))
-			return;
+		//if (IsPassiveAbility(*AbilitySpec))
+		//	return;
 
 		const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
 		const FGameplayTag& PrevSlot = GetInputTagFromSpec(*AbilitySpec);
@@ -482,6 +482,7 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 				Damage,
 				*MayhemAbility->AbilityDescription.Description);
 		}
+		// TODO: Handle other if case where this is NOT a damage ability. Need to cast to passive ability as well
 	}
 }
 
