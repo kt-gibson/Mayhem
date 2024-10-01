@@ -22,7 +22,7 @@ public:
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 
 	void ReceiveDeactivate(const FGameplayTag& AbilityTag);
-	TArray<float> GetPassiveMagnitudes(AActor* AvatarActor);
+	void GetPassiveMagnitudes(TArray<float>& Magnitudes);
 
 	FActiveGameplayEffectHandle StoredActiveEffectHandle;
 

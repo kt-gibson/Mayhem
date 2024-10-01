@@ -24,6 +24,9 @@ void UMayhemPassiveAbility::ActivateAbility(const FGameplayAbilitySpecHandle Han
 
 		//Bind the delegate
 		MayhemASC->DeactivatePassiveAbility.AddUObject(this, &UMayhemPassiveAbility::ReceiveDeactivate);
+
+		//Bind the request for effect info delegate
+		MayhemASC->RequestEffectInfoDelegate.BindUObject(this, &UMayhemPassiveAbility::GetPassiveMagnitudes);
 	}
 }
 
@@ -41,11 +44,9 @@ void UMayhemPassiveAbility::ReceiveDeactivate(const FGameplayTag& AbilityTag)
 	}
 }
 
-TArray<float> UMayhemPassiveAbility::GetPassiveMagnitudes(AActor* AvatarActor)
+void UMayhemPassiveAbility::GetPassiveMagnitudes(TArray<float>& Magnitudes)
 {
-	TArray<float> Magnitudes;
-
-	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(AvatarActor)))
+	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo())))
 	{
 		TArray<FModifierSpec> ModifierSpec = MayhemASC->GetActiveGameplayEffect(StoredActiveEffectHandle)->Spec.Modifiers;
 
@@ -54,6 +55,4 @@ TArray<float> UMayhemPassiveAbility::GetPassiveMagnitudes(AActor* AvatarActor)
 			Magnitudes.Add(ModifierSpec[i].GetEvaluatedMagnitude());
 		}
 	}
-	
-	return Magnitudes;
 }

@@ -495,11 +495,19 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 			AbilityLevel,
 			*MayhemPassiveAbility->AbilityDescription.Description);
 
+			//For some reason casting to UMayhemPassiveAbility results in actor info being littered with nullptrs.
+			//However, using delegates will cause the correct instance with populated pointers to be accessed.
+			//Will need to do some research down the line as to why this is the case (apparently actor info can transiently empty out)
+			//For now, this solution involves broadcasting a simple delegate requesting effect info and then waiting for a broadcast back
+			//with the relevant info that will be used for converting the description string into a value populated one.
+			TArray<float> Magnitudes;
+			RequestEffectInfoDelegate.ExecuteIfBound(Magnitudes);
+			
 			//Need to handle displaying what magnitudes of each attribute are modified
 			//Description of perks should contain $ string identifiers that are used for instring replacement
 			// THIS IS COMMENTED OUT FOR NOW. THIS BREAKS ON GetAvatarActorFromActorInfo - FOR SOME REASON
 			//TArray<float> Magnitudes = MayhemPassiveAbility->GetPassiveMagnitudes(GetAvatarActor());
-			const FActiveGameplayEffect* ActiveEffect = GetActiveGameplayEffect(MayhemPassiveAbility->StoredActiveEffectHandle);
+			/*const FActiveGameplayEffect* ActiveEffect = GetActiveGameplayEffect(MayhemPassiveAbility->StoredActiveEffectHandle);
 			const FGameplayEffectSpec& Spec = ActiveEffect->Spec;
 			int32 i = 0;
 			
@@ -510,7 +518,7 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 				const FString InStringReplace = FString::Printf(TEXT("%.0f"), ModifierSpec.GetEvaluatedMagnitude());
 				OutDescription.ReplaceInline(*InStringSearch, *InStringReplace);
 				i++;
-			}
+			}*/
 		}
 	}
 }
