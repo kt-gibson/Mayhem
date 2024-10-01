@@ -501,24 +501,15 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 			//For now, this solution involves broadcasting a simple delegate requesting effect info and then waiting for a broadcast back
 			//with the relevant info that will be used for converting the description string into a value populated one.
 			TArray<float> Magnitudes;
-			RequestEffectInfoDelegate.ExecuteIfBound(Magnitudes);
-			
-			//Need to handle displaying what magnitudes of each attribute are modified
-			//Description of perks should contain $ string identifiers that are used for instring replacement
-			// THIS IS COMMENTED OUT FOR NOW. THIS BREAKS ON GetAvatarActorFromActorInfo - FOR SOME REASON
-			//TArray<float> Magnitudes = MayhemPassiveAbility->GetPassiveMagnitudes(GetAvatarActor());
-			/*const FActiveGameplayEffect* ActiveEffect = GetActiveGameplayEffect(MayhemPassiveAbility->StoredActiveEffectHandle);
-			const FGameplayEffectSpec& Spec = ActiveEffect->Spec;
-			int32 i = 0;
-			
-			for (const FModifierSpec& ModifierSpec : Spec.Modifiers)
+			RequestEffectInfoDelegate.ExecuteIfBound(Magnitudes); //This delegate takes a pass by ref array to be populated
+
+			for (int32 i = 0; i < Magnitudes.Num(); i++)
 			{
-				//This should translate to $D0, $D1, $D2, etc. These values should be set in the ability description
+				const int32 PercentMultiplier = Magnitudes[i] < 1 ? 100 : 1; // Handle scenario where percentages are in decimal format (eg. 0.9 - This should be 90%)
 				const FString InStringSearch = FString::Printf(TEXT("$D%d"), i);
-				const FString InStringReplace = FString::Printf(TEXT("%.0f"), ModifierSpec.GetEvaluatedMagnitude());
+				const FString InStringReplace = FString::Printf(TEXT("%.0f"), Magnitudes[i] * PercentMultiplier);
 				OutDescription.ReplaceInline(*InStringSearch, *InStringReplace);
-				i++;
-			}*/
+			}
 		}
 	}
 }

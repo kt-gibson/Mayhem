@@ -177,5 +177,11 @@ private:
 	void AddRandomEffectLoot(TArray<FEffectLootTable>& EffectLoot);
 	void AddRandomModifierLoot(TArray<FModifiersLootTable>& ModifierLoot);
 	int32 GetRandomLootIndex(int32 NumItems) const;
+	bool IsDuplicateSpellLoot(const FGameplayTag& LootToAdd, const TArray<FSpellLootTable>& CurrentSpellLoot);
+	bool IsDuplicatePerkLoot(const FGameplayTag& LootToAdd, const TArray<FPerkLootTable>& CurrentPerkLoot);
+	bool IsDuplicateEffectLoot(const FGameplayTag& LootToAdd, const TArray<FEffectLootTable>& CurrentEffectLoot);
+	bool IsDuplicateModifierLoot(const FGameplayTag& LootToAdd, const TArray<FModifiersLootTable>& CurrentModifierLoot);
+
+	int32 InfiniteLoopGuardCap = 50;
 
 };
