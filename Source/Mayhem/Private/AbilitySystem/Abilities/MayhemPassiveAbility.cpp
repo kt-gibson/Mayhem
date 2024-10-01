@@ -32,7 +32,6 @@ void UMayhemPassiveAbility::ReceiveDeactivate(const FGameplayTag& AbilityTag)
 {
 	if (AbilityTags.HasTagExact(AbilityTag))
 	{
-		//Possible TODO: Remove the GE applied when ability is activated
 		if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo())))
 		{
 			MayhemASC->RemoveActiveGameplayEffect(StoredActiveEffectHandle);
@@ -42,21 +41,17 @@ void UMayhemPassiveAbility::ReceiveDeactivate(const FGameplayTag& AbilityTag)
 	}
 }
 
-TArray<float> UMayhemPassiveAbility::GetPassiveMagnitudes(const FGameplayTag& AbilityTag)
+TArray<float> UMayhemPassiveAbility::GetPassiveMagnitudes(AActor* AvatarActor)
 {
 	TArray<float> Magnitudes;
-	AActor* Actor = GetAvatarActorFromActorInfo();
 
-	if (AbilityTags.HasTagExact(AbilityTag))
+	if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(AvatarActor)))
 	{
-		if (UMayhemAbilitySystemComponent* MayhemASC = Cast<UMayhemAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetAvatarActorFromActorInfo())))
-		{
-			TArray<FModifierSpec> ModifierSpec = MayhemASC->GetActiveGameplayEffect(StoredActiveEffectHandle)->Spec.Modifiers;
+		TArray<FModifierSpec> ModifierSpec = MayhemASC->GetActiveGameplayEffect(StoredActiveEffectHandle)->Spec.Modifiers;
 
-			for (int32 i = 0; i < ModifierSpec.Num(); i++)
-			{
-				Magnitudes.Add(ModifierSpec[i].GetEvaluatedMagnitude());
-			}
+		for (int32 i = 0; i < ModifierSpec.Num(); i++)
+		{
+			Magnitudes.Add(ModifierSpec[i].GetEvaluatedMagnitude());
 		}
 	}
 	

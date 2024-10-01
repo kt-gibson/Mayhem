@@ -498,15 +498,19 @@ void UMayhemAbilitySystemComponent::GetDescriptionByAbilityTag(const FGameplayTa
 			//Need to handle displaying what magnitudes of each attribute are modified
 			//Description of perks should contain $ string identifiers that are used for instring replacement
 			// THIS IS COMMENTED OUT FOR NOW. THIS BREAKS ON GetAvatarActorFromActorInfo - FOR SOME REASON
-			//TArray<float> Magnitudes = MayhemPassiveAbility->GetPassiveMagnitudes(AbilityTag);
+			//TArray<float> Magnitudes = MayhemPassiveAbility->GetPassiveMagnitudes(GetAvatarActor());
+			const FActiveGameplayEffect* ActiveEffect = GetActiveGameplayEffect(MayhemPassiveAbility->StoredActiveEffectHandle);
+			const FGameplayEffectSpec& Spec = ActiveEffect->Spec;
+			int32 i = 0;
 			
-			/*for (int32 i = 0; i < Magnitudes.Num(); i++)
+			for (const FModifierSpec& ModifierSpec : Spec.Modifiers)
 			{
 				//This should translate to $D0, $D1, $D2, etc. These values should be set in the ability description
 				const FString InStringSearch = FString::Printf(TEXT("$D%d"), i);
-				const FString InStringReplace = FString::Printf(TEXT("%.0f"), Magnitudes[i]);
+				const FString InStringReplace = FString::Printf(TEXT("%.0f"), ModifierSpec.GetEvaluatedMagnitude());
 				OutDescription.ReplaceInline(*InStringSearch, *InStringReplace);
-			}*/
+				i++;
+			}
 		}
 	}
 }

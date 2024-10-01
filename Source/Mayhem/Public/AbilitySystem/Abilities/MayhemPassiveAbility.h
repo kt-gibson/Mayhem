@@ -22,12 +22,12 @@ public:
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 
 	void ReceiveDeactivate(const FGameplayTag& AbilityTag);
-	TArray<float> GetPassiveMagnitudes(const FGameplayTag& AbilityTag);
+	TArray<float> GetPassiveMagnitudes(AActor* AvatarActor);
+
+	FActiveGameplayEffectHandle StoredActiveEffectHandle;
 
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects")
 	TSubclassOf<UGameplayEffect> GameplayEffectClass;
-
-	FActiveGameplayEffectHandle StoredActiveEffectHandle;
 
 };
