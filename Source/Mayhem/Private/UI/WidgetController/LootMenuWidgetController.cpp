@@ -9,6 +9,21 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Mayhem/Mayhem.h"
 
+void ULootMenuWidgetController::BroadcastInitialValues()
+{
+	SpellPointsChanged.Broadcast(GetMayhemPS()->GetSpellPoints());
+}
+
+void ULootMenuWidgetController::BindCallbacksToDependencies()
+{
+	GetMayhemPS()->OnSpellPointsChangedDelegate.AddLambda([this](int32 SpellPoints)
+		{
+			SpellPointsChanged.Broadcast(SpellPoints);
+			CurrentSpellPoints = SpellPoints;
+		}
+	);
+}
+
 //This function is called by the loot widget and will result in three delegates being broadcast after loot draws are performed on ULootTable class
 void ULootMenuWidgetController::GetRandomLootDraw()
 {

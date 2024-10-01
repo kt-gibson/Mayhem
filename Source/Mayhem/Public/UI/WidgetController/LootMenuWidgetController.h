@@ -20,6 +20,9 @@ class MAYHEM_API ULootMenuWidgetController : public UMayhemWidgetController
 	GENERATED_BODY()
 	
 public:
+	virtual void BroadcastInitialValues() override;
+	virtual void BindCallbacksToDependencies() override;
+
 	UFUNCTION(BlueprintCallable)
 	void GetRandomLootDraw();
 
@@ -28,6 +31,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FLootItemSignature LootItemDelegate;
+
+	UPROPERTY(BlueprintAssignable)
+	FOnPlayerStatChangedSignature SpellPointsChanged;
 
 private:
 	FMayhemLootTable LocalLootTable;
@@ -45,5 +51,7 @@ private:
 	void DeterminePerkLootQuality(int32 Index);
 	void DetermineEffectLootQuality(int32 Index);
 	void DetermineModifierLootQuality(int32 Index);
+
+	int32 CurrentSpellPoints = 0;
 
 };
