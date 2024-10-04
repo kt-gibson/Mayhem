@@ -14,6 +14,7 @@ class UAttributeMenuWidgetController;
 struct FWidgetControllerParams;
 class USpellMenuWidgetController;
 class ULootMenuWidgetController;
+class ULevelSelectWidgetController;
 
 /**
  *	AMayhemHUD
@@ -31,6 +32,7 @@ public:
 	UAttributeMenuWidgetController* GetAttributeMenuWidgetController(const FWidgetControllerParams& WCParams);
 	USpellMenuWidgetController* GetSpellMenuWidgetController(const FWidgetControllerParams& WCParams);
 	ULootMenuWidgetController* GetLootMenuWidgetController(const FWidgetControllerParams& WCParams);
+	ULevelSelectWidgetController* GetLevelSelectWidgetController(const FWidgetControllerParams& WCParams);
 
 	void InitOverlay(APlayerState* PS, UAbilitySystemComponent* ASC, UAttributeSet* AS);
 
@@ -64,4 +66,9 @@ private:
 	TObjectPtr<ULootMenuWidgetController> LootMenuWidgetController;
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<ULootMenuWidgetController> LootMenuWidgetControllerClass;
+
+	UPROPERTY()
+	TObjectPtr<ULevelSelectWidgetController> LevelSelectWidgetController;
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<ULevelSelectWidgetController> LevelSelectWidgetControllerClass;
 };

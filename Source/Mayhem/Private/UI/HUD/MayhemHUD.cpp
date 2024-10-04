@@ -7,6 +7,7 @@
 #include "UI/WidgetController/AttributeMenuWidgetController.h"
 #include "UI/WidgetController/SpellMenuWidgetController.h"
 #include "UI/WidgetController/LootMenuWidgetController.h"
+#include "UI/WidgetController/LevelSelectWidgetController.h"
 
 //Purpose of this function is to either return the overlay widget controller if it's set, or initialize it if it's null
 //This is basically a singleton, meaning that only one overlay controller can exist
@@ -55,6 +56,17 @@ ULootMenuWidgetController* AMayhemHUD::GetLootMenuWidgetController(const FWidget
 		LootMenuWidgetController->BindCallbacksToDependencies();
 	}
 	return LootMenuWidgetController;
+}
+
+ULevelSelectWidgetController* AMayhemHUD::GetLevelSelectWidgetController(const FWidgetControllerParams& WCParams)
+{
+	if (LevelSelectWidgetController == nullptr)
+	{
+		LevelSelectWidgetController = NewObject<ULevelSelectWidgetController>(this, LevelSelectWidgetControllerClass);
+		LevelSelectWidgetController->SetWidgetControllerParams(WCParams);
+		LevelSelectWidgetController->BindCallbacksToDependencies();
+	}
+	return LevelSelectWidgetController;
 }
 
 //Purpose of this function is to construct the overlay, the widget controller, and sets all the relevant HUD controllers to link up MVC

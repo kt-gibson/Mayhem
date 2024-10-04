@@ -14,6 +14,7 @@ class USpellMenuWidgetController;
 class UAbilityInfo;
 class ULoadScreenSaveGame;
 class ULootMenuWidgetController;
+class ULevelSelectWidgetController;
 
 /**
  *	UMayhemAbilitySystemBPLibrary
@@ -45,6 +46,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
 	static ULootMenuWidgetController* GetLootMenuWidgetController(const UObject* WorldContextObject);
+
+	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
+	static ULevelSelectWidgetController* GetLevelSelectWidgetController(const UObject* WorldContextObject);
 	
 	/*
 	*  Ability System Class Defaults
