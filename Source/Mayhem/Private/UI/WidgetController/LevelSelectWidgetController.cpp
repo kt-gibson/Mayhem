@@ -29,4 +29,5 @@ void ULevelSelectWidgetController::HandleLevelSelection(int32 LevelSelectIndex)
 {
 	//TODO: Broadcast delegate to portal actor, disable ability to open level select again, and clear out indices array
 	StoredIndices.Empty();
+	SendMapToActorDelegate.Broadcast(LevelOptions[LevelSelectIndex].Map);
 }

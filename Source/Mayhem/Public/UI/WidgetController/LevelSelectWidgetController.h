@@ -7,6 +7,7 @@
 #include "LevelSelectWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, UWorld*, Map);
 
 USTRUCT(BlueprintType)
 struct FLevelOptions
@@ -14,7 +15,7 @@ struct FLevelOptions
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	TSoftObjectPtr<UWorld> Map;
+	TObjectPtr<UWorld> Map;
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title = TEXT("<Default></>");
@@ -49,6 +50,8 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
+
+	FSendMapToActor SendMapToActorDelegate;
 
 	UPROPERTY(EditDefaultsOnly)
 	TArray<FLevelOptions> LevelOptions;

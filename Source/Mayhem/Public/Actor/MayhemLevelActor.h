@@ -1,0 +1,42 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "MayhemLevelActor.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FEnableCollision);
+
+class UMayhemAbilitySystemBPLibrary;
+class ULevelSelectWidgetController;
+class UBoxComponent;
+
+/*
+	AMayhemLevelActor
+
+	This class serves as a parent for all actors pertaining to map/world changes. It's primary purpose is to receive a broadcast from level select widget controller
+	that provides this actor the map information needed to transition levels. It's kept somewhat generic so that it can be used my multiple different actor use cases.
+*/
+UCLASS()
+class MAYHEM_API AMayhemLevelActor : public AActor
+{
+	GENERATED_BODY()
+	
+public:	
+	AMayhemLevelActor();
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
+	TObjectPtr<UBoxComponent> PortalBox;
+
+	UPROPERTY(BlueprintAssignable)
+	FEnableCollision EnableCollisionDelegate;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	void HandleMapSelection(UWorld* Map);
+	
+	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;
+	TSoftObjectPtr<UWorld> MapToLoad;
+
+};
