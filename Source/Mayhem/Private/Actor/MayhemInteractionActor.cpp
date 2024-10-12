@@ -7,7 +7,7 @@
 #include "UI/Widget/MayhemUserWidget.h"
 //#include "Interaction/PlayerInterface.h"
 #include "Blueprint/UserWidget.h"
-#include "Components/CanvasPanelSlot.h"
+//#include "Components/CanvasPanelSlot.h"
 
 AMayhemInteractionActor::AMayhemInteractionActor()
 {
@@ -66,8 +66,13 @@ void AMayhemInteractionActor::OpenInteractionMenu()
 		if (MenuWidget)
 		{
 			MenuWidget->AddToViewport();
+			FVector2D Position = FVector2D(
+				(GEngine->GameViewport->Viewport->GetSizeXY().X - MenuWidget->GetDesiredSize().X) / 2,
+				(GEngine->GameViewport->Viewport->GetSizeXY().Y - MenuWidget->GetDesiredSize().Y) / 2
+			);
+			MenuWidget->SetPositionInViewport(Position);
 
-			if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(MenuWidget->Slot))
+			/*if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(MenuWidget->Slot))
 			{
 				// This is wrong. Doesn't reposition correctly
 				//TODO: Set the input mode to UI only, show the cursor, set flag indicating menu is open to handle destroying when input button pressed again
@@ -76,7 +81,7 @@ void AMayhemInteractionActor::OpenInteractionMenu()
 					(GEngine->GameViewport->Viewport->GetSizeXY().X - MenuWidget->GetDesiredSize().X) / 2,
 					(GEngine->GameViewport->Viewport->GetSizeXY().Y - MenuWidget->GetDesiredSize().Y) / 2
 				));
-			}
+			}*/
 		}
 	}
 }
