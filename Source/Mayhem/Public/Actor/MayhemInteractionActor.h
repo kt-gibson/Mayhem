@@ -43,9 +43,13 @@ protected:
 
 private:
 	void OpenInteractionMenu();
+	void SetInputModeGameUI();
+	void SetInputModeGameOnly();
 
 	TObjectPtr<APlayerController> MayhemPlayerController;
 
 	TObjectPtr<UMayhemUserWidget> MenuWidget;
+
+	bool bMenuIsOpen = false;
 
 };
