@@ -27,6 +27,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
 	TObjectPtr<UBoxComponent> PortalBox;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
+	TObjectPtr<USceneComponent> SceneComponentWrapper;
+
 	UPROPERTY(BlueprintAssignable)
 	FEnableCollision EnableCollisionDelegate;
 

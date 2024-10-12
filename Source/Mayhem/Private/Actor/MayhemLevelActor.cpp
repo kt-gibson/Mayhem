@@ -7,8 +7,11 @@ AMayhemLevelActor::AMayhemLevelActor()
 {
 	PrimaryActorTick.bCanEverTick = false; //This actor should NOT need to tick
 
+	SceneComponentWrapper = CreateDefaultSubobject<USceneComponent>(TEXT("Scene Component Wrapper"));
+	SceneComponentWrapper->SetupAttachment(GetDefaultAttachComponent());
+
 	PortalBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Portal Box"));
-	PortalBox->SetupAttachment(GetDefaultAttachComponent());
+	PortalBox->SetupAttachment(SceneComponentWrapper);
 	PortalBox->SetGenerateOverlapEvents(false);
 }
 
