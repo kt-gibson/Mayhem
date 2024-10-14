@@ -37,6 +37,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	UFUNCTION()
 	void HandleMapSelection(UWorld* Map);
 	
 	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;

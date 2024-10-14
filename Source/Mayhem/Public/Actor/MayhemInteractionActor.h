@@ -9,6 +9,7 @@ class UWidgetComponent;
 class UUserWidget;
 class UInputAction;
 class UMayhemUserWidget;
+class ULevelSelectWidgetController;
 
 UCLASS()
 class MAYHEM_API AMayhemInteractionActor : public AActor
@@ -22,6 +23,11 @@ public:
 	void OnPlayerEnter(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 	UFUNCTION()
 	void OnPlayerExit(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	//This function is meant to be overridden in blueprint so that each actor can specify its own custom logic
+	UFUNCTION(BlueprintImplementableEvent, Category = "CustomEvents")
+	void HandleReceiveInteractionEvent();
+	UFUNCTION(BlueprintCallable, Category = "CustomEvents")
+	void DisableInteraction();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
 	TObjectPtr<USphereComponent> SphereCollider;
@@ -51,5 +57,7 @@ private:
 	TObjectPtr<UMayhemUserWidget> MenuWidget;
 
 	bool bMenuIsOpen = false;
+
+	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;
 
 };

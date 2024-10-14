@@ -8,6 +8,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, UWorld*, Map);
+DECLARE_MULTICAST_DELEGATE(FOnReceiveInteractionSignature); //This delegate is meant for use in MayhemInteractionActor, which is eventually handled in BP in a custom manor.
 
 USTRUCT(BlueprintType)
 struct FLevelOptions
@@ -52,6 +53,8 @@ public:
 	FLevelDescription LevelDescriptionDelegate;
 
 	FSendMapToActor SendMapToActorDelegate;
+
+	FOnReceiveInteractionSignature ReceiveInteractionDelegate;
 
 	UPROPERTY(EditDefaultsOnly)
 	TArray<FLevelOptions> LevelOptions;

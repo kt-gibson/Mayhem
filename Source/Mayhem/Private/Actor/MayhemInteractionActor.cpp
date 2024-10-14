@@ -6,6 +6,8 @@
 #include "Character/FireMage.h"
 #include "UI/Widget/MayhemUserWidget.h"
 #include "Blueprint/UserWidget.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
+#include "UI/WidgetController/LevelSelectWidgetController.h"
 
 AMayhemInteractionActor::AMayhemInteractionActor()
 {
@@ -22,8 +24,6 @@ AMayhemInteractionActor::AMayhemInteractionActor()
 
 	SphereCollider->OnComponentBeginOverlap.AddDynamic(this, &AMayhemInteractionActor::OnPlayerEnter);
 	SphereCollider->OnComponentEndOverlap.AddDynamic(this, &AMayhemInteractionActor::OnPlayerExit);
-
-	//Final TODO: Need to have this class listen for a delegate broadcast from the controller that says DO NOT ALLOW THIS OPEN AFTER USER PICKS A LEVEL
 }
 
 void AMayhemInteractionActor::OnPlayerEnter(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -60,11 +60,46 @@ void AMayhemInteractionActor::OnPlayerExit(UPrimitiveComponent* OverlappedCompon
 	}
 }
 
+//This function is called by blueprints and is meant to disable all further interactions if desired.
+void AMayhemInteractionActor::DisableInteraction()
+{
+	if (MenuWidget && bMenuIsOpen)
+	{
+		MenuWidget->RemoveFromParent();
+		SetInputModeGameOnly();
+		bMenuIsOpen = false;
+	}
+
+	if (MayhemPlayerController)
+	{
+		if (UEnhancedInputComponent* MayhemInputComponent = Cast<UEnhancedInputComponent>(MayhemPlayerController->InputComponent))
+		{
+			OverheadTextWidget->SetVisibility(false);
+			MayhemInputComponent->ClearActionBindings();
+		}
+	}
+	
+	SphereCollider->OnComponentBeginOverlap.RemoveDynamic(this, &AMayhemInteractionActor::OnPlayerEnter);
+	SphereCollider->OnComponentEndOverlap.RemoveDynamic(this, &AMayhemInteractionActor::OnPlayerExit);
+	SphereCollider->SetGenerateOverlapEvents(false);
+}
+
 void AMayhemInteractionActor::BeginPlay()
 {
 	Super::BeginPlay();
 	
 	OverheadTextWidget->SetVisibility(false);
+
+	LevelSelectWC = UMayhemAbilitySystemBPLibrary::GetLevelSelectWidgetController(this);
+
+	//Get the level select controller and bind to its interaction event delegate. This is meant to trigger the blueprint implementable event to be handled per subclass actor.
+	if (LevelSelectWC)
+	{
+		LevelSelectWC->ReceiveInteractionDelegate.AddLambda([this]()
+			{
+				HandleReceiveInteractionEvent();
+			});
+	}
 }
 
 void AMayhemInteractionActor::OpenInteractionMenu()
