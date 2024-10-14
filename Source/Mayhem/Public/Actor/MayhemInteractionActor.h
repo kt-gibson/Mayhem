@@ -10,6 +10,15 @@ class UUserWidget;
 class UInputAction;
 class UMayhemUserWidget;
 class ULevelSelectWidgetController;
+class UMayhemWidgetController;
+
+UENUM(BlueprintType)
+enum class EControllerClass : uint8
+{
+	None,
+	Level,
+	Loot
+};
 
 UCLASS()
 class MAYHEM_API AMayhemInteractionActor : public AActor
@@ -24,9 +33,9 @@ public:
 	UFUNCTION()
 	void OnPlayerExit(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 	//This function is meant to be overridden in blueprint so that each actor can specify its own custom logic
-	UFUNCTION(BlueprintImplementableEvent, Category = "CustomEvents")
+	UFUNCTION(BlueprintImplementableEvent, Category = "Custom Events")
 	void HandleReceiveInteractionEvent();
-	UFUNCTION(BlueprintCallable, Category = "CustomEvents")
+	UFUNCTION(BlueprintCallable, Category = "Custom Events")
 	void DisableInteraction();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
@@ -44,6 +53,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> InteractionIA;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Widget Controller")
+	EControllerClass ControllerClass = EControllerClass::None;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -51,6 +63,7 @@ private:
 	void OpenInteractionMenu();
 	void SetInputModeGameUI();
 	void SetInputModeGameOnly();
+	void GetWidgetController();
 
 	TObjectPtr<APlayerController> MayhemPlayerController;
 
@@ -58,6 +71,6 @@ private:
 
 	bool bMenuIsOpen = false;
 
-	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;
+	TObjectPtr<UMayhemWidgetController> WidgetController;
 
 };

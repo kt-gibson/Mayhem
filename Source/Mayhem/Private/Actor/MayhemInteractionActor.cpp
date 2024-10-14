@@ -8,6 +8,8 @@
 #include "Blueprint/UserWidget.h"
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "UI/WidgetController/LevelSelectWidgetController.h"
+#include "UI/WidgetController/LootMenuWidgetController.h"
+//#include "UI/WidgetController/MayhemWidgetController.h"
 
 AMayhemInteractionActor::AMayhemInteractionActor()
 {
@@ -90,16 +92,22 @@ void AMayhemInteractionActor::BeginPlay()
 	
 	OverheadTextWidget->SetVisibility(false);
 
-	LevelSelectWC = UMayhemAbilitySystemBPLibrary::GetLevelSelectWidgetController(this);
+	//Note: This is TOO specific. Need a generic delegate on the widget controller parent class.
+	//Could then simply add an editdefaultsonly variable that contains the tsubclassof widget controller
+	//Then the actor could specify what type of widget controller it is expecting to receive a delegate from
+	//LevelSelectWC = UMayhemAbilitySystemBPLibrary::GetLevelSelectWidgetController(this);
 
-	//Get the level select controller and bind to its interaction event delegate. This is meant to trigger the blueprint implementable event to be handled per subclass actor.
-	if (LevelSelectWC)
-	{
-		LevelSelectWC->ReceiveInteractionDelegate.AddLambda([this]()
-			{
-				HandleReceiveInteractionEvent();
-			});
-	}
+	//WidgetController->ReceiveInteractionDelegate
+
+	//Get the widget controller specified in the blueprint enum selection. If NONE, nothing will get set so beware nullptrs!
+	//This keeps the overall logic generic so that the actor isn't firmly tied to a controller class
+	GetWidgetController();
+
+	//Get the controller and bind to its interaction event delegate. This is meant to trigger the blueprint implementable event to be handled per subclass actor.
+	WidgetController->ReceiveInteractionDelegate.AddLambda([this]()
+		{
+			HandleReceiveInteractionEvent();
+		});
 }
 
 void AMayhemInteractionActor::OpenInteractionMenu()
@@ -158,4 +166,18 @@ void AMayhemInteractionActor::SetInputModeGameOnly()
 	FInputModeGameOnly GameOnlyInputMode;
 	MayhemPlayerController->SetInputMode(GameOnlyInputMode);
 	MayhemPlayerController->bShowMouseCursor = false;
+}
+
+void AMayhemInteractionActor::GetWidgetController()
+{
+	switch (ControllerClass)
+	{
+		case EControllerClass::Level:
+			WidgetController = UMayhemAbilitySystemBPLibrary::GetLevelSelectWidgetController(this);
+			break;
+
+		case EControllerClass::Loot:
+			WidgetController = UMayhemAbilitySystemBPLibrary::GetLootMenuWidgetController(this);
+			break;
+	}
 }

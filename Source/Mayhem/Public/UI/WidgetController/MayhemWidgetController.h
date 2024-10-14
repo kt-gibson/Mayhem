@@ -10,6 +10,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FAbilityInfoSignature, const FMayhemAbilityInfo&, Info);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayerStatChangedSignature, int32, NewValue);
+DECLARE_MULTICAST_DELEGATE(FOnReceiveInteractionSignature); //This delegate is meant for use in MayhemInteractionActor, which is eventually handled in BP in a custom manor.
 
 class UAbilitySystemComponent;
 class UAttributeSet;
@@ -61,6 +62,8 @@ public:
 	FAbilityInfoSignature AbilityInfoDelegate;
 
 	void BroadcastAbilityInfo();
+
+	FOnReceiveInteractionSignature ReceiveInteractionDelegate;
 	
 protected:
 	//Note - Currently project does NOT have a player controller. I baked in the controller elements into the player class. This may need to change as project progresses

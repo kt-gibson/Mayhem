@@ -79,6 +79,8 @@ void ULootMenuWidgetController::HandleLootSelection(const FGameplayTag& LootType
 	{
 		HandleModifierLootSelection(ItemIndex);
 	}
+
+	ReceiveInteractionDelegate.Broadcast();
 }
 
 void ULootMenuWidgetController::BroadcastSpellLoot()
