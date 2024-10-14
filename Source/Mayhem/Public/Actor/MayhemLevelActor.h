@@ -33,6 +33,9 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FEnableCollision EnableCollisionDelegate;
 
+	UPROPERTY(BlueprintReadOnly)
+	TSoftObjectPtr<UWorld> MapToLoad;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -41,6 +44,5 @@ private:
 	void HandleMapSelection(UWorld* Map);
 	
 	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;
-	TSoftObjectPtr<UWorld> MapToLoad;
 
 };
