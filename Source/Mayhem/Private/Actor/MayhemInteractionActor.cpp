@@ -92,13 +92,6 @@ void AMayhemInteractionActor::BeginPlay()
 	
 	OverheadTextWidget->SetVisibility(false);
 
-	//Note: This is TOO specific. Need a generic delegate on the widget controller parent class.
-	//Could then simply add an editdefaultsonly variable that contains the tsubclassof widget controller
-	//Then the actor could specify what type of widget controller it is expecting to receive a delegate from
-	//LevelSelectWC = UMayhemAbilitySystemBPLibrary::GetLevelSelectWidgetController(this);
-
-	//WidgetController->ReceiveInteractionDelegate
-
 	//Get the widget controller specified in the blueprint enum selection. If NONE, nothing will get set so beware nullptrs!
 	//This keeps the overall logic generic so that the actor isn't firmly tied to a controller class
 	GetWidgetController();
