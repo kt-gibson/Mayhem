@@ -37,6 +37,8 @@ public:
 	void HandleReceiveInteractionEvent();
 	UFUNCTION(BlueprintCallable, Category = "Custom Events")
 	void DisableInteraction();
+	UFUNCTION(BlueprintCallable, Category = "UI")
+	void CloseMenu();
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
 	TObjectPtr<USphereComponent> SphereCollider;

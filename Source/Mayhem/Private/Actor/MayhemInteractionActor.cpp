@@ -86,6 +86,17 @@ void AMayhemInteractionActor::DisableInteraction()
 	SphereCollider->SetGenerateOverlapEvents(false);
 }
 
+void AMayhemInteractionActor::CloseMenu()
+{
+	if (MenuWidget && bMenuIsOpen)
+	{
+		MenuWidget->RemoveFromParent();
+		SetInputModeGameOnly(); //Assuming player controller is valid. It really should be
+		bMenuIsOpen = false;
+		OverheadTextWidget->SetVisibility(true);
+	}
+}
+
 void AMayhemInteractionActor::BeginPlay()
 {
 	Super::BeginPlay();
