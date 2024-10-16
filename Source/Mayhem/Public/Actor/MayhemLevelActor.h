@@ -41,8 +41,7 @@ protected:
 
 private:
 	UFUNCTION()
-	void HandleMapSelection(FSoftObjectPath Map);
-	//void HandleMapSelection(UWorld* Map);
+	void HandleMapSelection(FString MapName);
 	
 	TObjectPtr<ULevelSelectWidgetController> LevelSelectWC;
 

@@ -184,6 +184,11 @@ void AMayhemGameModeBase::TravelToMap(UMVVM_LoadSlot* Slot)
 	UGameplayStatics::OpenLevelBySoftObjectPtr(Slot, Maps.FindChecked(Slot->GetMapName()));
 }
 
+TSoftObjectPtr<UWorld> AMayhemGameModeBase::GetMapToLoad(const FString& MapName)
+{
+	return Maps.FindChecked(MapName);
+}
+
 AActor* AMayhemGameModeBase::ChoosePlayerStart_Implementation(AController* Player)
 {
 	UMayhemGameInstance* MayhemGameInstance = Cast<UMayhemGameInstance>(GetGameInstance());

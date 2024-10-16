@@ -12,7 +12,7 @@ struct FLevelOptions
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	TSoftObjectPtr<UWorld> Map;
+	FString MapName;
 
 	UPROPERTY(EditDefaultsOnly)
 	FString Title = TEXT("<Title></>");

@@ -2,6 +2,8 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "UI/WidgetController/LevelSelectWidgetController.h"
 #include "Components/BoxComponent.h"
+#include "Mayhem/MayhemGameModeBase.h"
+#include "Kismet/GameplayStatics.h"
 
 AMayhemLevelActor::AMayhemLevelActor()
 {
@@ -28,12 +30,13 @@ void AMayhemLevelActor::BeginPlay()
 	}
 }
 
-//This function is meant to reconstruct a soft object pointer for a map to load that is sent from the level select widget controller
-void AMayhemLevelActor::HandleMapSelection(FSoftObjectPath Map)
+//This function takes a map name from a delegate broadcast and calls the game mode to determine the correct level to load. Note this can fail on nullptr if names are wrong.
+void AMayhemLevelActor::HandleMapSelection(FString MapName)
 {
-	TSoftObjectPtr<UWorld> Level = Map.TryLoad() ? TSoftObjectPtr<UWorld>(Map) : nullptr;
-	checkf(Level.IsValid(), TEXT("Failed to load level into soft object pointer - MayhemLevelActor"));
-	MapToLoad = Level;
+	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
+	TSoftObjectPtr<UWorld> TestWorld = MayhemGM->GetMapToLoad(MapName);
+
+	MapToLoad = TestWorld;
 	EnableCollisionDelegate.Broadcast();
 }
 

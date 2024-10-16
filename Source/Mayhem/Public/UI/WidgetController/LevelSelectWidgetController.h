@@ -7,7 +7,7 @@
 #include "LevelSelectWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FSoftObjectPath, Map);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
 
 class ULevelSelectInfo;
 

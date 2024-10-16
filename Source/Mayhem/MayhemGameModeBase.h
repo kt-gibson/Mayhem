@@ -41,6 +41,8 @@ public:
 
 	void TravelToMap(UMVVM_LoadSlot* Slot);
 
+	TSoftObjectPtr<UWorld> GetMapToLoad(const FString& MapName);
+
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<USaveGame> LoadScreenSaveGameClass;
 

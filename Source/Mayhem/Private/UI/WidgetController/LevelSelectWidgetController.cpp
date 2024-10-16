@@ -31,9 +31,8 @@ void ULevelSelectWidgetController::HandleLevelSelection(int32 LevelSelectIndex)
 	//Broadcast delegate to portal actor, disable ability to open level select again, and clear out indices array
 	StoredIndices.Empty();
 
-	//Delegates do not handle soft object pointers. Convert the map pointer to an object path, which will be reconstructed by the listener.
-	FSoftObjectPath LevelPath = LevelSelectInfo->LevelOptions[LevelSelectIndex].Map.ToSoftObjectPath();
-	SendMapToActorDelegate.Broadcast(LevelPath);
+	//This delegate broadcasts the map name, which will eventually be used in MayhemGameMode to find the correct level to load
+	SendMapToActorDelegate.Broadcast(LevelSelectInfo->LevelOptions[LevelSelectIndex].MapName);
 
 	ReceiveInteractionDelegate.Broadcast();
 }
