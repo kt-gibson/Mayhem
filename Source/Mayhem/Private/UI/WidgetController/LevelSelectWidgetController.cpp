@@ -2,6 +2,7 @@
 
 
 #include "UI/WidgetController/LevelSelectWidgetController.h"
+#include "AbilitySystem/Data/LevelSelectInfo.h"
 
 void ULevelSelectWidgetController::BroadcastInitialValues()
 {
@@ -11,24 +12,28 @@ void ULevelSelectWidgetController::BroadcastInitialValues()
 	{
 		for (int32 i = 0; i < StoredIndices.Num(); i++)
 		{
-			LevelDescriptionDelegate.Broadcast(LevelOptions[i].Title, LevelOptions[i].Description, i);
+			LevelDescriptionDelegate.Broadcast(LevelSelectInfo->LevelOptions[i].Title, LevelSelectInfo->LevelOptions[i].Description, i);
 		}
 	}
 	else
 	{
 		for (int32 i = 0; i < 3; i++)
 		{
-			const int32 RandomMapDraw = FMath::RandRange(0, LevelOptions.Num() - 1);
-			LevelDescriptionDelegate.Broadcast(LevelOptions[RandomMapDraw].Title, LevelOptions[RandomMapDraw].Description, RandomMapDraw);
-			StoredIndices.Add(RandomMapDraw); //Note: Clear this out when confirm button is pressed and do not allow redraw if they open menu again
+			const int32 RandomMapDraw = FMath::RandRange(0, LevelSelectInfo->LevelOptions.Num() - 1);
+			LevelDescriptionDelegate.Broadcast(LevelSelectInfo->LevelOptions[RandomMapDraw].Title, LevelSelectInfo->LevelOptions[RandomMapDraw].Description, RandomMapDraw);
+			StoredIndices.Add(RandomMapDraw);
 		}
 	}
 }
 
 void ULevelSelectWidgetController::HandleLevelSelection(int32 LevelSelectIndex)
 {
-	//TODO: Broadcast delegate to portal actor, disable ability to open level select again, and clear out indices array
+	//Broadcast delegate to portal actor, disable ability to open level select again, and clear out indices array
 	StoredIndices.Empty();
-	SendMapToActorDelegate.Broadcast(LevelOptions[LevelSelectIndex].Map);
+
+	//Delegates do not handle soft object pointers. Convert the map pointer to an object path, which will be reconstructed by the listener.
+	FSoftObjectPath LevelPath = LevelSelectInfo->LevelOptions[LevelSelectIndex].Map.ToSoftObjectPath();
+	SendMapToActorDelegate.Broadcast(LevelPath);
+
 	ReceiveInteractionDelegate.Broadcast();
 }

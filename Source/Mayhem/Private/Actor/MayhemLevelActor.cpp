@@ -28,9 +28,12 @@ void AMayhemLevelActor::BeginPlay()
 	}
 }
 
-void AMayhemLevelActor::HandleMapSelection(UWorld* Map)
+//This function is meant to reconstruct a soft object pointer for a map to load that is sent from the level select widget controller
+void AMayhemLevelActor::HandleMapSelection(FSoftObjectPath Map)
 {
-	MapToLoad = Map;
+	TSoftObjectPtr<UWorld> Level = Map.TryLoad() ? TSoftObjectPtr<UWorld>(Map) : nullptr;
+	checkf(Level.IsValid(), TEXT("Failed to load level into soft object pointer - MayhemLevelActor"));
+	MapToLoad = Level;
 	EnableCollisionDelegate.Broadcast();
 }
 
