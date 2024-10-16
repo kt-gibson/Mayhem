@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "Mayhem/MayhemGameModeBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Interaction/PlayerInterface.h"
 
 AMayhemLevelActor::AMayhemLevelActor()
 {
@@ -15,6 +16,16 @@ AMayhemLevelActor::AMayhemLevelActor()
 	PortalBox = CreateDefaultSubobject<UBoxComponent>(TEXT("Portal Box"));
 	PortalBox->SetupAttachment(SceneComponentWrapper);
 	PortalBox->SetGenerateOverlapEvents(false);
+}
+
+void AMayhemLevelActor::SaveProgress(AActor* PlayerActor)
+{
+	if (PlayerActor->Implements<UPlayerInterface>())
+	{
+		AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)); //Ignoring checks because this should be valid.
+
+		IPlayerInterface::Execute_SaveProgress(PlayerActor, FName()); //Trying empty FName here to see if it still saves. Honestly don't care about player start tags anymore
+	}
 }
 
 void AMayhemLevelActor::BeginPlay()
@@ -33,10 +44,12 @@ void AMayhemLevelActor::BeginPlay()
 //This function takes a map name from a delegate broadcast and calls the game mode to determine the correct level to load. Note this can fail on nullptr if names are wrong.
 void AMayhemLevelActor::HandleMapSelection(FString MapName)
 {
-	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this));
-	TSoftObjectPtr<UWorld> TestWorld = MayhemGM->GetMapToLoad(MapName);
+	if (!bAcceptDelegateBroadcast) return; // Some instances of this actor will be a player exit with no selection needed. Don't bother with the delegate handling if this is the case
 
-	MapToLoad = TestWorld;
+	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)); //Ignoring checks because this should be valid.
+	TSoftObjectPtr<UWorld> World = MayhemGM->GetMapToLoad(MapName);
+
+	MapToLoad = World;
 	EnableCollisionDelegate.Broadcast();
 }
 

@@ -24,6 +24,9 @@ class MAYHEM_API AMayhemLevelActor : public AActor
 public:	
 	AMayhemLevelActor();
 
+	UFUNCTION(BlueprintCallable)
+	void SaveProgress(AActor* PlayerActor);
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Misc")
 	TObjectPtr<UBoxComponent> PortalBox;
 
@@ -35,6 +38,9 @@ public:
 
 	UPROPERTY(BlueprintReadOnly)
 	TSoftObjectPtr<UWorld> MapToLoad;
+
+	UPROPERTY(EditDefaultsOnly)
+	bool bAcceptDelegateBroadcast = true;
 
 protected:
 	virtual void BeginPlay() override;
