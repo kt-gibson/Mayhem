@@ -31,6 +31,7 @@ AMayhemInteractionActor::AMayhemInteractionActor()
 void AMayhemInteractionActor::OnPlayerEnter(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	//Optional - Add an interface check on Player Interface if I want this further filtered
+	//Note: This is now necessary as enemy characters can get through these guard checks and cause actual engine crashes
 	if (APlayerController* PlayerController = Cast<APlayerController>(Cast<AFireMage>(OtherActor)->GetController()))
 	{
 		MayhemPlayerController = PlayerController; //Store for use in interaction menu
@@ -45,6 +46,7 @@ void AMayhemInteractionActor::OnPlayerEnter(UPrimitiveComponent* OverlappedCompo
 void AMayhemInteractionActor::OnPlayerExit(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	//Optional - Add an interface check on Player Interface if I want this further filtered
+	//Note: This is now necessary as enemy characters can get through these guard checks and cause actual engine crashes
 	if (APlayerController* PlayerController = Cast<APlayerController>(Cast<AFireMage>(OtherActor)->GetController()))
 	{
 		if (UEnhancedInputComponent* MayhemInputComponent = Cast<UEnhancedInputComponent>(PlayerController->InputComponent))
