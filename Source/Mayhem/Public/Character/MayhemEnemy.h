@@ -29,6 +29,8 @@ public:
 	virtual void SetCombatTarget_Implementation(AActor* InCombatTarget) override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual AActor* GetCombatTarget_Implementation() const override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual int32 GetPlayerLevel_Implementation() override;
+	virtual void SetMovementSpeed_Implementation(ESpeed Speed) override;
+	void GetIdealRange_Implementation(float& AttackRadius, float& DefendRadius) override;
 
 	//Health delegate variables
 	UPROPERTY(BlueprintAssignable)
@@ -45,6 +47,16 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = "Combat")
 	TObjectPtr<AActor> CombatTarget;
 
+	UPROPERTY(EditDefaultsOnly)
+	float DefaultAttackRadius = 150.f;
+
+	UPROPERTY(EditDefaultsOnly)
+	float DefaultDefendRadius = 350.f;
+
+	//AI
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI")
+	TObjectPtr<UBehaviorTree> BehaviorTree;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void InitAbilityActorInfo() override;
@@ -60,8 +72,6 @@ protected:
 	TObjectPtr<UWidgetComponent> HealthBar;
 
 	//AI
-	UPROPERTY(EditAnywhere, Category = "AI")
-	TObjectPtr<UBehaviorTree> BehaviorTree;
 	UPROPERTY()
 	TObjectPtr<AMayhemAIController> MayhemAIController;
 	

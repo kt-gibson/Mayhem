@@ -155,3 +155,27 @@ int32 AMayhemEnemy::GetPlayerLevel_Implementation()
 {
 	return Level;
 }
+
+void AMayhemEnemy::SetMovementSpeed_Implementation(ESpeed Speed)
+{
+	switch (Speed)
+	{
+		case ESpeed::Idle:
+			GetCharacterMovement()->MaxWalkSpeed = 0.f;
+			break;
+
+		case ESpeed::Walk:
+			GetCharacterMovement()->MaxWalkSpeed = 100.f;
+			break;
+
+		case ESpeed::Run:
+			GetCharacterMovement()->MaxWalkSpeed = 300.f;
+			break;
+	}
+}
+
+void AMayhemEnemy::GetIdealRange_Implementation(float& AttackRadius, float& DefendRadius)
+{
+	AttackRadius = DefaultAttackRadius;
+	DefendRadius = DefaultDefendRadius;
+}

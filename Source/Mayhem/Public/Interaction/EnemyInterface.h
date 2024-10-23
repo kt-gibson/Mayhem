@@ -8,6 +8,14 @@
 
 class AFireMage;
 
+UENUM(BlueprintType)
+enum class ESpeed : uint8
+{
+	Idle,
+	Walk,
+	Run
+};
+
 // This class does not need to be modified.
 UINTERFACE(MinimalAPI)
 class UEnemyInterface : public UInterface
@@ -28,5 +36,9 @@ public:
 	void SetCombatTarget(AActor* InCombatTarget);
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	AActor* GetCombatTarget() const;
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void SetMovementSpeed(ESpeed Speed);
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void GetIdealRange(float& AttackRadius, float& DefendRadius);
 
 };
