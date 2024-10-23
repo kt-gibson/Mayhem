@@ -179,3 +179,13 @@ void AMayhemEnemy::GetIdealRange_Implementation(float& AttackRadius, float& Defe
 	AttackRadius = DefaultAttackRadius;
 	DefendRadius = DefaultDefendRadius;
 }
+
+void AMayhemEnemy::SetPointOfInterest_Implementation(FVector InPointOfInterest)
+{
+	PointOfInterest = InPointOfInterest;
+}
+
+FVector AMayhemEnemy::GetPointOfInterest_Implementation() const
+{
+	return PointOfInterest;
+}

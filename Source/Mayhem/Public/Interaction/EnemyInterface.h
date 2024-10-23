@@ -40,5 +40,9 @@ public:
 	void SetMovementSpeed(ESpeed Speed);
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
 	void GetIdealRange(float& AttackRadius, float& DefendRadius);
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	void SetPointOfInterest(FVector InPointOfInterest);
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent)
+	FVector GetPointOfInterest() const;
 
 };

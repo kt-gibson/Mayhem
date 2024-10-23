@@ -8,6 +8,7 @@
 #include "AbilitySystemBlueprintLibrary.h"
 #include "AbilitySystemComponent.h"
 #include "Mayhem/Public/MayhemGameplayTags.h"
+//#include "NiagaraComponent.h"
 
 void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)
 {
@@ -34,6 +35,9 @@ void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool
 		TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
 	else
 		Rotation = (TargetLocation - SocketLocation).Rotation();
+
+	//Test block for fixing rotation on projectile
+	Rotation = GetAvatarActorFromActorInfo()->GetActorForwardVector().Rotation();
 
 	FTransform SpawnTransform;
 	SpawnTransform.SetLocation(SocketLocation);
@@ -69,6 +73,11 @@ void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool
 	Projectile->DamageEffectParams = MakeDamageEffectParamsFromClassDefaults(); //Defaulting null since we don't know the target actor yet (should be handled in overlap)
 
 	Projectile->FinishSpawning(SpawnTransform);
+
+	//Test block for updating niagara rotation
+	//FVector ProjectileVeloctity = Projectile->GetVelocity().GetSafeNormal();
+	//FRotator TrailRotation = ProjectileVeloctity.Rotation();
+	//Projectile->ProjectileEffectComponent->SetWorldRotation(TrailRotation);
 }
 
 /*	This function will send a ray trace to center screen and create a vector between socket location and screen center.This will get the rotation needed for spawning a projectile.

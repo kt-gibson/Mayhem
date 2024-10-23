@@ -30,7 +30,9 @@ public:
 	virtual AActor* GetCombatTarget_Implementation() const override; //From EnemyInterface - requires _Implementation since overriding base blueprint native implementation
 	virtual int32 GetPlayerLevel_Implementation() override;
 	virtual void SetMovementSpeed_Implementation(ESpeed Speed) override;
-	void GetIdealRange_Implementation(float& AttackRadius, float& DefendRadius) override;
+	virtual void GetIdealRange_Implementation(float& AttackRadius, float& DefendRadius) override;
+	virtual void SetPointOfInterest_Implementation(FVector InPointOfInterest) override;
+	virtual FVector GetPointOfInterest_Implementation() const override;
 
 	//Health delegate variables
 	UPROPERTY(BlueprintAssignable)
@@ -46,6 +48,9 @@ public:
 	float LifeSpan = 5.f;
 	UPROPERTY(BlueprintReadWrite, Category = "Combat")
 	TObjectPtr<AActor> CombatTarget;
+
+	UPROPERTY(BlueprintReadWrite, Category = "Combat")
+	FVector PointOfInterest;
 
 	UPROPERTY(EditDefaultsOnly)
 	float DefaultAttackRadius = 150.f;

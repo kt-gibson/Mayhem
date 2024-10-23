@@ -43,6 +43,8 @@ public:
 	UPROPERTY()
 	TObjectPtr<USceneComponent> HomingTargetSceneComponent;
 
+	TObjectPtr<UNiagaraComponent> ProjectileEffectComponent;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Destroyed() override;
@@ -70,7 +72,6 @@ private:
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<UNiagaraSystem> ProjectileEffect;
-	TObjectPtr<UNiagaraComponent> ProjectileEffectComponent;
 
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<USoundBase> ImpactSound;

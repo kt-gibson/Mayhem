@@ -57,6 +57,7 @@ void AMayhemProjectile::BeginPlay()
 			FName(),
 			GetActorLocation(),
 			GetActorRotation(),
+			//GetActorForwardVector().Rotation(),
 			EAttachLocation::KeepWorldPosition,
 			true
 		);
