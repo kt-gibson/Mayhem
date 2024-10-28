@@ -69,6 +69,8 @@ public:
 
 	FOnDamageSignature OnDamageDelegate;
 
+	bool bDead = false;
+
 protected:
 	//Functions
 	virtual void BeginPlay() override;
@@ -117,8 +119,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Movement")
 	float BlockMovementSpeed = 125.f;
-
-	bool bDead = false;
 
 	bool bIsBlocking = false; // Currently only used by skeleton warriors to check if they should block or not
 

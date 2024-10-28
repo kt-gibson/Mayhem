@@ -35,6 +35,9 @@ public:
 	UFUNCTION(BlueprintPure)
 	float GetDamageAtLevel() const;
 	
+	UFUNCTION(BlueprintPure)
+	AActor* GetNearestLivingActor(const TArray<AActor*>& ActorsTocheck, const FVector& Origin);
+
 protected:
 	UFUNCTION(BlueprintPure)
 	FTaggedMontage GetRandomTaggedMontageFromArray(const TArray<FTaggedMontage>& TaggedMontages) const;
