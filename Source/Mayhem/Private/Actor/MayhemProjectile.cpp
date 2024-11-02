@@ -85,8 +85,9 @@ void AMayhemProjectile::OnHit()
 //This function is primarily called for the edge case that Destroy might replicate before overlap does to clients. It's MP specific so unlikely to happen in SP
 void AMayhemProjectile::Destroyed()
 {
-	//This is throwing a nullptr exception of some kind. Maybe do is valid? This may not disable sound as needed then.
-	if (IsValid(TrailingSoundComponent))
+	//IsValid is not sufficient to catch 100% of instances where this actor might be garbage collected even if it passes
+	//nullptr check. Adding in IsValidLowLevelFast to help reduce / eliminate the occasionall nullptr errors
+	if (IsValid(TrailingSoundComponent) && TrailingSoundComponent->IsValidLowLevelFast())
 	{
 		TrailingSoundComponent->Stop();
 		TrailingSoundComponent->DestroyComponent();
