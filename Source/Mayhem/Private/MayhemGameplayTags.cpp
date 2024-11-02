@@ -323,6 +323,20 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Cooldown.Warlord.AOE"),
 		FString("AOE cooldown tag"));
 
+	//Skeleton Mage
+	GameplayTags.Abilities_Mage_Teleport = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Mage.Teleport"),
+		FString("Mage teleport ability"));
+
+	GameplayTags.Abilities_Mage_LightningCircle = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Mage.LightningCircle"),
+		FString("Mage Lightning Circle ability"));
+
+	//Skeleton Warrior
+	GameplayTags.Abilities_Warrior_Whirlwind = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Warrior.Whirlwind"),
+		FString("Warrior Whirlwind ability"));
+
 	//Loot
 	GameplayTags.Loot_Spell = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Loot.Spell"),

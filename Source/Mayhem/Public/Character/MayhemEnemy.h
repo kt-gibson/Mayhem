@@ -8,6 +8,8 @@
 #include "Interaction/EnemyInterface.h"
 #include "MayhemEnemy.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnAbilityCompleteSignature);
+
 class UWidgetComponent;
 class UBehaviorTree;
 class AMayhemAIController;
@@ -61,6 +63,9 @@ public:
 	//AI
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI")
 	TObjectPtr<UBehaviorTree> BehaviorTree;
+
+	UPROPERTY(BlueprintAssignable, BlueprintCallable)
+	FOnAbilityCompleteSignature OnAbilityCompleteDelegate;
 
 protected:
 	virtual void BeginPlay() override;

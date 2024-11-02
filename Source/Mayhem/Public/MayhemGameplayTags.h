@@ -128,8 +128,11 @@ public:
 	FGameplayTag Cooldown_Warlord_AOE;
 
 	//Skeleton Mage
+	FGameplayTag Abilities_Mage_Teleport;
+	FGameplayTag Abilities_Mage_LightningCircle;
 
 	//Skeleton Warrior
+	FGameplayTag Abilities_Warrior_Whirlwind;
 
 	//Bone Pile
 

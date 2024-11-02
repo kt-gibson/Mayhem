@@ -6,7 +6,7 @@
 #include "UObject/Interface.h"
 #include "EnemyInterface.generated.h"
 
-class AFireMage;
+//class AFireMage;
 
 UENUM(BlueprintType)
 enum class ESpeed : uint8
