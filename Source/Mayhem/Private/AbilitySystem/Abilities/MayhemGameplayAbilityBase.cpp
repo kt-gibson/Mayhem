@@ -3,6 +3,7 @@
 
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
+#include "Abilities/Tasks/AbilityTask.h"
 
 FString UMayhemGameplayAbilityBase::GetDescription(int32 Level)
 {
