@@ -27,6 +27,7 @@ public:
 	
 	UMayhemAbilityTask_Tick(const FObjectInitializer& ObjectInitializer);
 
+	UFUNCTION(BlueprintCallable, Category = "Ability|Tasks", meta = (HidePin = "OwningAbility", DefaultToSelf = "OwningAbility", BlueprintInternalUseOnly = "TRUE"))
 	static UMayhemAbilityTask_Tick* AbilityTaskOnTick(UGameplayAbility* OwningAbility, FName TaskInstanceName);
 
 	virtual void Activate() override;
