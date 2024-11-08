@@ -60,6 +60,9 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	float DefaultDefendRadius = 350.f;
 
+	UPROPERTY(BlueprintReadWrite)
+	bool bIsEnraged = false;
+
 	//AI
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "AI")
 	TObjectPtr<UBehaviorTree> BehaviorTree;

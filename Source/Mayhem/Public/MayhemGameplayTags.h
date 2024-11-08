@@ -133,6 +133,7 @@ public:
 
 	//Skeleton Warrior
 	FGameplayTag Abilities_Warrior_Whirlwind;
+	FGameplayTag Abilities_Warrior_Enrage;
 
 	//Bone Pile
 

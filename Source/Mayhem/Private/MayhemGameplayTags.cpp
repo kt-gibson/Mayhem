@@ -336,6 +336,9 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Warrior_Whirlwind = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Warrior.Whirlwind"),
 		FString("Warrior Whirlwind ability"));
+	GameplayTags.Abilities_Warrior_Enrage = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Warrior.Enrage"),
+		FString("Warrior Enrage ability"));
 
 	//Loot
 	GameplayTags.Loot_Spell = UGameplayTagsManager::Get().AddNativeGameplayTag(
