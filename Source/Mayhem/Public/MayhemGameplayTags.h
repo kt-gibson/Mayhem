@@ -137,6 +137,12 @@ public:
 
 	//Bone Pile
 
+	//Golem
+	FGameplayTag Abilities_Golem_FrostStorm;
+	FGameplayTag Abilities_Golem_FrostBursts;
+	FGameplayTag Abilities_Golem_FrostBolt;
+	//FGameplayTag Abilities_Golem_Circle;
+
 	//Loot Tags
 	FGameplayTag Loot_Spell;
 	FGameplayTag Loot_Perk;

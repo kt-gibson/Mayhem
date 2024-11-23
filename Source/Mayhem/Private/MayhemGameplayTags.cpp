@@ -340,6 +340,17 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Warrior.Enrage"),
 		FString("Warrior Enrage ability"));
 
+	//Golem
+	GameplayTags.Abilities_Golem_FrostBolt = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Golem.FrostBolt"),
+		FString("Golem frost bolt ability"));
+	GameplayTags.Abilities_Golem_FrostBursts = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Golem.FrostBursts"),
+		FString("Golem frost bursts ability"));
+	GameplayTags.Abilities_Golem_FrostStorm = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Golem.FrostStorm"),
+		FString("Golem frost storm ability"));
+
 	//Loot
 	GameplayTags.Loot_Spell = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Loot.Spell"),
