@@ -93,5 +93,11 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	bool GetIsBlocking();
 
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	void SetHomingSceneComponent(USceneComponent* SceneComponent);
+
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
+	USceneComponent* GetHomingSceneComponent() const;
+
 	virtual FOnDamageSignature& GetOnDamageSignature() = 0;
 };

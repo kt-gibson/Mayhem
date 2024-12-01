@@ -57,6 +57,8 @@ public:
 	virtual FOnDamageSignature& GetOnDamageSignature() override;
 	virtual void SetIsBlocking_Implementation(bool bInIsBlocking);
 	virtual bool GetIsBlocking_Implementation();
+	virtual void SetHomingSceneComponent_Implementation(USceneComponent* SceneComponent);
+	virtual USceneComponent* GetHomingSceneComponent_Implementation() const;
 
 	UFUNCTION(BlueprintCallable)
 	void SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled);
@@ -121,6 +123,8 @@ protected:
 	float BlockMovementSpeed = 125.f;
 
 	bool bIsBlocking = false; // Currently only used by skeleton warriors to check if they should block or not
+
+	TObjectPtr<USceneComponent> HomingSceneComponent;
 
 	//Dissolve effects
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)

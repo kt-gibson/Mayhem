@@ -34,6 +34,8 @@ ABaseCharacter::ABaseCharacter()
 	WeaponBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WeaponBox->SetCollisionResponseToAllChannels(ECollisionResponse::ECR_Overlap);
 	WeaponBox->SetCollisionResponseToChannel(ECollisionChannel::ECC_Pawn, ECollisionResponse::ECR_Ignore);
+
+	HomingSceneComponent = GetRootComponent();
 }
 
 UAbilitySystemComponent* ABaseCharacter::GetAbilitySystemComponent() const
@@ -97,6 +99,16 @@ void ABaseCharacter::SetIsBlocking_Implementation(bool bInIsBlocking)
 bool ABaseCharacter::GetIsBlocking_Implementation()
 {
 	return bIsBlocking;
+}
+
+void ABaseCharacter::SetHomingSceneComponent_Implementation(USceneComponent* SceneComponent)
+{
+	HomingSceneComponent = SceneComponent;
+}
+
+USceneComponent* ABaseCharacter::GetHomingSceneComponent_Implementation() const
+{
+	return HomingSceneComponent;
 }
 
 void ABaseCharacter::SetWeaponCollision(ECollisionEnabled::Type CollisionEnabled)

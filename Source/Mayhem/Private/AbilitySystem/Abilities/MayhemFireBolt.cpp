@@ -98,7 +98,8 @@ void UMayhemFireBolt::SpawnProjectiles(const FVector& ProjectileTargetLocation, 
 
 		if (HomingTarget && HomingTarget->Implements<UCombatInterface>())
 		{
-			Projectile->ProjectileMovement->HomingTargetComponent = HomingTarget->GetRootComponent();
+			USceneComponent* SceneComp = ICombatInterface::Execute_GetHomingSceneComponent(HomingTarget);
+			Projectile->ProjectileMovement->HomingTargetComponent = ICombatInterface::Execute_GetHomingSceneComponent(HomingTarget);//HomingTarget->GetRootComponent();
 		}
 		else
 		{
