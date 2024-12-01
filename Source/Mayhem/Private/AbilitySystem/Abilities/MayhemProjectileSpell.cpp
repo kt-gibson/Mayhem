@@ -18,7 +18,7 @@ void UMayhemProjectileSpell::ActivateAbility(const FGameplayAbilitySpecHandle Ha
 }
 
 //This function will spawn a projectile and angle it towards the center screen using a ray trace. It is blueprint callable for use with anim notifies
-void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool bIsPlayer, const FVector& TargetLocation)//Refactor - Include param for whether player is spawning, also either need socket location or socket tag, Need a combat target too for AI
+void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool bIsPlayer, const FVector& TargetLocation, bool bRandomizeTarget)//Refactor - Include param for whether player is spawning, also either need socket location or socket tag, Need a combat target too for AI
 {
 	//const bool bIsServer = HasAuthority(&ActivationInfo); //This will be true in SP - Since I migrated the below code from Acivate Ability need a new way to get authority info
 	const bool bIsServer = GetAvatarActorFromActorInfo()->HasAuthority();
@@ -34,10 +34,19 @@ void UMayhemProjectileSpell::SpawnProjectile(const FGameplayTag& SocketTag, bool
 	if (bIsPlayer)
 		TraceToScreenCenter(Rotation, SocketLocation); //This function will project a trace to some point x units from center screen and get a vector between socket location and target.
 	else
-		Rotation = (TargetLocation - SocketLocation).Rotation();
+	{
+		if (bRandomizeTarget)
+		{
+			const float RandY = FMath::RandRange(-300.f, 300.f); //3 Meters left and right of target
+			FVector RandomizedTargetLocation = FVector(TargetLocation.X, TargetLocation.Y + RandY, TargetLocation.Z);
+			Rotation = (RandomizedTargetLocation - SocketLocation).Rotation();
+		}
+		else
+			Rotation = (TargetLocation - SocketLocation).Rotation();
+	}
 
 	//Test block for fixing rotation on projectile
-	Rotation = GetAvatarActorFromActorInfo()->GetActorForwardVector().Rotation();
+	//Rotation = GetAvatarActorFromActorInfo()->GetActorForwardVector().Rotation();
 
 	FTransform SpawnTransform;
 	SpawnTransform.SetLocation(SocketLocation);

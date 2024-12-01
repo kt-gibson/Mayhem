@@ -28,7 +28,7 @@ protected:
 
 	//Refactor notes: Currently passing in a bool for IsPlayer and a target location that isn't used by player calls to this function. Since BP functions can't be overloaded chose this implementation
 	UFUNCTION(BlueprintCallable, Category = "Projectile")
-	void SpawnProjectile(const FGameplayTag& SocketTag, bool bIsPlayer, const FVector& TargetLocation); //This function is going to be used in BP so that the activate ability function is only called after waiting for a specific anim notify
+	void SpawnProjectile(const FGameplayTag& SocketTag, bool bIsPlayer, const FVector& TargetLocation, bool bRandomizeTarget = false); //This function is going to be used in BP so that the activate ability function is only called after waiting for a specific anim notify
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TSubclassOf<AMayhemProjectile> ProjectileClass;
