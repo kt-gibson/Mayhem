@@ -109,6 +109,10 @@ public:
 	FGameplayAttributeData PoisonResist;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, PoisonResist);
 
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_PhysicalResist, Category = "Resistance Attributes")
+	FGameplayAttributeData PhysicalResist;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, PhysicalResist);
+
 	//Damage Modifying Attributes
 	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_CriticalHitChance, Category = "Damage Modifying Attributes")
 	FGameplayAttributeData CriticalHitChance;
@@ -154,6 +158,8 @@ public:
 	void OnRep_LightningResist(const FGameplayAttributeData& OldLightningResist) const;
 	UFUNCTION()
 	void OnRep_PoisonResist(const FGameplayAttributeData& OldPoisonResist) const;
+	UFUNCTION()
+	void OnRep_PhysicalResist(const FGameplayAttributeData& OldPhysicalResist) const;
 
 	//Damage modifying attributes replication functions
 	UFUNCTION()

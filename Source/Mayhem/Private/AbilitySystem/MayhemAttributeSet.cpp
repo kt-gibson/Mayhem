@@ -29,6 +29,7 @@ UMayhemAttributeSet::UMayhemAttributeSet()
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_ColdResist, GetColdResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_LightningResist, GetLightningResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_PoisonResist, GetPoisonResistAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_PhysicalResist, GetPhysicalResistAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitResist, GetCriticalHitResistAttribute);
 
 	//Map damage tags
@@ -357,6 +358,11 @@ void UMayhemAttributeSet::OnRep_LightningResist(const FGameplayAttributeData& Ol
 void UMayhemAttributeSet::OnRep_PoisonResist(const FGameplayAttributeData& OldPoisonResist) const
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, PoisonResist, OldPoisonResist);
+}
+
+void UMayhemAttributeSet::OnRep_PhysicalResist(const FGameplayAttributeData& OldPhysicalResist) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, PhysicalResist, OldPhysicalResist);
 }
 
 void UMayhemAttributeSet::OnRep_CriticalHitChance(const FGameplayAttributeData& OldCriticalHitChance) const

@@ -29,6 +29,7 @@ public:
 	FGameplayTag Attributes_Secondary_ColdResist;
 	FGameplayTag Attributes_Secondary_LightningResist;
 	FGameplayTag Attributes_Secondary_PoisonResist;
+	FGameplayTag Attributes_Secondary_PhysicalResist;
 
 	FGameplayTag Attributes_Secondary_CriticalHitChance;
 	FGameplayTag Attributes_Secondary_CriticalHitDamage;

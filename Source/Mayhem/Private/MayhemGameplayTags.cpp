@@ -127,6 +127,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Attributes.Secondary.PoisonResist"),
 		FString("Reduces poison based damage."));
 
+	GameplayTags.Attributes_Secondary_PhysicalResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Secondary.PhysicalResist"),
+		FString("Reduces Physical based damage."));
+
 	//Debuffs
 	GameplayTags.Debuff_Burn = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Debuff.Burn"),
@@ -154,9 +158,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 
 	//Map of damage types to resistances - TODO: Implement damage types and resist calculations in ExecCalc_Damage - this means mapping them properly in that class
 	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Fire, GameplayTags.Attributes_Secondary_FireResist);
-	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Cold, GameplayTags.Attributes_Secondary_ColdResist);
-	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Lightning, GameplayTags.Attributes_Secondary_LightningResist);
-	//GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Poison, GameplayTags.Attributes_Secondary_PoisonResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Cold, GameplayTags.Attributes_Secondary_ColdResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Lightning, GameplayTags.Attributes_Secondary_LightningResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Poison, GameplayTags.Attributes_Secondary_PoisonResist);
+	GameplayTags.DamageTypesToResistances.Add(GameplayTags.Damage_Physical, GameplayTags.Attributes_Secondary_PhysicalResist);
 
 	//Map of debuffs to damage types
 	GameplayTags.DamageTypesToDebuffs.Add(GameplayTags.Damage_Fire, GameplayTags.Debuff_Burn);

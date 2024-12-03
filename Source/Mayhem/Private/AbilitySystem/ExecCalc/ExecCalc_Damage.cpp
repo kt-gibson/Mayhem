@@ -14,6 +14,10 @@
 struct MayhemDamageStatics
 {
 	DECLARE_ATTRIBUTE_CAPTUREDEF(FireResist); //This uses macro magic to create an FProperty and FGameplayEffectAttributeCaptureDefinition variable
+	DECLARE_ATTRIBUTE_CAPTUREDEF(ColdResist);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(LightningResist);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(PoisonResist);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(PhysicalResist);
 
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitChance);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitDamage);
@@ -24,6 +28,10 @@ struct MayhemDamageStatics
 	MayhemDamageStatics()
 	{
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, FireResist, Target, false); //This uses macro magic to define an attribute capture def - Needs class, attribute, source/target, bool on whether to snapshot
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, ColdResist, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, LightningResist, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, PoisonResist, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, PhysicalResist, Target, false);
 
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitChance, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitDamage, Source, false);
@@ -47,6 +55,10 @@ static const MayhemDamageStatics& DamageStatics()
 UExecCalc_Damage::UExecCalc_Damage()
 {
 	RelevantAttributesToCapture.Add(DamageStatics().FireResistDef); //Add fire resist as an attribute we want to capture
+	RelevantAttributesToCapture.Add(DamageStatics().ColdResistDef);
+	RelevantAttributesToCapture.Add(DamageStatics().LightningResistDef);
+	RelevantAttributesToCapture.Add(DamageStatics().PoisonResistDef);
+	RelevantAttributesToCapture.Add(DamageStatics().PhysicalResistDef);
 
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitChanceDef);
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitDamageDef);
@@ -59,6 +71,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 	const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_FireResist, DamageStatics().FireResistDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_ColdResist, DamageStatics().ColdResistDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_LightningResist, DamageStatics().LightningResistDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_PoisonResist, DamageStatics().PoisonResistDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_PhysicalResist, DamageStatics().PhysicalResistDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitChance, DamageStatics().CriticalHitChanceDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitDamage, DamageStatics().CriticalHitDamageDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitResist, DamageStatics().CriticalHitResistDef);
