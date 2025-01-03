@@ -8,6 +8,10 @@ void ULevelSelectWidgetController::BroadcastInitialValues()
 {
 	//Loop an arbitrary amount (using 3 for now) and get a random draw for each iteration to send to widget
 	//Also store these values for later
+	//Because LevelSelectInfo is loaded at runtime we need to make sure it actually finishes loading before accessing or we get a nullptr error.
+	if (LevelSelectInfo.IsPending())
+		LevelSelectInfo.LoadSynchronous();
+
 	if (StoredIndices.Num() > 0)
 	{
 		for (int32 i = 0; i < StoredIndices.Num(); i++)
