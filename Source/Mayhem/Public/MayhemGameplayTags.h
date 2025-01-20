@@ -81,6 +81,8 @@ public:
 	FGameplayTag Abilities_Status_Equipped; //For new spell menu should need: NONE, UNLOCKED, EQUIPPED
 
 	FGameplayTag Abilities_Type_Offensive;
+	FGameplayTag Abilities_Type_Hand_Left;
+	FGameplayTag Abilities_Type_Hand_Right;
 	FGameplayTag Abilities_Type_Passive;
 	FGameplayTag Abilities_Type_None;
 

@@ -246,6 +246,14 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Type.Offensive"),
 		FString("Offensive ability type"));
 
+	GameplayTags.Abilities_Type_Hand_Left = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Type.Hand.Left"),
+		FString("Left Hand ability type"));
+
+	GameplayTags.Abilities_Type_Hand_Right = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Type.Hand.Right"),
+		FString("Right Hand ability type"));
+
 	GameplayTags.Abilities_Type_Passive = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Type.Passive"),
 		FString("Passive ability type"));
