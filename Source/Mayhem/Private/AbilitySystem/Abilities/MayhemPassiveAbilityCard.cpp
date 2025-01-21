@@ -3,3 +3,21 @@
 
 #include "AbilitySystem/Abilities/MayhemPassiveAbilityCard.h"
 
+bool UMayhemPassiveAbilityCard::TakeDamageAndCheckIfDead(int32 DamageAmount)
+{
+	PerkCardData.Health -= DamageAmount;
+
+	if (PerkCardData.Health <= 0)
+		return true; //True means the card is destroyed - discard the perk.
+
+	return false;
+}
+
+void UMayhemPassiveAbilityCard::SetCardData(const FPackagedCardData& CardData)
+{
+	PerkCardData.Title = CardData.Title;
+	PerkCardData.Description = CardData.Description;
+	PerkCardData.CardTag = CardData.CardTag;
+	PerkCardData.Health = CardData.Health;
+	PerkCardData.Damage = CardData.Damage;
+}

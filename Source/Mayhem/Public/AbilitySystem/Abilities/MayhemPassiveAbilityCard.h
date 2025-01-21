@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystem/Abilities/MayhemPassiveAbility.h"
+#include "AbilitySystem/Data/CardData.h"
 #include "MayhemPassiveAbilityCard.generated.h"
 
 /**
@@ -19,4 +20,10 @@ class MAYHEM_API UMayhemPassiveAbilityCard : public UMayhemPassiveAbility
 {
 	GENERATED_BODY()
 	
+public:
+	bool TakeDamageAndCheckIfDead(int32 DamageAmount);
+	void SetCardData(const FPackagedCardData& CardData);
+
+private:
+	FPackagedCardData PerkCardData; //Note - PerkCardData.CardTag dictates what possible card effect this will have. This is derived in TCG system
 };

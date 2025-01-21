@@ -7,10 +7,13 @@
 #include "GameplayTagContainer.h"
 #include "CardData.generated.h"
 
+class UGameplayEffect;
+
 USTRUCT(BlueprintType)
 struct FCardDataInfo
 {
 	GENERATED_BODY()
+
 	UPROPERTY(EditDefaultsOnly)
 	FString Title = TEXT("<Title></>");
 
@@ -19,12 +22,68 @@ struct FCardDataInfo
 
 	UPROPERTY(EditDefaultsOnly)
 	FGameplayTag CardTag = FGameplayTag();
+};
+
+USTRUCT(BlueprintType)
+struct FPackagedCardData
+{
+	GENERATED_BODY()
+
+	FString Title;
+
+	FString Description;
+
+	FGameplayTag CardTag;
+
+	int32 Health;
+
+	int32 Damage;
+};
+
+/*USTRUCT(BlueprintType)
+struct FEnemyCardDataInfo
+{
+	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	int32 Health;
-	
+	FString Title = TEXT("<Title></>");
+
 	UPROPERTY(EditDefaultsOnly)
-	int32 Damage;
+	FString Description = TEXT("<Default></>");
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag CardTag = FGameplayTag();
+};*/
+
+USTRUCT(BlueprintType)
+struct FEnemyCardEffectInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Title = TEXT("<Title></>");
+
+	UPROPERTY(EditDefaultsOnly)
+	FString Description = TEXT("<Default></>");
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag EffectTag = FGameplayTag();
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<const UTexture2D> Card = nullptr; //This is the card texture
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UGameplayEffect> EnemyCardEffect;
+};
+
+USTRUCT(BlueprintType)
+struct FPackagedEnemyCardData
+{
+	GENERATED_BODY()
+
+	FPackagedCardData EnemyCardDataInfo = FPackagedCardData();
+
+	FEnemyCardEffectInfo EnemyCardEffectInfo = FEnemyCardEffectInfo();
 };
 
 USTRUCT(BlueprintType)
@@ -33,16 +92,16 @@ struct FCardAttributes
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	int32 maxHP;
+	int32 MaxHP = 4;
 
 	UPROPERTY(EditDefaultsOnly)
-	int32 minHP;
+	int32 MinHP = 1;
 
 	UPROPERTY(EditDefaultsOnly)
-	int32 maxDmg;
+	int32 MaxDmg = 3;
 
 	UPROPERTY(EditDefaultsOnly)
-	int32 minDmg;
+	int32 MinDmg = 1;
 };
 
 /**
@@ -60,13 +119,20 @@ class MAYHEM_API UCardData : public UDataAsset
 	GENERATED_BODY()
 	
 public:
+	FPackagedCardData DrawPlayerCard();
+	FPackagedEnemyCardData DrawEnemyCard();
+	
 	UPROPERTY(EditDefaultsOnly)
 	TArray<FCardDataInfo> CardDataArray;
 
 	UPROPERTY(EditDefaultsOnly)
+	TArray<FEnemyCardEffectInfo> EnemyCardDataArray;
+
+	UPROPERTY(EditDefaultsOnly)
 	FCardAttributes CardAttributes;
 
-protected:
-
+private:
+	void GetRandomCard(FPackagedCardData& PackagedCardData);
+	void GetRandomEffect(FEnemyCardEffectInfo& EffectInfo);
 
 };
