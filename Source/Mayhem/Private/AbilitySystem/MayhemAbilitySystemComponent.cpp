@@ -12,6 +12,7 @@
 #include "Game/LoadScreenSaveGame.h"
 #include "AbilitySystem/Data/SpellLevelUpInfo.h"
 #include "AbilitySystem/Abilities/MayhemPassiveAbility.h"
+#include "AbilitySystem/Abilities/MayhemPassiveAbilityCard.h"
 
 //This function will register the ability system to the deledate found in ASC. It is call by AFireMage::InitAbilityActorInfo()
 void UMayhemAbilitySystemComponent::AbilityActorInfoSet()
@@ -526,28 +527,39 @@ void UMayhemAbilitySystemComponent::GrantNewAbility(TSubclassOf<UGameplayAbility
 	ClientUpdateAbilityStatus(AbilityTag, FMayhemGameplayTags::Get().Abilities_Status_Unlocked, Level);
 }
 
-void UMayhemAbilitySystemComponent::GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level)
+void UMayhemAbilitySystemComponent::GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, const FPackagedCardData& InCardData, float Level)
 {
 	FGameplayAbilitySpec AbilitySpec = FGameplayAbilitySpec(PerkToGive, Level);
 	AbilitySpec.DynamicAbilityTags.AddTag(FMayhemGameplayTags::Get().Abilities_Status_Equipped); //Not sure we actually need an 'unlocked' state for perks. You just have them
 	GiveAbilityAndActivateOnce(AbilitySpec);
 	MarkAbilitySpecDirty(AbilitySpec);
 	ClientUpdateAbilityStatus(PerkTag, FMayhemGameplayTags::Get().Abilities_Status_Equipped, Level);
+
+	//After ability is applied, retrieve the passive card version and set the card data
+	if (FGameplayAbilitySpec* NewAbilitySpec = GetSpecFromAbilityTag(PerkTag))
+	{
+		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(NewAbilitySpec->Ability))
+		{
+			PassiveAbility->SetCardData(InCardData);
+		}
+	}
 }
 
 void UMayhemAbilitySystemComponent::UpgradePerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level)
 {
 	bool bAbilityEnded = false;
 	int32 NewLevel;
+	FPackagedCardData PackagedCardData;
 
 	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(PerkTag))
 	{
-		if (UMayhemPassiveAbility* PassiveAbility = Cast<UMayhemPassiveAbility>(AbilitySpec->Ability))
+		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(AbilitySpec->Ability))
 		{
 			if (Level < PassiveAbility->GetMaxLevel())
 			{
 				NewLevel = FMath::Clamp(AbilitySpec->Level + Level, 1.f, PassiveAbility->GetMaxLevel());
 
+				PackagedCardData = PassiveAbility->GetCardData(); //Make sure to get the CURRENT card data of the ability to be ended so it is persisted.
 				DeactivatePassiveAbility.Broadcast(PerkTag); //Broadcast to the passive ability listener to end ability and remove gameplay effect
 				bAbilityEnded = true;
 			}
@@ -557,7 +569,7 @@ void UMayhemAbilitySystemComponent::UpgradePerk(TSubclassOf<UGameplayAbility> Pe
 	//If we successfully ended the ability then re-apply it with the new level
 	if (bAbilityEnded)
 	{
-		GrantNewPerk(PerkToGive, PerkTag, NewLevel);
+		GrantNewPerk(PerkToGive, PerkTag, PackagedCardData, NewLevel); //Jan 26, 2025 - PackagedCardData added in.
 	}
 }
 

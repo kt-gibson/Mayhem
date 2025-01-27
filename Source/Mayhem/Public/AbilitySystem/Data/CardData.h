@@ -37,6 +37,8 @@ struct FPackagedCardData
 
 	int32 Health;
 
+	int32 MaxHealth;
+
 	int32 Damage;
 };
 

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "UI/WidgetController/MayhemWidgetController.h"
 #include "AbilitySystem/Data/LootTable.h"
+#include "AbilitySystem/Data/CardData.h"
 #include "LootMenuWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FLootItemSignature, FGameplayTag, LootTypeTag, FGameplayTag, ItemTypeTag, FString, ItemTitle, FString, ItemDescription, int32, ItemIndex);
@@ -35,6 +36,9 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FOnPlayerStatChangedSignature SpellPointsChanged;
 
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UCardData> CardDataAsset;
+
 private:
 	FMayhemLootTable LocalLootTable;
 
@@ -53,5 +57,7 @@ private:
 	void DetermineModifierLootQuality(int32 Index);
 
 	int32 CurrentSpellPoints = 0;
+
+	FPackagedCardData PackagedCardData;
 
 };

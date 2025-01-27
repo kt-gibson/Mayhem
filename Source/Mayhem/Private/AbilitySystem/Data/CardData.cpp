@@ -31,7 +31,8 @@ void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData)
 	PackagedCardData.CardTag = CardDataArray[CardIdx].CardTag;
 
 	//2. Get the random health
-	PackagedCardData.Health = FMath::RandRange(CardAttributes.MinHP, CardAttributes.MaxHP);
+	PackagedCardData.MaxHealth = FMath::RandRange(CardAttributes.MinHP, CardAttributes.MaxHP);
+	PackagedCardData.Health = PackagedCardData.MaxHealth;
 
 	//3. Get the random damage
 	PackagedCardData.Damage = FMath::RandRange(CardAttributes.MinDmg, CardAttributes.MaxDmg);

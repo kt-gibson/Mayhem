@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "UI/WidgetController/MayhemWidgetController.h"
+#include "AbilitySystem/Data/CardData.h"
 #include "LevelSelectWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
@@ -32,6 +33,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<ULevelSelectInfo> LevelSelectInfo;
+
+	UPROPERTY(EditDefaultsOnly)
+	TObjectPtr<UCardData> CardData;
 
 private:
 	TArray<int32> StoredIndices;

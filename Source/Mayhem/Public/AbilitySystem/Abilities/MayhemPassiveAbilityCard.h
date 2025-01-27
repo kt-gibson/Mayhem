@@ -23,6 +23,7 @@ class MAYHEM_API UMayhemPassiveAbilityCard : public UMayhemPassiveAbility
 public:
 	bool TakeDamageAndCheckIfDead(int32 DamageAmount);
 	void SetCardData(const FPackagedCardData& CardData);
+	FPackagedCardData GetCardData() { return PerkCardData; }
 
 private:
 	FPackagedCardData PerkCardData; //Note - PerkCardData.CardTag dictates what possible card effect this will have. This is derived in TCG system

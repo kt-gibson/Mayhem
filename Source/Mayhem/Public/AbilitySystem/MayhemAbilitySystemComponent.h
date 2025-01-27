@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AbilitySystemComponent.h"
+#include "AbilitySystem/Data/CardData.h"
 #include "MayhemAbilitySystemComponent.generated.h"
 
 DECLARE_MULTICAST_DELEGATE(FAbilitiesGiven); //Delegate broadcast when abilities are given to actor
@@ -79,7 +80,7 @@ public:
 	//Loot system based functions
 	void GetDescriptionByAbilityTag(const FGameplayTag& AbilityTag, FString& OutTitle, FString& OutDescription);
 	void GrantNewAbility(TSubclassOf<UGameplayAbility> AbilityToGive, const FGameplayTag& AbilityTag, float Level = 1.f);
-	void GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
+	void GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, const FPackagedCardData& InCardData, float Level = 1.f);
 	void UpgradePerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
 
 	void AddToXPModifiers(float InXPModifier);
