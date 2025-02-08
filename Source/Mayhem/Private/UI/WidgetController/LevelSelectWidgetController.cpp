@@ -39,4 +39,14 @@ void ULevelSelectWidgetController::HandleLevelSelection(int32 LevelSelectIndex)
 	SendMapToActorDelegate.Broadcast(LevelSelectInfo->LevelOptions[LevelSelectIndex].MapName);
 
 	ReceiveInteractionDelegate.Broadcast();
+
+	/*
+		TODO:
+		1. Create a function that will create the Card HUD widget
+			a. Card HUD will prompt player whether they want to challenge the incoming world modifiers
+			- If yes then it will begin the process of drawing the hand for each player
+			- If no it will draw x number of gameplay effects and pass those off to the next level as GEs to be applied on each enemy when they BeginPlay
+			b. Also need a EditDefaultsOnly widget reference so that the card HUD is created correctly.
+		2. Will need functions to handle both of the above options
+	*/
 }

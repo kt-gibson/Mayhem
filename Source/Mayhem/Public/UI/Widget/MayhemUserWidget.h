@@ -22,6 +22,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetWidgetController(UObject* InWidgetController);
 
+	UFUNCTION(BlueprintCallable)
+	void SetWidgetCenterScreenPosition();
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<UObject> WidgetController; //Note - This is meant to be very generic. Adds versatility
 
