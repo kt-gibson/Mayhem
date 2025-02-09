@@ -32,6 +32,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void GetPlayerHand();
 
+	UFUNCTION(BlueprintCallable)
+	void GetEnemyHand();
+
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
 
@@ -48,6 +51,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	int32 MaxHandSize = 4;
+
+	UPROPERTY(EditDefaultsOnly)
+	int32 MaxEnemyHandSize = 4;
 
 private:
 	TArray<int32> StoredIndices;
