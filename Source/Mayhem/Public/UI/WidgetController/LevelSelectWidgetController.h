@@ -5,10 +5,13 @@
 #include "CoreMinimal.h"
 #include "UI/WidgetController/MayhemWidgetController.h"
 #include "AbilitySystem/Data/CardData.h"
+#include "GameplayTagContainer.h"
 #include "LevelSelectWidgetController.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardTag,
+	int32, CardHealth, int32, CardDamage);
 
 class ULevelSelectInfo;
 
@@ -26,6 +29,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void HandleLevelSelection(int32 LevelSelectIndex);
 
+	UFUNCTION(BlueprintCallable)
+	void GetPlayerHand();
+
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
 
@@ -36,6 +42,12 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TObjectPtr<UCardData> CardData;
+
+	UPROPERTY(BlueprintAssignable)
+	FCardData CardDataDelegate;
+
+	UPROPERTY(EditDefaultsOnly)
+	int32 MaxHandSize = 4;
 
 private:
 	TArray<int32> StoredIndices;

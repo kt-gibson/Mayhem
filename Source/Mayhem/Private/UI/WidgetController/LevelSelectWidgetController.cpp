@@ -2,6 +2,8 @@
 
 
 #include "UI/WidgetController/LevelSelectWidgetController.h"
+#include "AbilitySystem/Abilities/MayhemPassiveAbilityCard.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/Data/LevelSelectInfo.h"
 
 void ULevelSelectWidgetController::BroadcastInitialValues()
@@ -49,4 +51,24 @@ void ULevelSelectWidgetController::HandleLevelSelection(int32 LevelSelectIndex)
 			b. Also need a EditDefaultsOnly widget reference so that the card HUD is created correctly.
 		2. Will need functions to handle both of the above options
 	*/
+}
+
+void ULevelSelectWidgetController::GetPlayerHand()
+{
+	const TArray<FGameplayAbilitySpec> Abilities = GetMayhemASC()->GetActivatableAbilities();
+	int32 CurrentHandCount = 0;
+
+	for (const FGameplayAbilitySpec& AbilitySpec : Abilities)
+	{
+		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(AbilitySpec.Ability.Get()))
+		{
+			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
+			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardTag,
+				IndividualCardData.Health, IndividualCardData.Damage);
+			CurrentHandCount++;
+		}
+
+		if (CurrentHandCount >= MaxHandSize)
+			return;
+	}
 }
