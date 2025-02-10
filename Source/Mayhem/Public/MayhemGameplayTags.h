@@ -155,6 +155,12 @@ public:
 	FGameplayTag Modifier_XP_Gain;
 	FGameplayTag Modifier_Level_Cap;
 
+	//Card Tags
+	FGameplayTag TCG_Player;
+	FGameplayTag TCG_Enemy;
+
+	//TODO: Card Effect Tags
+
 protected:
 
 

@@ -21,7 +21,10 @@ struct FCardDataInfo
 	FString Description = TEXT("<Default></>");
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag CardTag = FGameplayTag();
+	FGameplayTag CardOwnerTag = FGameplayTag();
+
+	UPROPERTY(EditDefaultsOnly)
+	FGameplayTag CardEffectTag = FGameplayTag();
 };
 
 USTRUCT(BlueprintType)
@@ -33,7 +36,9 @@ struct FPackagedCardData
 
 	FString Description;
 
-	FGameplayTag CardTag;
+	FGameplayTag CardOwnerTag;
+
+	FGameplayTag CardEffectTag;
 
 	int32 Health;
 

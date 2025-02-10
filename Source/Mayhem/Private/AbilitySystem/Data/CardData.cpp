@@ -28,7 +28,8 @@ void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData)
 	const int32 CardIdx = FMath::RandRange(0, CardDataArray.Num() - 1);
 	PackagedCardData.Title = CardDataArray[CardIdx].Title;
 	PackagedCardData.Description = CardDataArray[CardIdx].Description;
-	PackagedCardData.CardTag = CardDataArray[CardIdx].CardTag;
+	PackagedCardData.CardOwnerTag = CardDataArray[CardIdx].CardOwnerTag; // Enemy draws do not care about owner as they will be played directly. This tag is purely for checking drag and drop responses.
+	PackagedCardData.CardEffectTag = CardDataArray[CardIdx].CardEffectTag;
 
 	//2. Get the random health
 	PackagedCardData.MaxHealth = FMath::RandRange(CardAttributes.MinHP, CardAttributes.MaxHP);

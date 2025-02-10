@@ -10,8 +10,8 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardTag,
-	int32, CardHealth, int32, CardDamage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardTag,
+	int32, CardHealth, int32, CardDamage, bool, isPlayer);
 
 class ULevelSelectInfo;
 

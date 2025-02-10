@@ -63,8 +63,8 @@ void ULevelSelectWidgetController::GetPlayerHand()
 		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(AbilitySpec.Ability.Get()))
 		{
 			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
-			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardTag,
-				IndividualCardData.Health, IndividualCardData.Damage);
+			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardOwnerTag, //TODO Add in effect tag
+				IndividualCardData.Health, IndividualCardData.Damage, true);
 			CurrentHandCount++;
 		}
 
@@ -79,7 +79,7 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	{
 		//TODO - Modify delegate to pass a bool indicating whether this is player or enemy. Info is the same so reuse the same delegate
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
-		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.Title, EnemyCardData.EnemyCardDataInfo.Description,
-			EnemyCardData.EnemyCardDataInfo.CardTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage);
+		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.Title, EnemyCardData.EnemyCardDataInfo.Description, //TODO Add in effect tag
+			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
 	}
 }

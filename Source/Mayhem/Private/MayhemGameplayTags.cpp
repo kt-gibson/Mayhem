@@ -391,4 +391,13 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Modifier_Level_Cap = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Modifier.LevelCap"),
 		FString("Tag denoting Level Cap modifier."));
+
+	//Card
+	GameplayTags.TCG_Player = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.Player"),
+		FString("Tag denoting player related TCG item."));
+
+	GameplayTags.TCG_Enemy = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.Enemy"),
+		FString("Tag denoting enemy related TCG item."));
 }
