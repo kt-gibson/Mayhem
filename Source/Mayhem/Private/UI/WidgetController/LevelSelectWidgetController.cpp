@@ -77,7 +77,6 @@ void ULevelSelectWidgetController::GetEnemyHand()
 {
 	for (int32 i = 0; i < MaxEnemyHandSize; i++)
 	{
-		//TODO - Modify delegate to pass a bool indicating whether this is player or enemy. Info is the same so reuse the same delegate
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
 		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.Title, EnemyCardData.EnemyCardDataInfo.Description, //TODO Add in effect tag
 			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
