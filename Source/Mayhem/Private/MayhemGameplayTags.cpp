@@ -400,4 +400,65 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.TCG_Enemy = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("TCG.Enemy"),
 		FString("Tag denoting enemy related TCG item."));
+
+	//Card Effect Tags
+	GameplayTags.TCG_CardEffect_NoEffect = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.NoEffect"),
+		FString("Tag denoting no card effect."));
+
+	GameplayTags.TCG_CardEffect_Martyr = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Martyr"),
+		FString("Tag denoting the martyr card effect."));
+
+	GameplayTags.TCG_CardEffect_WellOfPower = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.WellOfPower"),
+		FString("Tag denoting well of power card effect."));
+
+	GameplayTags.TCG_CardEffect_BattleForged = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.BattleForged"),
+		FString("Tag denoting battleforged card effect."));
+
+	GameplayTags.TCG_CardEffect_Withdraw = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Withdraw"),
+		FString("Tag denoting the withdraw card effect."));
+
+	GameplayTags.TCG_CardEffect_Swipe = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Swipe"),
+		FString("Tag denoting the swipe card effect."));
+
+	GameplayTags.TCG_CardEffect_Rush = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Rush"),
+		FString("Tag denoting the rush card effect."));
+
+	GameplayTags.TCG_CardEffect_Detonate = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Detonate"),
+		FString("Tag denoting the detonate card effect."));
+
+	GameplayTags.TCG_CardEffect_MassHeal = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.MassHeal"),
+		FString("Tag denoting the mass heal card effect."));
+
+	GameplayTags.TCG_CardEffect_Aegis = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Aegis"),
+		FString("Tag denoting the aegis card effect."));
+
+	GameplayTags.TCG_CardEffect_Rejuvination = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Rejuvination"),
+		FString("Tag denoting the rejuvination card effect."));
+
+	GameplayTags.TCG_CardEffect_CommandingPresence = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.CommandingPresence"),
+		FString("Tag denoting the commanding presence card effect."));
+
+	GameplayTags.TCG_CardEffect_Sabotage = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Sabotage"),
+		FString("Tag denoting the sabotage card effect."));
+
+	GameplayTags.TCG_CardEffect_Mimic = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Mimic"),
+		FString("Tag denoting the mimic card effect."));
+
+	GameplayTags.TCG_CardEffect_Invigorate = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("TCG.CardEffect.Invigorate"),
+		FString("Tag denoting the invigorate card effect."));
 }

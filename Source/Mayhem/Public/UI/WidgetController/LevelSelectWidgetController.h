@@ -8,6 +8,8 @@
 #include "GameplayTagContainer.h"
 #include "LevelSelectWidgetController.generated.h"
 
+class UMayhemUserWidget; //This doesn't break MVC per se, but is walking the line. Could move the struct/enum into Mayhem.h instead.
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardTag,
@@ -35,6 +37,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void GetEnemyHand();
 
+	UFUNCTION(BlueprintCallable)
+	EAIActionDecision GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
+		const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand);
+
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
 
@@ -57,5 +63,9 @@ public:
 
 private:
 	TArray<int32> StoredIndices;
+
+	int32 GetAttackWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& EnemyCardsInPlay);
+	int32 GetDrawCardWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay,
+		const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand);
 
 };

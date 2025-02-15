@@ -159,7 +159,23 @@ public:
 	FGameplayTag TCG_Player;
 	FGameplayTag TCG_Enemy;
 
-	//TODO: Card Effect Tags
+	//Card Effect Tags
+	FGameplayTag TCG_CardEffect_NoEffect;
+	FGameplayTag TCG_CardEffect_Martyr; //Attack actions always target this first
+	FGameplayTag TCG_CardEffect_WellOfPower; //While in play gain +1 Action Points per turn
+	FGameplayTag TCG_CardEffect_BattleForged; //Gain +x shield and +x damage per damage received
+	FGameplayTag TCG_CardEffect_Withdraw; //Target card (allied or enemy) is returned to hand and can be replayed
+	FGameplayTag TCG_CardEffect_Swipe; //This card does x damage to those adjacent to target
+	FGameplayTag TCG_CardEffect_Rush; //This card can attack immediately when played
+	FGameplayTag TCG_CardEffect_Detonate; //On destruction this card does x damage to ALL cards
+	FGameplayTag TCG_CardEffect_MassHeal; //Heal x cards for x HP when played
+	FGameplayTag TCG_CardEffect_Aegis; //Gain x shield each turn
+	FGameplayTag TCG_CardEffect_Rejuvination; //Adjacent cards are healed x HP per turn
+	FGameplayTag TCG_CardEffect_CommandingPresence; //Give a card an additional attack action
+	FGameplayTag TCG_CardEffect_Sabotage; //Reduce a card to 1 HP and 1 Damage
+	FGameplayTag TCG_CardEffect_Mimic; //Copy the effect of another card
+	FGameplayTag TCG_CardEffect_Invigorate; //Gain x AP when played
+
 
 protected:
 

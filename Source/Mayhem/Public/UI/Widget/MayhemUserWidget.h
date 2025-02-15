@@ -4,7 +4,41 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "GameplayTagContainer.h"
 #include "MayhemUserWidget.generated.h"
+
+//This ENUM is used specifically for returning AI actions in the level select flow.
+//Could make this a subclassed set of items but it's only used in one area and subclassing is likely going to be a pain.
+UENUM(BlueprintType)
+enum class EAIActionDecision : uint8
+{
+	Draw_Card,
+	Attack,
+	End_Turn
+};
+
+//This STRUCT is used specifically for returning AI actions in the level select flow.
+//Could make this a subclassed set of items but it's only used in one area and subclassing is likely going to be a pain.
+USTRUCT(BlueprintType)
+struct FAbstractCardData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite)
+	FGameplayTag CardDataEffectTag = FGameplayTag();
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 CardHealth = 0;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 CardDamage = 0;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 CardShield = 0;
+
+	UPROPERTY(BlueprintReadWrite)
+	bool bCanAttack = true;
+};
 
 /**
  *	UMayhemUserWidget
