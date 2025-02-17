@@ -38,8 +38,8 @@ public:
 	void GetEnemyHand();
 
 	UFUNCTION(BlueprintCallable)
-	EAIActionDecision GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
-		const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand);
+	FAIDecision GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
+		const TArray<FAbstractCardData>& AICardsInPlay, const TArray<FAbstractCardData>& AIHand);
 
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
@@ -64,8 +64,9 @@ public:
 private:
 	TArray<int32> StoredIndices;
 
-	int32 GetAttackWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& EnemyCardsInPlay);
+	int32 GetAttackWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& AICardsInPlay);
 	int32 GetDrawCardWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay,
-		const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand);
-
+		const TArray<FAbstractCardData>& AICardsInPlay, const TArray<FAbstractCardData>& AIHand);
+	int32 GetOffensiveCardEffectWeight(const FGameplayTag& CardEffectTag);
+	int32 GetPlayCardEffectWeight(const FGameplayTag& CardEffectTag);
 };

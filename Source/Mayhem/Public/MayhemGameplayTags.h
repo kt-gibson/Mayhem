@@ -175,6 +175,8 @@ public:
 	FGameplayTag TCG_CardEffect_Sabotage; //Reduce a card to 1 HP and 1 Damage
 	FGameplayTag TCG_CardEffect_Mimic; //Copy the effect of another card
 	FGameplayTag TCG_CardEffect_Invigorate; //Gain x AP when played
+	FGameplayTag TCG_CardEffect_Armorer; //Give another card x shield
+	FGameplayTag TCG_CardEffect_Weaponsmith; //Give another card x damage
 
 
 protected:

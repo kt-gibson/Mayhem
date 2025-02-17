@@ -14,7 +14,23 @@ enum class EAIActionDecision : uint8
 {
 	Draw_Card,
 	Attack,
+	Realm_Discard,
 	End_Turn
+};
+
+USTRUCT(BlueprintType)
+struct FAIDecision
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly)
+	EAIActionDecision AIDecision = EAIActionDecision::End_Turn;
+
+	UPROPERTY(BlueprintReadOnly)
+	int32 AIChosenAttackCardIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly)
+	int32 AIChosenTargetCardIdx = 0;
 };
 
 //This STRUCT is used specifically for returning AI actions in the level select flow.

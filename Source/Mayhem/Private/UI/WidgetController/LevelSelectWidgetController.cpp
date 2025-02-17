@@ -6,6 +6,7 @@
 #include "AbilitySystem/MayhemAbilitySystemComponent.h"
 #include "AbilitySystem/Data/LevelSelectInfo.h"
 #include "UI/Widget/MayhemUserWidget.h"
+#include "MayhemGameplayTags.h"
 
 void ULevelSelectWidgetController::BroadcastInitialValues()
 {
@@ -84,58 +85,260 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	}
 }
 
-EAIActionDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
-	const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand)
+FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
+	const TArray<FAbstractCardData>& AICardsInPlay, const TArray<FAbstractCardData>& AIHand)
 {
 	int32 AttackWeight = 0;
 	int32 DrawCardWeight = 0;
+	FAIDecision AIDecision;
 
 	//1. No cards in play. This is an automatic action to play a card
-	if (EnemyCardsInPlay.Num() == 0)
-		return EAIActionDecision::Draw_Card;
+	if (AICardsInPlay.Num() == 0)
+		AIDecision.AIDecision = EAIActionDecision::Draw_Card;
 
 	//2. Evaluate enemy hand in play vs. player hand in play. If there is a big card discrepancy favor drawing cards
-	if (PlayerCardsInPlay.Num() - EnemyCardsInPlay.Num() > 2) //If card discrepancy is greater than 2 we need to draw up to match
-		return EAIActionDecision::Draw_Card;
+	if (PlayerCardsInPlay.Num() - AICardsInPlay.Num() > 2) //If card discrepancy is greater than 2 we need to draw up to match
+		AIDecision.AIDecision = EAIActionDecision::Draw_Card;
 
-	//3. Evaluate whether I want to attack
+	//Possible TODO: Default to attack or at least highly favor it if we outnumber player hand
+	//If the player has no cards in play dump everything in play to the realm discard
+	if (PlayerCardsInPlay.Num() == 0)
+		AIDecision.AIDecision = EAIActionDecision::Realm_Discard;
+	
+	//Only do the weighted decision making if we haven't already made a choice to draw a card
+	if (AIDecision.AIDecision != EAIActionDecision::Draw_Card)
+	{
+		//3. Evaluate whether I want to attack
+		AttackWeight += GetAttackWeight(PlayerCardsInPlay, AICardsInPlay);
 
-	//4. Evaluate whether I want to play a card
+		//4. Evaluate whether I want to play a card
+		DrawCardWeight += GetDrawCardWeight(PlayerCardsInPlay, AICardsInPlay, AIHand);
+
+		//Overall weighted random choice
+		int32 RandomInt = FMath::RandRange(0, (AttackWeight + DrawCardWeight) - 1);
+		//int32 AccumulatedWeight = 0;
+
+		//Check if the accumulated random int rolled is less than the attackweight value. If so attack. If not draw a card.
+		if (RandomInt < AttackWeight)
+			AIDecision.AIDecision = EAIActionDecision::Attack;
+		else
+			AIDecision.AIDecision = EAIActionDecision::Draw_Card;
+	}
 
 	//5. If I am attacking, what card is attacking and what is my target?
+	if (AIDecision.AIDecision == EAIActionDecision::Attack)
+	{
+		//For now just get a random card to target and use
+		int32 Idx = FMath::RandRange(0, PlayerCardsInPlay.Num() - 1);
+		AIDecision.AIChosenTargetCardIdx = Idx;
+
+		Idx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
+		AIDecision.AIChosenAttackCardIdx = Idx;
+	}
 
 	//6. If I am drawing a card, what card am I picking?
+	if (AIDecision.AIDecision == EAIActionDecision::Draw_Card)
+	{
+		//For now just get a random card to draw
+		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AIHand.Num() - 1);
+		//TODO: Set the target card if we're playing a card that requires a target (friend or foe)
+	}
+
+	if (AIDecision.AIDecision == EAIActionDecision::Draw_Card)
+	{
+		//TODO: Pick most powerful effect to discard but for now just get it randomly
+		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
+	}
 
 	//Double check what return type I can use. Should I return a struct? Eg. Action I want to take, and any relevant indicies for decisions
-	return EAIActionDecision::End_Turn; //Fallout case - if we didn't determine any action just end the turn.
+	return AIDecision; //Fallout case - if we didn't determine any action just end the turn. Shouldn't hit this.
 }
 
-int32 ULevelSelectWidgetController::GetAttackWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& EnemyCardsInPlay)
+int32 ULevelSelectWidgetController::GetAttackWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& AICardsInPlay)
 {
-	//Attack weighting considerations
+	int32 OverallAttackScore = 0;
 
-	//1. What is my card play advantage?
+	//Attack weighting considerations
+	//1. What is my card play advantage? Get the overall card difference, positive or negative, and add to score
+	OverallAttackScore += (AICardsInPlay.Num() - PlayerCardsInPlay.Num()) * 2;
 
 	//2. What is my overall card HP vs player card HP? Do I have enough HP advantage to justify attacking?
 	//Note - this is just weighting out an attack. A separate function will check what is the optimal attack to make
+	//Do I have more overall HP than opposing player damage?
+	int32 AICardHealth = 0;
+	int32 PlayerDmg = 0;
+
+	for (int32 i = 0; i < AICardsInPlay.Num(); i++)
+	{
+		//Only factor in cards that can attack
+		if (AICardsInPlay[i].bCanAttack)
+			AICardHealth += AICardsInPlay[i].CardHealth + AICardsInPlay[i].CardShield;
+	}
+
+	for (int32 i = 0; i < PlayerCardsInPlay.Num(); i++)
+	{
+		PlayerDmg += PlayerCardsInPlay[i].CardDamage;
+	}
+
+	OverallAttackScore += (AICardHealth - PlayerDmg);
+
+	int32 AICardDmg = 0;
+	int32 PlayerCardHealth = 0;
+	//Do the same calculation in reverse - how much more damage can I do than player card HP?
+	for (int32 i = 0; i < AICardsInPlay.Num(); i++)
+	{
+		//Only factor in cards that can attack
+		if (AICardsInPlay[i].bCanAttack)
+			AICardDmg += AICardsInPlay[i].CardDamage;
+	}
+
+	for (int32 i = 0; i < PlayerCardsInPlay.Num(); i++)
+	{
+		PlayerCardHealth += PlayerCardsInPlay[i].CardHealth + PlayerCardsInPlay[i].CardShield;
+	}
+
+	OverallAttackScore += (AICardDmg - PlayerCardHealth);
 
 	//3. What attack / on destruct effects do I have? Is there any advantage in using those effects?
+	int32 AICardEffectWeight = 0;
 
-	//4. How much damage can I do, factoring in on attack and on destruct effects?
+	for (int32 i = 0; i < AICardsInPlay.Num(); i++)
+	{
+		AICardEffectWeight += GetOffensiveCardEffectWeight(AICardsInPlay[i].CardDataEffectTag);
+	}
+
+	OverallAttackScore += AICardEffectWeight;
+
+	//4. How many cards could I destroy if I attacked? This should be heavily favored as the overall AI goal is to get player hand empty so cards
+	//can move into the realm gate discard pile.
+	int32 CardDestroyWeight = 0;
+
+	for (int32 i = 0; i < AICardsInPlay.Num(); i++)
+	{
+		for (int32 j = 0; j < PlayerCardsInPlay.Num(); j++)
+		{
+			//Eg. hp 5 / dmg 2 = 3; hp 2 / dmg 5 = -3; Lower overall number means the attack is more likely to destroy a card
+			//Choosing arbitrary threshold of 2 for now to determine if this is valuable. Basically if resulting card HP is 1 or less favor the attack
+			if (AICardsInPlay[i].bCanAttack && ((PlayerCardsInPlay[j].CardHealth + PlayerCardsInPlay[j].CardShield) - AICardsInPlay[i].CardDamage) < 2)
+			{
+				//If we have more cards in play that could attack use this as a multiplier to favor attacking
+				int32 CardAttackMultiplier = 1;
+				for (int32 k = 0; k < AICardsInPlay.Num(); k++)
+					if (k != i && AICardsInPlay[i].bCanAttack)
+						CardAttackMultiplier++;
+
+				CardDestroyWeight += 2 * CardAttackMultiplier;
+			}
+		}
+	}
+
+	OverallAttackScore += CardDestroyWeight;
+
+	return OverallAttackScore;
+}
+
+int32 ULevelSelectWidgetController::GetDrawCardWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay,
+	const TArray<FAbstractCardData>& AICardsInPlay, const TArray<FAbstractCardData>& AIHand)
+{
+	int32 OverallDrawScore = 0;
+
+	/*
+		Current naive approach
+		Simply add together all the attributes of each card in the hand and return that weight.
+
+		Future iterations will require the following:
+
+		1. Compare a card effect against the hand states and see if it's ACTUALLY a good choice
+
+		2. Favor playing higher damage / higher health cards
+	*/
+	for (int32 i = 0; i < AIHand.Num(); i++)
+	{
+		//1. What options do I have in my hand? Basically weight the card tags and their related effects
+		//Need to factor in card effect, card damage, card hp in whether to play a certain card - this is handled by card picker and not weight function
+
+		//2. What is the card hp?
+		OverallDrawScore += AIHand[i].CardHealth + AIHand[i].CardShield;
+
+		//3. What is the card damage?
+		OverallDrawScore += AIHand[i].CardDamage;
+
+		//4. What type of effect is there?
+		OverallDrawScore += GetPlayCardEffectWeight(AIHand[i].CardDataEffectTag);
+
+		//TODO: Recalculate effects based on play area states
+	}
+
+	return OverallDrawScore;
+}
+
+int32 ULevelSelectWidgetController::GetOffensiveCardEffectWeight(const FGameplayTag& CardEffectTag)
+{
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+	
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_BattleForged))
+		return 10; //BattleForged gives +hp and +dmg per damage point received to favor getting it to attack
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Detonate))
+		return 5; //Small favor to blowing up and doing damage
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Swipe))
+		return 10; //Swipe does damage to adjacent cards
 
 	return 0;
 }
 
-int32 ULevelSelectWidgetController::GetDrawCardWeight(const TArray<FAbstractCardData>& PlayerCardsInPlay, const TArray<FAbstractCardData>& EnemyCardsInPlay, const TArray<FAbstractCardData>& EnemyHand)
+int32 ULevelSelectWidgetController::GetPlayCardEffectWeight(const FGameplayTag& CardEffectTag)
 {
-	//1. What options do I have in my hand? Basically weight the card tags and their related effects
-	//Need to factor in card effect, card damage, card hp in whether to play a certain card - this is handled by card picker and not weight function
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
 
-	//2. What is the card hp?
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Aegis))
+		return 5;
 
-	//3. What is the card damage?
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Armorer))
+		return 5;
 
-	//4. What type of effect is there?
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_BattleForged))
+		return 7;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_CommandingPresence))
+		return 7;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Detonate))
+		return 5;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Invigorate))
+		return 5; //Will need to recalculate this weight depending on whether having additional AP is desired.
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Martyr))
+		return 10; //Might need to recalculate depending on cards in play
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_MassHeal))
+		return 10; //Recalculate might be needed depending on number of cards in play
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Mimic))
+		return 5; //Will need to recalculate based on cards that are in play
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Rejuvination))
+		return 7;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Rush))
+		return 10;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Sabotage))
+		return 7; //Recalculate depending on cards in play
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Swipe))
+		return 10;
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Weaponsmith))
+		return 7; //Only play this if there are cards in play
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_WellOfPower))
+		return 10; //Should favor this more if there are other cards to protect it
+
+	if (CardEffectTag.MatchesTagExact(GameplayTags.TCG_CardEffect_Withdraw))
+		return 5; //Only play this in relation to cards in play
 
 	return 0;
 }
