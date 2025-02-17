@@ -83,6 +83,8 @@ public:
 	void GrantNewPerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, const FPackagedCardData& InCardData, float Level = 1.f);
 	void UpgradePerk(TSubclassOf<UGameplayAbility> PerkToGive, const FGameplayTag& PerkTag, float Level = 1.f);
 
+	bool RemovePerkByTag(const FGameplayTag& PerkToRemove);
+
 	void AddToXPModifiers(float InXPModifier);
 	void AddToMaxLevelCap(const FGameplayTag& AbilityTag, float InCapRaiseAmount);
 	void AddToMaxLevelCaps(float InCapRaiseAmount);

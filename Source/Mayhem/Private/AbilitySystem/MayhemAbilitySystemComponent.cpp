@@ -573,6 +573,23 @@ void UMayhemAbilitySystemComponent::UpgradePerk(TSubclassOf<UGameplayAbility> Pe
 	}
 }
 
+//This function will attempt to remove a perk by tag and will return true if it does so. Otherwise it will return false. Caller is responsible for determining what to do with the bool
+bool UMayhemAbilitySystemComponent::RemovePerkByTag(const FGameplayTag& PerkToRemove)
+{
+	if (FGameplayAbilitySpec* AbilitySpec = GetSpecFromAbilityTag(PerkToRemove))
+	{
+		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(AbilitySpec->Ability))
+		{
+			DeactivatePassiveAbility.Broadcast(PerkToRemove); //Broadcast to the passive ability listener to end ability and remove gameplay effect
+			MarkAbilitySpecDirty(*AbilitySpec); //Not actually sure if I have to mark spec dirty if I'm actually removing the ability
+			ClientUpdateAbilityStatus(PerkToRemove, FMayhemGameplayTags::Get().Abilities_Status_None, 1);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void UMayhemAbilitySystemComponent::AddToXPModifiers(float InXPModifier)
 {
 	const TArray<FGameplayAbilitySpec> Abilities = GetActivatableAbilities();

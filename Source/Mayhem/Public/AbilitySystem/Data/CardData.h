@@ -25,6 +25,8 @@ struct FCardDataInfo
 
 	UPROPERTY(EditDefaultsOnly)
 	FGameplayTag CardEffectTag = FGameplayTag();
+
+	//Need another tag for GameplayAbility so that its removal can be tracked
 };
 
 USTRUCT(BlueprintType)
@@ -80,7 +82,7 @@ struct FEnemyCardEffectInfo
 	TObjectPtr<const UTexture2D> Card = nullptr; //This is the card texture
 
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UGameplayEffect> EnemyCardEffect;
+	TSubclassOf<UGameplayEffect> EnemyCardEffect; //TODO - MAKE THIS A TAG INSTEAD. WHEN NEW LEVEL LOADS IT WILL CHECK ARRAY OF GE TAGS AND SEE WHAT NEEDS TO BE APPLIED
 };
 
 USTRUCT(BlueprintType)

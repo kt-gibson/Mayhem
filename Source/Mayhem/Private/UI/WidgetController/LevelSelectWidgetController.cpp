@@ -64,8 +64,11 @@ void ULevelSelectWidgetController::GetPlayerHand()
 	{
 		if (UMayhemPassiveAbilityCard* PassiveAbility = Cast<UMayhemPassiveAbilityCard>(AbilitySpec.Ability.Get()))
 		{
+			FGameplayTag AbilityTag = PassiveAbility->AbilityTags.GetGameplayTagArray()[0]; //Assuming that abilities only have 1 tag but idk if this is the case
+
+			//TODO: 2025-02-17 - Need to have three tags broadcast: 1. Owner Tag; 2. Card Effect Tag (needed by AI evaluation); 3. Meta Effect (this is associated ability for player, GE for enemy)
 			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
-			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardOwnerTag, //TODO Add in effect tag
+			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
 				IndividualCardData.Health, IndividualCardData.Damage, true);
 			CurrentHandCount++;
 		}
@@ -81,7 +84,7 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	{
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
 		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.Title, EnemyCardData.EnemyCardDataInfo.Description, //TODO Add in effect tag
-			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
+			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.EffectTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
 	}
 }
 
@@ -94,19 +97,21 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 
 	//1. No cards in play. This is an automatic action to play a card
 	if (AICardsInPlay.Num() == 0)
-		AIDecision.AIDecision = EAIActionDecision::Draw_Card;
+		AIDecision.AIDecision = EAIActionDecision::Play_Card;
 
 	//2. Evaluate enemy hand in play vs. player hand in play. If there is a big card discrepancy favor drawing cards
-	if (PlayerCardsInPlay.Num() - AICardsInPlay.Num() > 2) //If card discrepancy is greater than 2 we need to draw up to match
-		AIDecision.AIDecision = EAIActionDecision::Draw_Card;
+	//Add in check for END_TURN as this means we haven't decided yet.
+	if (PlayerCardsInPlay.Num() - AICardsInPlay.Num() > 2 && AIDecision.AIDecision == EAIActionDecision::End_Turn) //If card discrepancy is greater than 2 we need to draw up to match
+		AIDecision.AIDecision = EAIActionDecision::Play_Card;
 
 	//Possible TODO: Default to attack or at least highly favor it if we outnumber player hand
 	//If the player has no cards in play dump everything in play to the realm discard
-	if (PlayerCardsInPlay.Num() == 0)
+	//Add in check for END_TURN as this means we haven't decided yet.
+	if (PlayerCardsInPlay.Num() == 0 && AIDecision.AIDecision == EAIActionDecision::End_Turn)
 		AIDecision.AIDecision = EAIActionDecision::Realm_Discard;
 	
 	//Only do the weighted decision making if we haven't already made a choice to draw a card
-	if (AIDecision.AIDecision != EAIActionDecision::Draw_Card)
+	if (AIDecision.AIDecision == EAIActionDecision::End_Turn)
 	{
 		//3. Evaluate whether I want to attack
 		AttackWeight += GetAttackWeight(PlayerCardsInPlay, AICardsInPlay);
@@ -122,7 +127,7 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 		if (RandomInt < AttackWeight)
 			AIDecision.AIDecision = EAIActionDecision::Attack;
 		else
-			AIDecision.AIDecision = EAIActionDecision::Draw_Card;
+			AIDecision.AIDecision = EAIActionDecision::Play_Card;
 	}
 
 	//5. If I am attacking, what card is attacking and what is my target?
@@ -137,14 +142,14 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 	}
 
 	//6. If I am drawing a card, what card am I picking?
-	if (AIDecision.AIDecision == EAIActionDecision::Draw_Card)
+	if (AIDecision.AIDecision == EAIActionDecision::Play_Card)
 	{
 		//For now just get a random card to draw
 		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AIHand.Num() - 1);
 		//TODO: Set the target card if we're playing a card that requires a target (friend or foe)
 	}
 
-	if (AIDecision.AIDecision == EAIActionDecision::Draw_Card)
+	if (AIDecision.AIDecision == EAIActionDecision::Play_Card)
 	{
 		//TODO: Pick most powerful effect to discard but for now just get it randomly
 		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
@@ -341,4 +346,11 @@ int32 ULevelSelectWidgetController::GetPlayCardEffectWeight(const FGameplayTag& 
 		return 5; //Only play this in relation to cards in play
 
 	return 0;
+}
+
+void ULevelSelectWidgetController::DestroyPerk(const FGameplayTag& PerkToDestroyTag)
+{
+	const bool bSuccess = GetMayhemASC()->RemovePerkByTag(PerkToDestroyTag);
+
+	//TODO: If we failed removing this just crash the game with a custom message. This should never fail.
 }

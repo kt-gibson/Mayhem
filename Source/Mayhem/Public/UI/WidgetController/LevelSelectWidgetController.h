@@ -12,7 +12,7 @@ class UMayhemUserWidget; //This doesn't break MVC per se, but is walking the lin
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardTag,
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_SevenParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardOwnerTag, FGameplayTag, CardGameplayEffectTag,
 	int32, CardHealth, int32, CardDamage, bool, isPlayer);
 
 class ULevelSelectInfo;
@@ -40,6 +40,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	FAIDecision GetAIMoveDecision(const TArray<FAbstractCardData>& PlayerCardsInPlay,
 		const TArray<FAbstractCardData>& AICardsInPlay, const TArray<FAbstractCardData>& AIHand);
+
+	UFUNCTION(BlueprintCallable)
+	void DestroyPerk(const FGameplayTag& PerkToDestroyTag);
 
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;

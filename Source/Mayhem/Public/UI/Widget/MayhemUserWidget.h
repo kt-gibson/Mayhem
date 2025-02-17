@@ -12,7 +12,7 @@
 UENUM(BlueprintType)
 enum class EAIActionDecision : uint8
 {
-	Draw_Card,
+	Play_Card,
 	Attack,
 	Realm_Discard,
 	End_Turn
