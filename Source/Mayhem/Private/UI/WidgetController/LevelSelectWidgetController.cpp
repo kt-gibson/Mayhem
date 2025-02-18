@@ -151,7 +151,13 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 
 	if (AIDecision.AIDecision == EAIActionDecision::Play_Card)
 	{
-		//TODO: Pick most powerful effect to discard but for now just get it randomly
+		//TODO: Pick most powerful effect to play but for now just get it randomly
+		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
+	}
+
+	if (AIDecision.AIDecision == EAIActionDecision::Realm_Discard)
+	{
+		//TODO: Pick most powerful effect to discard first but for now just get randomly
 		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
 	}
 
