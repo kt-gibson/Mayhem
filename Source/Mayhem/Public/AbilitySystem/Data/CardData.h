@@ -26,7 +26,11 @@ struct FCardDataInfo
 	UPROPERTY(EditDefaultsOnly)
 	FGameplayTag CardEffectTag = FGameplayTag();
 
-	//Need another tag for GameplayAbility so that its removal can be tracked
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<const UTexture2D> CardImage = nullptr;
+
+	UPROPERTY(EditDefaultsOnly)
+	FLinearColor CardBackgroundColor;
 };
 
 USTRUCT(BlueprintType)
@@ -47,6 +51,10 @@ struct FPackagedCardData
 	int32 MaxHealth;
 
 	int32 Damage;
+
+	TObjectPtr<const UTexture2D> CardImage;
+
+	FLinearColor CardBackgroundColor;
 };
 
 /*USTRUCT(BlueprintType)
