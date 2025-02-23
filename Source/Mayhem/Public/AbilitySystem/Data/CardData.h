@@ -10,7 +10,7 @@
 class UGameplayEffect;
 
 USTRUCT(BlueprintType)
-struct FCardDataInfo
+struct FCardDataInfo //This is the representation of a card as it will exist in the UI
 {
 	GENERATED_BODY()
 
@@ -34,7 +34,7 @@ struct FCardDataInfo
 };
 
 USTRUCT(BlueprintType)
-struct FPackagedCardData
+struct FPackagedCardData //This is the packaged copy of a card that is used by Player and Enemy. It's used in card AI
 {
 	GENERATED_BODY()
 
@@ -73,7 +73,7 @@ struct FEnemyCardDataInfo
 };*/
 
 USTRUCT(BlueprintType)
-struct FEnemyCardEffectInfo
+struct FEnemyCardEffectInfo //This is the gameplay effect information attached to an enemy card. It has no bearing on the card battler game
 {
 	GENERATED_BODY()
 
