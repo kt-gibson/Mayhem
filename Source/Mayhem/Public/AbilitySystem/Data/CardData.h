@@ -15,16 +15,16 @@ struct FCardDataInfo //This is the representation of a card as it will exist in 
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title = TEXT("<Title></>");
+	FString CardTitle = TEXT("<Title></>");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description = TEXT("<Default></>");
+	FString CardDescription = TEXT("<Default></>");
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag CardOwnerTag = FGameplayTag();
+	FGameplayTag CardOwnerTag = FGameplayTag(); // Not used by AI so will be empty
 
 	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag CardEffectTag = FGameplayTag();
+	FGameplayTag CardTypeTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
 	TObjectPtr<const UTexture2D> CardImage = nullptr;
@@ -38,13 +38,13 @@ struct FPackagedCardData //This is the packaged copy of a card that is used by P
 {
 	GENERATED_BODY()
 
-	FString Title;
+	FString CardTitle;
 
-	FString Description;
+	FString CardDescription;
 
 	FGameplayTag CardOwnerTag;
 
-	FGameplayTag CardEffectTag;
+	FGameplayTag CardTypeTag;
 
 	int32 Health;
 
@@ -73,24 +73,24 @@ struct FEnemyCardDataInfo
 };*/
 
 USTRUCT(BlueprintType)
-struct FEnemyCardEffectInfo //This is the gameplay effect information attached to an enemy card. It has no bearing on the card battler game
+struct FEnemyGameplayEffectInfo //This is the gameplay effect information attached to an enemy card. It has no bearing on the card battler game
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Title = TEXT("<Title></>");
+	FString GameplayEffectTitle = TEXT("<Title></>");
 
 	UPROPERTY(EditDefaultsOnly)
-	FString Description = TEXT("<Default></>");
+	FString GameplayEffectDescription = TEXT("<Default></>");
 
-	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag EffectTag = FGameplayTag();
+	//UPROPERTY(EditDefaultsOnly)
+	//FGameplayTag GameplayEffectTag = FGameplayTag();
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-	TObjectPtr<const UTexture2D> Card = nullptr; //This is the card texture
+	TObjectPtr<const UTexture2D> GameplayEffectIcon = nullptr; //Icon to show on the card itself
 
 	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UGameplayEffect> EnemyCardEffect; //TODO - MAKE THIS A TAG INSTEAD. WHEN NEW LEVEL LOADS IT WILL CHECK ARRAY OF GE TAGS AND SEE WHAT NEEDS TO BE APPLIED
+	FGameplayTag GameplayEffectTag = FGameplayTag();
 };
 
 USTRUCT(BlueprintType)
@@ -100,7 +100,7 @@ struct FPackagedEnemyCardData
 
 	FPackagedCardData EnemyCardDataInfo = FPackagedCardData();
 
-	FEnemyCardEffectInfo EnemyCardEffectInfo = FEnemyCardEffectInfo();
+	FEnemyGameplayEffectInfo EnemyCardEffectInfo = FEnemyGameplayEffectInfo();
 };
 
 USTRUCT(BlueprintType)
@@ -143,13 +143,13 @@ public:
 	TArray<FCardDataInfo> CardDataArray;
 
 	UPROPERTY(EditDefaultsOnly)
-	TArray<FEnemyCardEffectInfo> EnemyCardDataArray;
+	TArray<FEnemyGameplayEffectInfo> EnemyCardDataArray;
 
 	UPROPERTY(EditDefaultsOnly)
 	FCardAttributes CardAttributes;
 
 private:
 	void GetRandomCard(FPackagedCardData& PackagedCardData);
-	void GetRandomEffect(FEnemyCardEffectInfo& EffectInfo);
+	void GetRandomEffect(FEnemyGameplayEffectInfo& EffectInfo);
 
 };

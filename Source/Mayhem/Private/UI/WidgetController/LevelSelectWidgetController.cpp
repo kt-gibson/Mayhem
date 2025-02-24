@@ -68,7 +68,7 @@ void ULevelSelectWidgetController::GetPlayerHand()
 
 			//TODO: 2025-02-17 - Need to have three tags broadcast: 1. Owner Tag; 2. Card Effect Tag (needed by AI evaluation); 3. Meta Effect (this is associated ability for player, GE for enemy)
 			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
-			CardDataDelegate.Broadcast(IndividualCardData.Title, IndividualCardData.Description, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
+			CardDataDelegate.Broadcast(IndividualCardData.CardTitle, IndividualCardData.CardDescription, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
 				IndividualCardData.Health, IndividualCardData.Damage, true);
 			CurrentHandCount++;
 		}
@@ -83,8 +83,8 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	for (int32 i = 0; i < MaxEnemyHandSize; i++)
 	{
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
-		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.Title, EnemyCardData.EnemyCardDataInfo.Description, //TODO Add in effect tag
-			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.EffectTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
+		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.CardTitle, EnemyCardData.EnemyCardDataInfo.CardDescription, //TODO Add in effect tag
+			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
 	}
 }
 

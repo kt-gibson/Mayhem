@@ -140,7 +140,7 @@ void ULootMenuWidgetController::HandlePerkLootSelection(int32 ItemIndex)
 		else
 		{
 			PackagedCardData = CardDataAsset->DrawPlayerCard();
-			PackagedCardData.CardEffectTag = LocalLootTable.PerkTable[ItemIndex].PerkTag; //Set card effect tag manually as it will not be set in the DataAsset since it's dynamic.
+			PackagedCardData.CardTypeTag = LocalLootTable.PerkTable[ItemIndex].PerkTag; //Set card effect tag manually as it will not be set in the DataAsset since it's dynamic.
 			GetMayhemASC()->GrantNewPerk(LocalLootTable.PerkTable[ItemIndex].Perk, LocalLootTable.PerkTable[ItemIndex].PerkTag, PackagedCardData, LocalLootTable.PerkTable[ItemIndex].PerkLevel);
 		}
 	}

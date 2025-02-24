@@ -15,10 +15,10 @@ bool UMayhemPassiveAbilityCard::TakeDamageAndCheckIfDead(int32 DamageAmount)
 
 void UMayhemPassiveAbilityCard::SetCardData(const FPackagedCardData& CardData)
 {
-	PerkCardData.Title = CardData.Title;
-	PerkCardData.Description = CardData.Description;
+	PerkCardData.CardTitle = CardData.CardTitle;
+	PerkCardData.CardDescription = CardData.CardDescription;
 	PerkCardData.CardOwnerTag = CardData.CardOwnerTag;
-	PerkCardData.CardEffectTag = CardData.CardEffectTag;
+	PerkCardData.CardTypeTag = CardData.CardTypeTag;
 	PerkCardData.MaxHealth = CardData.MaxHealth;
 	PerkCardData.Health = CardData.Health;
 	PerkCardData.Damage = CardData.Damage;
