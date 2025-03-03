@@ -2,12 +2,13 @@
 
 
 #include "AbilitySystem/Data/CardData.h"
+#include "MayhemGameplayTags.h"
 
 FPackagedCardData UCardData::DrawPlayerCard()
 {
 	FPackagedCardData PackagedCardData = FPackagedCardData();
 
-	GetRandomCard(PackagedCardData);
+	GetRandomCard(PackagedCardData, true);
 
 	return PackagedCardData;
 }
@@ -16,19 +17,21 @@ FPackagedEnemyCardData UCardData::DrawEnemyCard()
 {
 	FPackagedEnemyCardData PackagedCardData = FPackagedEnemyCardData();
 
-	GetRandomCard(PackagedCardData.EnemyCardDataInfo);
+	GetRandomCard(PackagedCardData.EnemyCardDataInfo, false);
 	GetRandomEffect(PackagedCardData.EnemyCardEffectInfo);
 
 	return PackagedCardData;
 }
 
-void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData)
+void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData, bool bIsPlayer)
 {
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+
 	//1. Get random card from FCardDataInfo
 	const int32 CardIdx = FMath::RandRange(0, CardDataArray.Num() - 1);
 	PackagedCardData.CardTitle = CardDataArray[CardIdx].CardTitle;
 	PackagedCardData.CardDescription = CardDataArray[CardIdx].CardDescription;
-	PackagedCardData.CardOwnerTag = CardDataArray[CardIdx].CardOwnerTag; // Enemy draws do not care about owner as they will be played directly. This tag is purely for checking drag and drop responses.
+	PackagedCardData.CardOwnerTag = bIsPlayer ? GameplayTags.TCG_Player : GameplayTags.TCG_Enemy;
 	PackagedCardData.CardTypeTag = CardDataArray[CardIdx].CardTypeTag;
 
 	//2. Get the random health

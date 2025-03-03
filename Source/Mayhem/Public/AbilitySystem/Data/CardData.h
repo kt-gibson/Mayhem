@@ -20,8 +20,8 @@ struct FCardDataInfo //This is the representation of a card as it will exist in 
 	UPROPERTY(EditDefaultsOnly)
 	FString CardDescription = TEXT("<Default></>");
 
-	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag CardOwnerTag = FGameplayTag(); // Not used by AI so will be empty
+	//UPROPERTY(EditDefaultsOnly)
+	//FGameplayTag CardOwnerTag = FGameplayTag(); // 2025-03-02 - Setting this manually in the player / ai draw hand functions
 
 	UPROPERTY(EditDefaultsOnly)
 	FGameplayTag CardTypeTag = FGameplayTag();
@@ -149,7 +149,7 @@ public:
 	FCardAttributes CardAttributes;
 
 private:
-	void GetRandomCard(FPackagedCardData& PackagedCardData);
+	void GetRandomCard(FPackagedCardData& PackagedCardData, bool bIsPlayer);
 	void GetRandomEffect(FEnemyGameplayEffectInfo& EffectInfo);
 
 };

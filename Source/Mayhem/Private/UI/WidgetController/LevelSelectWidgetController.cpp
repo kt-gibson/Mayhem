@@ -152,6 +152,7 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 	if (AIDecision.AIDecision == EAIActionDecision::Play_Card)
 	{
 		//TODO: Pick most powerful effect to play but for now just get it randomly
+		//TODO: Have to check if the given card can even attack
 		AIDecision.AIChosenAttackCardIdx = FMath::RandRange(0, AICardsInPlay.Num() - 1);
 	}
 
