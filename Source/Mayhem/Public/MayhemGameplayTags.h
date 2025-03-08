@@ -178,6 +178,13 @@ public:
 	FGameplayTag TCG_CardEffect_Armorer; //Give another card x shield
 	FGameplayTag TCG_CardEffect_Weaponsmith; //Give another card x damage
 
+	//Realm Gameplay Effect Tags - These encompass literal stat boosts to level effects (eg. lightning storm chasing player)
+	FGameplayTag RealmEffect_MaxHealth;
+	FGameplayTag RealmEffect_HealthRegen;
+	FGameplayTag RealmEffect_IncreaseResistances;
+	FGameplayTag RealmEffect_IncreaseMoveSpeed;
+	FGameplayTag RealmEffect_ReduceCooldowns;
+
 
 protected:
 

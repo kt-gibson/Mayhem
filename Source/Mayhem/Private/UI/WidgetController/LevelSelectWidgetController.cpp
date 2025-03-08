@@ -7,6 +7,8 @@
 #include "AbilitySystem/Data/LevelSelectInfo.h"
 #include "UI/Widget/MayhemUserWidget.h"
 #include "MayhemGameplayTags.h"
+#include "Game/MayhemGameInstance.h"
+#include "Kismet/GameplayStatics.h"
 
 void ULevelSelectWidgetController::BroadcastInitialValues()
 {
@@ -69,7 +71,7 @@ void ULevelSelectWidgetController::GetPlayerHand()
 			//TODO: 2025-02-17 - Need to have three tags broadcast: 1. Owner Tag; 2. Card Effect Tag (needed by AI evaluation); 3. Meta Effect (this is associated ability for player, GE for enemy)
 			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
 			CardDataDelegate.Broadcast(IndividualCardData.CardTitle, IndividualCardData.CardDescription, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
-				IndividualCardData.Health, IndividualCardData.Damage, true);
+				IndividualCardData.CardTypeTag, IndividualCardData.Health, IndividualCardData.Damage, true);
 			CurrentHandCount++;
 		}
 
@@ -84,7 +86,8 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	{
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
 		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.CardTitle, EnemyCardData.EnemyCardDataInfo.CardDescription, //TODO Add in effect tag
-			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
+			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag,
+			EnemyCardData.EnemyCardDataInfo.CardTypeTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
 	}
 }
 
@@ -360,4 +363,15 @@ void ULevelSelectWidgetController::DestroyPerk(const FGameplayTag& PerkToDestroy
 	const bool bSuccess = GetMayhemASC()->RemovePerkByTag(PerkToDestroyTag);
 
 	//TODO: If we failed removing this just crash the game with a custom message. This should never fail.
+}
+
+void ULevelSelectWidgetController::SaveRealmEffectTags(TArray<FGameplayTag>& EffectTags)
+{
+	if (EffectTags.Num() > 0)
+	{
+		if (UMayhemGameInstance* MayhemGI = Cast<UMayhemGameInstance>(UGameplayStatics::GetGameInstance(GetWorld())))
+		{
+			MayhemGI->SetRealmEffectTags(EffectTags);
+		}
+	}
 }

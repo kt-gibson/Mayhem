@@ -461,4 +461,9 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.TCG_CardEffect_Invigorate = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("TCG.CardEffect.Invigorate"),
 		FString("Tag denoting the invigorate card effect."));
+
+	//Realm Effect Tags
+	GameplayTags.RealmEffect_MaxHealth = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("RealmEffect.MaxHealth"),
+		FString("Tag denoting a max health buff received by the realm."));
 }

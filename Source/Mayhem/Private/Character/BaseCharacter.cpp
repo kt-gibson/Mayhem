@@ -10,6 +10,10 @@
 #include "Components/BoxComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Game/MayhemGameInstance.h"
+#include "Kismet/GameplayStatics.h"
+#include "AbilitySystem/Data/RealmEffectData.h"
+#include "Mayhem/MayhemGameModeBase.h"
 //#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 //#include "AbilitySystem/Abilities/MayhemDamageGameplayAbility.h"
 //#include "AbilitySystemBlueprintLibrary.h"
@@ -232,6 +236,32 @@ void ABaseCharacter::Dissolve()
 		UMaterialInstanceDynamic* DynamicMatInst = UMaterialInstanceDynamic::Create(DissolveMaterialInstance, this);
 		GetMesh()->SetMaterial(0, DynamicMatInst); //Note: If multiple materials used then need to do this for each item
 		StartDissolveTimeline(DynamicMatInst);
+	}
+}
+
+//This function uses the gameplay instance (later to be loaded from save for play session persistance) to see what GEs need to be applied.
+//Currently this is only used by enemy but will later apply to player
+void ABaseCharacter::ApplyRealmEffects() const
+{
+	check(IsValid(GetAbilitySystemComponent()));
+
+	if (UMayhemGameInstance* MayhemGI = Cast<UMayhemGameInstance>(UGameplayStatics::GetGameInstance(this)))
+	{
+		if (AMayhemGameModeBase* MayhemGameMode = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)))
+		{
+			TArray<FGameplayTag> RealmEffectTags = MayhemGI->GetRealmEffectTags();
+
+			for (int32 i = 0; i < RealmEffectTags.Num(); i++)
+			{
+				TSubclassOf<UGameplayEffect> RealmGE = MayhemGameMode->RealmEffectData->GetRealmGameplayEffectFromTag(RealmEffectTags[i]);
+
+				check(RealmGE);
+				//Create gameplay effect spec and pass to apply function
+				const FGameplayEffectContextHandle ContextHandle = GetAbilitySystemComponent()->MakeEffectContext(); //Make a context handle
+				const FGameplayEffectSpecHandle SpecHandle = GetAbilitySystemComponent()->MakeOutgoingSpec(RealmGE, 1.f, ContextHandle); //Make the spec to go in the context
+				GetAbilitySystemComponent()->ApplyGameplayEffectSpecToTarget(*SpecHandle.Data.Get(), GetAbilitySystemComponent()); //Apply the GE
+			}
+		}
 	}
 }
 
