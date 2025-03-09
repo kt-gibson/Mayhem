@@ -45,7 +45,7 @@ public:
 	void DestroyPerk(const FGameplayTag& PerkToDestroyTag);
 
 	UFUNCTION(BlueprintCallable)
-	void SaveRealmEffectTags(TArray<FGameplayTag>& EffectTags);
+	void SaveRealmEffectTags(UPARAM(ref) TArray<FGameplayTag>& EffectTags);
 
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;

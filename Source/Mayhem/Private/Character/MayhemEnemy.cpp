@@ -96,6 +96,7 @@ void AMayhemEnemy::InitAbilityActorInfo()
 	Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();
 
 	InitializeCoreAttributes();
+	ApplyRealmEffects();
 }
 
 void AMayhemEnemy::InitializeCoreAttributes() const
