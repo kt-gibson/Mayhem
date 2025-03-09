@@ -96,7 +96,7 @@ void AMayhemEnemy::InitAbilityActorInfo()
 	Cast<UMayhemAbilitySystemComponent>(AbilitySystemComponent)->AbilityActorInfoSet();
 
 	InitializeCoreAttributes();
-	ApplyRealmEffects();
+	ApplyRealmEffects(); //Take any effects gathered through the realm gate TCG system and apply them to enemies
 }
 
 void AMayhemEnemy::InitializeCoreAttributes() const
