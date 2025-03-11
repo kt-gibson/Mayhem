@@ -6,14 +6,17 @@
 #include "UI/WidgetController/MayhemWidgetController.h"
 #include "AbilitySystem/Data/CardData.h"
 #include "GameplayTagContainer.h"
+#include "UI/Widget/MayhemUserWidget.h"
 #include "LevelSelectWidgetController.generated.h"
 
-class UMayhemUserWidget; //This doesn't break MVC per se, but is walking the line. Could move the struct/enum into Mayhem.h instead.
+//class UMayhemUserWidget; //This doesn't break MVC per se, but is walking the line. Could move the struct/enum into Mayhem.h instead.
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
+//Pending refactor - change this to use a struct stored on mayhemuserwidget so it can be broken. Does this break MVC?
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_EightParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardOwnerTag, FGameplayTag, CardGameplayEffectTag,
 	FGameplayTag, CardAttributeTag, int32, CardHealth, int32, CardDamage, bool, isPlayer);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendCardData, FCardDisplayData, CardDisplayData);
 
 class ULevelSelectInfo;
 
@@ -60,6 +63,9 @@ public:
 
 	UPROPERTY(BlueprintAssignable)
 	FCardData CardDataDelegate;
+
+	UPROPERTY(BlueprintAssignable)
+	FSendCardData SendCardDataDelegate;
 
 	UPROPERTY(EditDefaultsOnly)
 	int32 MaxHandSize = 4;

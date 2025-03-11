@@ -56,6 +56,43 @@ struct FAbstractCardData
 	bool bCanAttack = true;
 };
 
+// This struct contains all the necessary data for altering card assets dynamically
+USTRUCT(BlueprintType)
+struct FCardDisplayData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite)
+	FString CardTitle;
+
+	UPROPERTY(BlueprintReadWrite)
+	FString CardDescription;
+
+	UPROPERTY(BlueprintReadWrite)
+	TObjectPtr<UTexture2D> CardImage;
+
+	UPROPERTY(BlueprintReadWrite)
+	FLinearColor CardBackgroundColor;
+
+	UPROPERTY(BlueprintReadWrite)
+	FGameplayTag CardOwnerTag;
+
+	UPROPERTY(BlueprintReadWrite)
+	FGameplayTag CardGameplayEffectTag;
+
+	UPROPERTY(BlueprintReadWrite)
+	FGameplayTag CardAttributeTag;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 CardHealth;
+
+	UPROPERTY(BlueprintReadWrite)
+	int32 CardDamage;
+
+	UPROPERTY(BlueprintReadWrite)
+	bool isPlayer;
+};
+
 /**
  *	UMayhemUserWidget
  * 
