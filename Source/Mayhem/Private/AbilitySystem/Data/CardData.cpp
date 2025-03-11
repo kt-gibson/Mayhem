@@ -31,6 +31,8 @@ void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData, bool bIsPlaye
 	const int32 CardIdx = FMath::RandRange(0, CardDataArray.Num() - 1);
 	PackagedCardData.CardTitle = CardDataArray[CardIdx].CardTitle;
 	PackagedCardData.CardDescription = CardDataArray[CardIdx].CardDescription;
+	PackagedCardData.CardImage = CardDataArray[CardIdx].CardImage;
+	PackagedCardData.CardBackgroundColor = CardDataArray[CardIdx].CardBackgroundColor;
 	PackagedCardData.CardOwnerTag = bIsPlayer ? GameplayTags.TCG_Player : GameplayTags.TCG_Enemy;
 	PackagedCardData.CardTypeTag = CardDataArray[CardIdx].CardTypeTag;
 

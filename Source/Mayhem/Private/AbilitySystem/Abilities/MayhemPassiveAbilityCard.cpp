@@ -17,6 +17,8 @@ void UMayhemPassiveAbilityCard::SetCardData(const FPackagedCardData& CardData)
 {
 	PerkCardData.CardTitle = CardData.CardTitle;
 	PerkCardData.CardDescription = CardData.CardDescription;
+	PerkCardData.CardImage = CardData.CardImage;
+	PerkCardData.CardBackgroundColor = CardData.CardBackgroundColor;
 	PerkCardData.CardOwnerTag = CardData.CardOwnerTag;
 	PerkCardData.CardTypeTag = CardData.CardTypeTag;
 	PerkCardData.MaxHealth = CardData.MaxHealth;

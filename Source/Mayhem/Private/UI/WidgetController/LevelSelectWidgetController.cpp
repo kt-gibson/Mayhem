@@ -70,8 +70,24 @@ void ULevelSelectWidgetController::GetPlayerHand()
 
 			//TODO: 2025-02-17 - Need to have three tags broadcast: 1. Owner Tag; 2. Card Effect Tag (needed by AI evaluation); 3. Meta Effect (this is associated ability for player, GE for enemy)
 			FPackagedCardData IndividualCardData = PassiveAbility->GetCardData();
-			CardDataDelegate.Broadcast(IndividualCardData.CardTitle, IndividualCardData.CardDescription, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
-				IndividualCardData.CardTypeTag, IndividualCardData.Health, IndividualCardData.Damage, true);
+			//CardDataDelegate.Broadcast(IndividualCardData.CardTitle, IndividualCardData.CardDescription, IndividualCardData.CardOwnerTag, AbilityTag/*IndividualCardData.CardEffectTag*/,
+			//	IndividualCardData.CardTypeTag, IndividualCardData.Health, IndividualCardData.Damage, true);
+			//CurrentHandCount++;
+
+			//Test block 2025-03-11
+			FCardDisplayData CardDisplayData;
+			CardDisplayData.CardTitle = IndividualCardData.CardTitle;
+			CardDisplayData.CardDescription = IndividualCardData.CardDescription;
+			CardDisplayData.CardImage = IndividualCardData.CardImage;
+			CardDisplayData.CardBackgroundColor = IndividualCardData.CardBackgroundColor;
+			CardDisplayData.CardOwnerTag = IndividualCardData.CardOwnerTag;
+			CardDisplayData.CardGameplayEffectTag = AbilityTag;
+			CardDisplayData.CardAttributeTag = IndividualCardData.CardTypeTag;
+			CardDisplayData.CardHealth = IndividualCardData.Health;
+			CardDisplayData.CardDamage = IndividualCardData.Damage;
+			CardDisplayData.isPlayer = true;
+
+			SendCardDataDelegate.Broadcast(CardDisplayData);
 			CurrentHandCount++;
 		}
 
@@ -85,9 +101,24 @@ void ULevelSelectWidgetController::GetEnemyHand()
 	for (int32 i = 0; i < MaxEnemyHandSize; i++)
 	{
 		FPackagedEnemyCardData EnemyCardData = CardData->DrawEnemyCard();
-		CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.CardTitle, EnemyCardData.EnemyCardDataInfo.CardDescription, //TODO Add in effect tag
-			EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag,
-			EnemyCardData.EnemyCardDataInfo.CardTypeTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
+		//CardDataDelegate.Broadcast(EnemyCardData.EnemyCardDataInfo.CardTitle, EnemyCardData.EnemyCardDataInfo.CardDescription, //TODO Add in effect tag
+		//	EnemyCardData.EnemyCardDataInfo.CardOwnerTag, EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag,
+		//	EnemyCardData.EnemyCardDataInfo.CardTypeTag, EnemyCardData.EnemyCardDataInfo.Health, EnemyCardData.EnemyCardDataInfo.Damage, false);
+
+		//Test block 2025-03-11
+		FCardDisplayData CardDisplayData;
+		CardDisplayData.CardTitle = EnemyCardData.EnemyCardDataInfo.CardTitle;
+		CardDisplayData.CardDescription = EnemyCardData.EnemyCardDataInfo.CardDescription;
+		CardDisplayData.CardImage = EnemyCardData.EnemyCardDataInfo.CardImage;
+		CardDisplayData.CardBackgroundColor = EnemyCardData.EnemyCardDataInfo.CardBackgroundColor;
+		CardDisplayData.CardOwnerTag = EnemyCardData.EnemyCardDataInfo.CardOwnerTag;
+		CardDisplayData.CardGameplayEffectTag = EnemyCardData.EnemyCardEffectInfo.GameplayEffectTag;
+		CardDisplayData.CardAttributeTag = EnemyCardData.EnemyCardDataInfo.CardTypeTag;
+		CardDisplayData.CardHealth = EnemyCardData.EnemyCardDataInfo.Health;
+		CardDisplayData.CardDamage = EnemyCardData.EnemyCardDataInfo.Damage;
+		CardDisplayData.isPlayer = false;
+
+		SendCardDataDelegate.Broadcast(CardDisplayData);
 	}
 }
 

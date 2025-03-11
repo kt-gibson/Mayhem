@@ -214,6 +214,14 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Passive.GlassCannon"),
 		FString("Glass Cannon passive ability tag"));
 
+	GameplayTags.Abilities_Passive_ElementalResilience = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.ElementalResilience"),
+		FString("Elemental Resilience passive ability tag"));
+
+	GameplayTags.Abilities_Passive_Overpower = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.Overpower"),
+		FString("Overpower passive ability tag"));
+
 	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.ListenForEvent"),
 		FString("ListenForEvent passive ability tag"));

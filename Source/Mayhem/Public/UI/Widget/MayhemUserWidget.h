@@ -69,7 +69,7 @@ struct FCardDisplayData
 	FString CardDescription;
 
 	UPROPERTY(BlueprintReadWrite)
-	TObjectPtr<UTexture2D> CardImage;
+	TObjectPtr<const UTexture2D> CardImage;
 
 	UPROPERTY(BlueprintReadWrite)
 	FLinearColor CardBackgroundColor;
