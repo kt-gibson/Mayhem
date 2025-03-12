@@ -31,7 +31,9 @@ void UMayhemAbilitySystemComponent::AddCharacterAbilitiesFromSaveData(ULoadScree
 		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilitySlot);
 		LoadedAbilitySpec.DynamicAbilityTags.AddTag(Data.AbilityStatus);
 
-		if (Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Offensive)
+		if (Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Offensive ||
+			Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Hand_Left ||
+			Data.AbilityType == FMayhemGameplayTags::Get().Abilities_Type_Hand_Right)
 		{
 			GiveAbility(LoadedAbilitySpec);
 		}
