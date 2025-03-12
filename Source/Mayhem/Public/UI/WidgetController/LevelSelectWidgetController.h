@@ -14,6 +14,7 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FLevelDescription, FString, Title, FString, Description, int32, MapIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendMapToActor, FString, MapName);
 //Pending refactor - change this to use a struct stored on mayhemuserwidget so it can be broken. Does this break MVC?
+//2025-03-11 - REMOVE THIS
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_EightParams(FCardData, FString, CardTitle, FString, CardDescription, FGameplayTag, CardOwnerTag, FGameplayTag, CardGameplayEffectTag,
 	FGameplayTag, CardAttributeTag, int32, CardHealth, int32, CardDamage, bool, isPlayer);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSendCardData, FCardDisplayData, CardDisplayData);
