@@ -129,6 +129,13 @@ FAIDecision ULevelSelectWidgetController::GetAIMoveDecision(const TArray<FAbstra
 	int32 DrawCardWeight = 0;
 	FAIDecision AIDecision;
 
+	//Base case - If AI has nothing in play and has nothing in hand then return the end turn action.
+	if (AICardsInPlay.Num() == 0 && AIHand.Num() == 0)
+	{
+		AIDecision.AIDecision = EAIActionDecision::End_Turn;
+		return AIDecision;
+	}
+
 	//1. No cards in play. This is an automatic action to play a card
 	if (AICardsInPlay.Num() == 0)
 		AIDecision.AIDecision = EAIActionDecision::Play_Card;
