@@ -4,6 +4,7 @@
 #include "AbilitySystem/Abilities/MayhemGameplayAbilityBase.h"
 #include "AbilitySystem/MayhemAttributeSet.h"
 #include "Abilities/Tasks/AbilityTask.h"
+#include "MayhemGameplayTags.h"
 
 FString UMayhemGameplayAbilityBase::GetDescription(int32 Level)
 {
@@ -19,6 +20,41 @@ FString UMayhemGameplayAbilityBase::GetNextLevelDescription(int32 Level)
 FString UMayhemGameplayAbilityBase::GetLockedDescription(int32 Level)
 {
 	return FString::Printf(TEXT("<Default>Spell locked until level: %d</>"), Level);
+}
+
+bool UMayhemGameplayAbilityBase::CanActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
+	const FGameplayTagContainer* SourceTags, const FGameplayTagContainer* TargetTags, OUT FGameplayTagContainer* OptionalRelevantTags) const
+{
+	//There is a very small window where activation of one ability can desync ending of another, causing the ability to be 'stuck'
+	//in an activated state. The below logic is meant to be a fix for this where it will check for any stuck abilities and end them.
+	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+
+	if (UAbilitySystemComponent* ASC = ActorInfo->AbilitySystemComponent.Get())
+	{
+		// Retrieve all active abilities
+		TArray<FGameplayAbilitySpec*> ActiveAbilities;
+		ASC->GetActivatableGameplayAbilitySpecsByAllMatchingTags(FGameplayTagContainer(), ActiveAbilities, false);
+
+		for (FGameplayAbilitySpec* Spec : ActiveAbilities)
+		{
+			UGameplayAbility* ActiveAbility = Spec->Ability;
+			if (!ActiveAbility) continue; //No need to bother evaluating a nullptr ability
+
+			// Check if the ability is currently active
+			//ASC->IsAbility
+			/*if (ASC->IsAbilityActive(Spec->Handle))
+			{
+				// Ensure it's an 'Offensive' ability before force-ending
+				if (ActiveAbility->AbilityTags.HasTag(FGameplayTag::RequestGameplayTag("Ability.Offensive")))
+				{
+					ASC->CancelAbility(ActiveAbility);
+				}
+			}*/
+		}
+	}
+
+	// Call parent implementation to check normal activation rules
+	return Super::CanActivateAbility(Handle, ActorInfo, SourceTags, TargetTags, OptionalRelevantTags);
 }
 
 //This function overrides OnAvatarSet and is used to activate abilities when granted if the flag is set in BP

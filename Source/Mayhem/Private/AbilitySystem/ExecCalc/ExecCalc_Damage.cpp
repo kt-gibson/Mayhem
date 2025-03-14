@@ -186,7 +186,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	if (UMayhemAbilitySystemBPLibrary::IsBlockedHit(EffectContextHandle))
 	{
 		//Current logic will just be half the damage when blocked
-		GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Green, FString::Printf(TEXT("BLOCKED HIT DETECTED!")));
+		//GEngine->AddOnScreenDebugMessage(1, 8.f, FColor::Green, FString::Printf(TEXT("BLOCKED HIT DETECTED!")));
 		Damage = Damage / 2.f;
 	}
 
