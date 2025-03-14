@@ -41,15 +41,14 @@ bool UMayhemGameplayAbilityBase::CanActivateAbility(const FGameplayAbilitySpecHa
 			if (!ActiveAbility) continue; //No need to bother evaluating a nullptr ability
 
 			// Check if the ability is currently active
-			//ASC->IsAbility
-			/*if (ASC->IsAbilityActive(Spec->Handle))
+			if (ActiveAbility->IsActive())
 			{
 				// Ensure it's an 'Offensive' ability before force-ending
-				if (ActiveAbility->AbilityTags.HasTag(FGameplayTag::RequestGameplayTag("Ability.Offensive")))
+				if (!ActiveAbility->AbilityTags.HasTag(FGameplayTag::RequestGameplayTag("Abilities.Passive"))) //this might not be 100% correct way to get gameplaytag
 				{
 					ASC->CancelAbility(ActiveAbility);
 				}
-			}*/
+			}
 		}
 	}
 
