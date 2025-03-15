@@ -94,6 +94,16 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 			AbilitySpecInputPressed(AbilitySpec); //This sets a bool on the spec that the input is being pressed
 			if (AbilitySpec.IsActive())
 			{
+				//TODO: Try ending ability here and immediately re-activating
+				UGameplayAbility* AbilityInstance = AbilitySpec.Ability.Get();
+				//If the ability is NOT on cooldown and is NOT actively playing a montage then it is 'stuck' and needs to be ended
+				if (!(AbilityInstance->GetCooldownTimeRemaining() > 0.f) && !AbilityInstance->GetCurrentMontage())
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Stuck ability detected: %s. Cancelling..."), *AbilityInstance->GetName());
+					CancelAbility(AbilityInstance); //Note - May need to use EndAbility to force this.
+					TryActivateAbility(AbilitySpec.Handle);
+				}
+
 				InvokeReplicatedEvent(EAbilityGenericReplicatedEvent::InputPressed, AbilitySpec.Handle, AbilitySpec.ActivationInfo.GetActivationPredictionKey());
 			}
 		}
