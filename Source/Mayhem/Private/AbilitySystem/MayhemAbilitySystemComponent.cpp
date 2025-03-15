@@ -86,6 +86,8 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 {
 	if (!InputTag.IsValid()) return;
 
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+
 	FScopedAbilityListLock ActiveScopeLock(*this);
 	for (FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities()) //Get all abilities that can be activated
 	{
@@ -94,24 +96,30 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 			AbilitySpecInputPressed(AbilitySpec); //This sets a bool on the spec that the input is being pressed
 			if (AbilitySpec.IsActive())
 			{
-				//Perform a check here to see if the ability is desynced and stuck as active. This is a bug that happens when
-				//two abilities have a small 0.1s fraction of overlap where one is ending and the other is beginning.
-				//This results in the first ability not ending properly and thus getting stuck.
-				UGameplayAbility* AbilityInstance = AbilitySpec.Ability.Get();
-				//If the ability is NOT on cooldown and is NOT actively playing a montage then it is 'stuck' and needs to be ended
-				//This is resolving stuck abilities but is also catching channelling ones. This isn't necessarily a huge deal
-				//But if this is causing problems where an ability is not completing like it should then what is going to be needed is some
-				//sort of flag indicating that the actor is performing some sort of animation in the animation blueprint for some abilities instead
-				//of a montage
-				//AbilitySpec.GameplayEffectHandle.GetOwningAbilitySystemComponent()->
-				const FGameplayTagContainer* CooldownTags = AbilityInstance->GetCooldownTags();
-				//Don't need empty check - need to see if the avatar actor possesses this cooldown tag
-				//TArray<FGameplayTag> TagArray = CooldownTags->GetGameplayTagArray();
-				//GetAvatarActor()->ActorHasTag(TagArray[0]);
-				bool bHasActiveCooldown = HasAnyMatchingGameplayTags(*CooldownTags);
+				/*
+					Perform a check here to see if the ability is desynced and stuck as active.This is a bug that happens when
+					two abilities have a small 0.1s fraction of overlap where one is ending and the other is beginning.
+					This results in the first ability not ending properly and thus getting stuck.
 
-				//if (!(AbilityInstance->GetCooldownTimeRemaining() > 0.f) && !AbilityInstance->GetCurrentMontage())
-				if (!bHasActiveCooldown && !AbilityInstance->GetCurrentMontage())
+					If the ability is NOT on cooldown and does NOT have a channeling tag applied on activation then it is 'stuck' and needs to be ended
+
+					Things to check:
+
+					1. Does the actor possess the cooldown tag for the ability whose activation input was pressed?
+					2. Does the actor posses the Abilities.Channeling tag that will be granted by channeling abilities?
+
+					If both resolve to FALSE then this likely means the ability got stuck in the active state and needs to be reset.
+				*/
+
+				UGameplayAbility* AbilityInstance = AbilitySpec.Ability.Get();
+				const FGameplayTagContainer* CooldownTags = AbilityInstance->GetCooldownTags();
+				const FGameplayTagContainer ChannelingTag = FGameplayTagContainer(GameplayTags.Abilities_Channeling);
+				const bool bHasChannelingTag = HasAnyMatchingGameplayTags(ChannelingTag);
+				const bool bHasActiveCooldown = HasAnyMatchingGameplayTags(*CooldownTags);
+
+				//If the ability is not on cooldown and is not actively channeling an animation in the animation blueprint then it is
+				//likely stuck and needs to be manually cancelled and re-activated
+				if (!bHasActiveCooldown && !bHasChannelingTag)
 				{
 					UE_LOG(LogTemp, Warning, TEXT("Stuck ability detected: %s. Cancelling..."), *AbilityInstance->GetName());
 					CancelAbility(AbilityInstance);

@@ -287,6 +287,11 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Cooldown.Dash"),
 		FString("Dash cooldown tag"));
 
+	GameplayTags.Abilities_Channeling = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Channeling"),
+		FString("Channeling ability tag"));
+	//Ability granted tags
+
 	//Combat Sockets
 	GameplayTags.CombatSocket_Weapon = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("CombatSocket.Weapon"),

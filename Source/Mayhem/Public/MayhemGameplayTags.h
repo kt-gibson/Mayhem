@@ -103,6 +103,9 @@ public:
 	FGameplayTag Cooldown_Fire_Meteor;
 	FGameplayTag Cooldown_Dash;
 
+	//Ability granted tags
+	FGameplayTag Abilities_Channeling; // This tag denotes whether an ability might be channelling (eg. meteor). Used to help check stuck abilities
+
 	//Sockets
 	FGameplayTag CombatSocket_Weapon;
 	FGameplayTag CombatSocket_RightHand;
