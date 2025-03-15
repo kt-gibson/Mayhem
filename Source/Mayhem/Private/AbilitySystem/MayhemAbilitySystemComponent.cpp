@@ -94,13 +94,27 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 			AbilitySpecInputPressed(AbilitySpec); //This sets a bool on the spec that the input is being pressed
 			if (AbilitySpec.IsActive())
 			{
-				//TODO: Try ending ability here and immediately re-activating
+				//Perform a check here to see if the ability is desynced and stuck as active. This is a bug that happens when
+				//two abilities have a small 0.1s fraction of overlap where one is ending and the other is beginning.
+				//This results in the first ability not ending properly and thus getting stuck.
 				UGameplayAbility* AbilityInstance = AbilitySpec.Ability.Get();
 				//If the ability is NOT on cooldown and is NOT actively playing a montage then it is 'stuck' and needs to be ended
-				if (!(AbilityInstance->GetCooldownTimeRemaining() > 0.f) && !AbilityInstance->GetCurrentMontage())
+				//This is resolving stuck abilities but is also catching channelling ones. This isn't necessarily a huge deal
+				//But if this is causing problems where an ability is not completing like it should then what is going to be needed is some
+				//sort of flag indicating that the actor is performing some sort of animation in the animation blueprint for some abilities instead
+				//of a montage
+				//AbilitySpec.GameplayEffectHandle.GetOwningAbilitySystemComponent()->
+				const FGameplayTagContainer* CooldownTags = AbilityInstance->GetCooldownTags();
+				//Don't need empty check - need to see if the avatar actor possesses this cooldown tag
+				//TArray<FGameplayTag> TagArray = CooldownTags->GetGameplayTagArray();
+				//GetAvatarActor()->ActorHasTag(TagArray[0]);
+				bool bHasActiveCooldown = HasAnyMatchingGameplayTags(*CooldownTags);
+
+				//if (!(AbilityInstance->GetCooldownTimeRemaining() > 0.f) && !AbilityInstance->GetCurrentMontage())
+				if (!bHasActiveCooldown && !AbilityInstance->GetCurrentMontage())
 				{
 					UE_LOG(LogTemp, Warning, TEXT("Stuck ability detected: %s. Cancelling..."), *AbilityInstance->GetName());
-					CancelAbility(AbilityInstance); //Note - May need to use EndAbility to force this.
+					CancelAbility(AbilityInstance);
 					TryActivateAbility(AbilitySpec.Handle);
 				}
 
