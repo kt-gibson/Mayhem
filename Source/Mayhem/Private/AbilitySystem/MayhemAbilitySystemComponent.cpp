@@ -117,7 +117,7 @@ void UMayhemAbilitySystemComponent::AbilityInputTagPressed(const FGameplayTag& I
 				const bool bHasChannelingTag = HasAnyMatchingGameplayTags(ChannelingTag);
 				const bool bHasActiveCooldown = HasAnyMatchingGameplayTags(*CooldownTags);
 
-				//If the ability is not on cooldown and is not actively channeling an animation in the animation blueprint then it is
+				//If the ability is not on cooldown and does not possess the channeling tag then it is
 				//likely stuck and needs to be manually cancelled and re-activated
 				if (!bHasActiveCooldown && !bHasChannelingTag)
 				{
