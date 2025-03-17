@@ -51,6 +51,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SaveRealmEffectTags(UPARAM(ref) TArray<FGameplayTag>& EffectTags);
 
+	UFUNCTION(BlueprintCallable)
+	void GetCardGlobeData(const FGameplayTag& AbilityTag, const FGameplayTag& EffectTag, FString& OutTitle,
+		FString& OutDescription, UTexture2D*& OutIcon);
+
 	UPROPERTY(BlueprintAssignable)
 	FLevelDescription LevelDescriptionDelegate;
 

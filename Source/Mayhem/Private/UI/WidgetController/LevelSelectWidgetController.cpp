@@ -9,6 +9,8 @@
 #include "MayhemGameplayTags.h"
 #include "Game/MayhemGameInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "UI/WidgetController/SpellMenuWidgetController.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 
 void ULevelSelectWidgetController::BroadcastInitialValues()
 {
@@ -401,6 +403,28 @@ void ULevelSelectWidgetController::DestroyPerk(const FGameplayTag& PerkToDestroy
 	const bool bSuccess = GetMayhemASC()->RemovePerkByTag(PerkToDestroyTag);
 
 	//TODO: If we failed removing this just crash the game with a custom message. This should never fail.
+}
+
+void ULevelSelectWidgetController::GetCardGlobeData(const FGameplayTag& AbilityTag, const FGameplayTag& EffectTag, FString& OutTitle,
+	FString& OutDescription, UTexture2D*& OutIcon)
+{
+	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();
+	//If AbilityTag is set and EffectTag is not set then this means we get the perk data from ability info / spell menu widget controller
+	if (!AbilityTag.MatchesTagExact(GameplayTags.Abilities_None) && EffectTag.MatchesTagExact(GameplayTags.Abilities_None))
+	{
+		//We're needing the texture2d from AbilityInfo but it's const. In this instance we are returning by ref so can't have Icon be const
+		//Therefore it must be stored locally and have the const cast away.
+		const UTexture2D* ConstIcon = AbilityInfo->FindAbilityInfoForTag(AbilityTag).Icon;
+		OutIcon = const_cast<UTexture2D*>(ConstIcon);
+
+		//Get the spell menu widget controller from the Ability System BP Library so that we can use it to get the title and description
+		UMayhemAbilitySystemBPLibrary::GetSpellMenuWidgetController(this)->GetAbilityDescription(AbilityTag, OutTitle, OutDescription);
+	}
+	//If AbilityTag is not set and EffectTag is set then this means we get the effect data from card info
+	else if (AbilityTag.MatchesTagExact(GameplayTags.Abilities_None) && !EffectTag.MatchesTagExact(GameplayTags.Abilities_None))
+	{
+		CardData->GetRealmEffectInfoByTag(EffectTag, OutTitle, OutDescription, OutIcon);
+	}
 }
 
 void ULevelSelectWidgetController::SaveRealmEffectTags(TArray<FGameplayTag>& EffectTags)

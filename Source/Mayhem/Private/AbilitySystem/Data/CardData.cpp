@@ -23,6 +23,21 @@ FPackagedEnemyCardData UCardData::DrawEnemyCard()
 	return PackagedCardData;
 }
 
+void UCardData::GetRealmEffectInfoByTag(const FGameplayTag& RealmTag, FString& OutTitle, FString& OutDescription, UTexture2D*& OutIcon)
+{
+	for (int32 i = 0; i < EnemyCardDataArray.Num(); i++)
+	{
+		if (EnemyCardDataArray[i].GameplayEffectTag.MatchesTagExact(RealmTag))
+		{
+			const UTexture2D* ConstIcon = EnemyCardDataArray[i].GameplayEffectIcon;
+			OutIcon = const_cast<UTexture2D*>(ConstIcon);
+			OutTitle = EnemyCardDataArray[i].GameplayEffectTitle;
+			OutDescription = EnemyCardDataArray[i].GameplayEffectDescription;
+			return;
+		}
+	}
+}
+
 void UCardData::GetRandomCard(FPackagedCardData& PackagedCardData, bool bIsPlayer)
 {
 	const FMayhemGameplayTags GameplayTags = FMayhemGameplayTags::Get();

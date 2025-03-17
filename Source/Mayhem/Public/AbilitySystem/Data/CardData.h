@@ -138,6 +138,7 @@ class MAYHEM_API UCardData : public UDataAsset
 public:
 	FPackagedCardData DrawPlayerCard();
 	FPackagedEnemyCardData DrawEnemyCard();
+	void GetRealmEffectInfoByTag(const FGameplayTag& RealmTag, FString& OutTitle, FString& OutDescription, UTexture2D*& OutIcon);
 	
 	UPROPERTY(EditDefaultsOnly)
 	TArray<FCardDataInfo> CardDataArray;
