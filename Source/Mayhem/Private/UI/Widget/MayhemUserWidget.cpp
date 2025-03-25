@@ -10,6 +10,8 @@
 #include "MovieSceneSection.h"
 #include "Tracks/MovieSceneFloatTrack.h"
 #include "Sections/MovieSceneFloatSection.h"
+#include "Animation/MovieScene2DTransformTrack.h"
+#include "Animation/MovieScene2DTransformSection.h"
 
 //The purpose of this function is to initialize the WidgetController variable and then call the WidgetControllerSet function
 void UMayhemUserWidget::SetWidgetController(UObject* InWidgetController)
@@ -35,11 +37,61 @@ void UMayhemUserWidget::SetAnimationTranslation(UWidgetAnimation* Animation, con
 	if (!Animation) return;
 
 	UMovieScene* MovieScene = Animation->GetMovieScene();
-	MovieScene->GetTracks();
+	//MovieScene->FindTrack()
+	
 
 	if (!MovieScene) return;
 
-	for (int32 TrackIdx = 0; TrackIdx < MovieScene->GetTracks().Num(); TrackIdx++)
+	for (UMovieSceneTrack* Track : MovieScene->GetTracks())
+	{
+		if (UMovieScene2DTransformTrack* TransformTrack = Cast<UMovieScene2DTransformTrack>(Track))
+		{
+			for (UMovieSceneSection* Section : TransformTrack->GetAllSections())
+			{
+				if (UMovieScene2DTransformSection* TransformSection = Cast<UMovieScene2DTransformSection>(Section))
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Found Transform Section!"));
+					FMovieSceneFloatChannel* TranslationX = TransformSection->GetChannelProxy().GetChannel<FMovieSceneFloatChannel>(0);
+					FMovieSceneFloatChannel* TranslationY = TransformSection->GetChannelProxy().GetChannel<FMovieSceneFloatChannel>(1);
+
+					if (TranslationX && TranslationY)
+					{
+						UE_LOG(LogTemp, Warning, TEXT("Found Translation Channels!"));
+					}
+				}
+			}
+		}
+	}
+
+	/*if (MovieScene->GetTracks().Num() == 0)
+	{
+		//No tracks exist, let's try creating one
+		UMovieScenePropertyTrack* TransformTrack = MovieScene->AddTrack<UMovieScene2DTransformTrack>();
+		TransformTrack->SetPropertyNameAndPath("RenderTransform", "RenderTransform");
+
+		//Create a section
+		UMovieSceneSection* Section = TransformTrack->CreateNewSection();
+		Section->SetRange(TRange<FFrameNumber>::All());
+		TransformTrack->AddSection(*Section);
+
+		//Cast section to MovieScene2DTransformSection
+		UMovieScene2DTransformSection* TransformSection = Cast<UMovieScene2DTransformSection>(Section);
+
+		//Convert 0.5s to frames (want this animation to be half a second)
+		const float KeyTimeInSeconds = 0.5f;
+		FFrameNumber KeyFrameTime = (KeyTimeInSeconds * MovieScene->GetTickResolution()).RoundToFrame();
+
+		// Step 5: Modify Translation Channels (X and Y)
+		FMovieSceneFloatChannel* TranslationX = TransformSection->GetChannelProxy().GetChannel<FMovieSceneFloatChannel>(0);
+		FMovieSceneFloatChannel* TranslationY = TransformSection->GetChannelProxy().GetChannel<FMovieSceneFloatChannel>(1);
+
+		//Add them in
+		TranslationX->AddLinearKey(KeyFrameTime, NewPosition.X);
+		TranslationX->AddLinearKey(KeyFrameTime, NewPosition.Y);
+
+	}*/
+
+	/*for (int32 TrackIdx = 0; TrackIdx < MovieScene->GetTracks().Num(); TrackIdx++)
 	{
 		UMovieSceneTrack* Track = MovieScene->GetMasterTracks()[TrackIdx];
 
@@ -70,7 +122,7 @@ void UMayhemUserWidget::SetAnimationTranslation(UWidgetAnimation* Animation, con
 				FloatSection->GetChannel().GetData().AddKey(FrameNumber, FloatValue);
 			}
 		}
-	}
+	}*/
 
 	//ModifyAnimationTrack(Animation, NewPosition)
 }
