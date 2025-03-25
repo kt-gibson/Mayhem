@@ -7,6 +7,8 @@
 #include "GameplayTagContainer.h"
 #include "MayhemUserWidget.generated.h"
 
+class UWidgetAnimation;
+
 //This ENUM is used specifically for returning AI actions in the level select flow.
 //Could make this a subclassed set of items but it's only used in one area and subclassing is likely going to be a pain.
 UENUM(BlueprintType)
@@ -112,6 +114,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetWidgetCenterScreenPosition();
 
+	UFUNCTION(BlueprintCallable)
+	void SetAnimationTranslation(UWidgetAnimation* Animation, const FVector2D& NewPosition);
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<UObject> WidgetController; //Note - This is meant to be very generic. Adds versatility
 
@@ -119,5 +124,7 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent)
 	void WidgetControllerSet(); //Whenever widget controller is set we'll call this to act as a 'begin play' of sorts
 
+private:
+	void ModifyAnimationTrack(UWidgetAnimation* Animation, const FVector2D& NewPosition);
 
 };
