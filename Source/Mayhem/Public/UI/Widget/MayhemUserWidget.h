@@ -117,8 +117,14 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetAnimationTranslation(UWidgetAnimation* Animation, const FVector2D& NewPosition);
 
+	UFUNCTION(BlueprintCallable, Category = "Animation")
+	void CreateMoveAnimation(FVector2D TargetPosition);
+
 	UPROPERTY(BlueprintReadOnly)
 	TObjectPtr<UObject> WidgetController; //Note - This is meant to be very generic. Adds versatility
+
+	UPROPERTY(Transient)
+	TObjectPtr<UWidgetAnimation> WidgetAnimation;  // Store the animation
 
 protected:
 	UFUNCTION(BlueprintImplementableEvent)

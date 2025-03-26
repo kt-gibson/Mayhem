@@ -12,6 +12,7 @@
 #include "Sections/MovieSceneFloatSection.h"
 #include "Animation/MovieScene2DTransformTrack.h"
 #include "Animation/MovieScene2DTransformSection.h"
+//#include "Animation/WidgetAnimationSubsystem.h"
 
 //The purpose of this function is to initialize the WidgetController variable and then call the WidgetControllerSet function
 void UMayhemUserWidget::SetWidgetController(UObject* InWidgetController)
@@ -125,6 +126,38 @@ void UMayhemUserWidget::SetAnimationTranslation(UWidgetAnimation* Animation, con
 	}*/
 
 	//ModifyAnimationTrack(Animation, NewPosition)
+}
+
+void UMayhemUserWidget::CreateMoveAnimation(FVector2D TargetPosition)
+{
+	//1. Create a new MovieScene object to be tied to return value
+	UMovieScene* MovieScene = NewObject<UMovieScene>(this, UMovieScene::StaticClass());
+
+	//2. Create a transform track for the movement
+	UMovieScene2DTransformTrack* TransformTrack = MovieScene->AddTrack<UMovieScene2DTransformTrack>();
+
+	//3. Create the transform section
+	UMovieScene2DTransformSection* TransformSection = NewObject<UMovieScene2DTransformSection>(TransformTrack, UMovieScene2DTransformSection::StaticClass());
+
+	TransformTrack->AddSection(*TransformSection);
+
+	//4. Define animation timing from 0.f to 0.5f seconds
+	const FFrameRate FrameRate = MovieScene->GetTickResolution();
+	const FFrameNumber StartFrame = (FrameRate.AsFrameTime(0.0f)).GetFrame(); // Start at 0s
+	const FFrameNumber EndFrame = (FrameRate.AsFrameTime(0.5f)).GetFrame(); // End at 0.5s
+
+	//5. Get the float channels so that the key frames can be added in
+	TArrayView<FMovieSceneFloatChannel*> FloatChannels = TransformSection->GetChannelProxy().GetChannels<FMovieSceneFloatChannel>();
+
+	// X and Y translation channels (Index 0 = X, Index 1 = Y)
+	FloatChannels[0]->AddLinearKey(StartFrame, 0.0f);
+	FloatChannels[1]->AddLinearKey(StartFrame, 0.0f);
+	FloatChannels[0]->AddLinearKey(EndFrame, TargetPosition.X);
+	FloatChannels[1]->AddLinearKey(EndFrame, TargetPosition.Y);
+
+	WidgetAnimation = NewObject<UWidgetAnimation>(this, UWidgetAnimation::StaticClass());
+	WidgetAnimation->MovieScene = MovieScene;
+	WidgetAnimation->SetDisplayLabel(TEXT("MoveAnimation"));
 }
 
 void UMayhemUserWidget::ModifyAnimationTrack(UWidgetAnimation* Animation, const FVector2D& NewPosition)
