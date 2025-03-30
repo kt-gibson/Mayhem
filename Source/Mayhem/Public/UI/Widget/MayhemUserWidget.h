@@ -115,7 +115,7 @@ public:
 	void SetWidgetCenterScreenPosition();
 
 	UFUNCTION(BlueprintCallable)
-	void SetAnimationTranslation(UWidgetAnimation* Animation, const FVector2D& NewPosition);
+	void SetAnimationTranslation(const FVector2D& NewPosition);
 
 	UFUNCTION(BlueprintCallable, Category = "Animation")
 	void CreateMoveAnimation(FVector2D TargetPosition);
@@ -129,6 +129,9 @@ public:
 protected:
 	UFUNCTION(BlueprintImplementableEvent)
 	void WidgetControllerSet(); //Whenever widget controller is set we'll call this to act as a 'begin play' of sorts
+
+	UPROPERTY(BlueprintReadWrite, Transient, meta = (BindWidgetAnimOptional))
+	TObjectPtr<UWidgetAnimation> NewAnimation;
 
 private:
 	void ModifyAnimationTrack(UWidgetAnimation* Animation, const FVector2D& NewPosition);

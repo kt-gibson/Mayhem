@@ -33,11 +33,11 @@ void UMayhemUserWidget::SetWidgetCenterScreenPosition()
 	SetPositionInViewport(ViewportCenter - WidgetCenter);
 }
 
-void UMayhemUserWidget::SetAnimationTranslation(UWidgetAnimation* Animation, const FVector2D& NewPosition)
+void UMayhemUserWidget::SetAnimationTranslation(const FVector2D& NewPosition)
 {
-	if (!Animation) return;
+	if (!NewAnimation) return;
 
-	UMovieScene* MovieScene = Animation->GetMovieScene();
+	UMovieScene* MovieScene = NewAnimation->GetMovieScene();
 	//MovieScene->FindTrack()
 	
 
@@ -131,7 +131,7 @@ void UMayhemUserWidget::SetAnimationTranslation(UWidgetAnimation* Animation, con
 void UMayhemUserWidget::CreateMoveAnimation(FVector2D TargetPosition)
 {
 	//1. Create a new MovieScene object to be tied to return value
-	UMovieScene* MovieScene = NewObject<UMovieScene>(this, UMovieScene::StaticClass());
+	UMovieScene* MovieScene = NewAnimation->GetMovieScene();//NewObject<UMovieScene>(this, UMovieScene::StaticClass());
 
 	//2. Create a transform track for the movement
 	UMovieScene2DTransformTrack* TransformTrack = MovieScene->AddTrack<UMovieScene2DTransformTrack>();
@@ -150,14 +150,14 @@ void UMayhemUserWidget::CreateMoveAnimation(FVector2D TargetPosition)
 	TArrayView<FMovieSceneFloatChannel*> FloatChannels = TransformSection->GetChannelProxy().GetChannels<FMovieSceneFloatChannel>();
 
 	// X and Y translation channels (Index 0 = X, Index 1 = Y)
-	FloatChannels[0]->AddLinearKey(StartFrame, 0.0f);
+	FloatChannels[0]->AddLinearKey(StartFrame, 1800.0f);
 	FloatChannels[1]->AddLinearKey(StartFrame, 0.0f);
 	FloatChannels[0]->AddLinearKey(EndFrame, TargetPosition.X);
 	FloatChannels[1]->AddLinearKey(EndFrame, TargetPosition.Y);
 
-	WidgetAnimation = NewObject<UWidgetAnimation>(this, UWidgetAnimation::StaticClass());
-	WidgetAnimation->MovieScene = MovieScene;
-	WidgetAnimation->SetDisplayLabel(TEXT("MoveAnimation"));
+	//WidgetAnimation = NewObject<UWidgetAnimation>(this, UWidgetAnimation::StaticClass());
+	//WidgetAnimation->MovieScene = MovieScene;
+	//WidgetAnimation->SetDisplayLabel(TEXT("MoveAnimation"));
 }
 
 void UMayhemUserWidget::ModifyAnimationTrack(UWidgetAnimation* Animation, const FVector2D& NewPosition)
