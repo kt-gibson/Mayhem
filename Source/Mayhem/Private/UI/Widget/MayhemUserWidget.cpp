@@ -33,7 +33,7 @@ void UMayhemUserWidget::SetWidgetCenterScreenPosition()
 	SetPositionInViewport(ViewportCenter - WidgetCenter);
 }
 
-void UMayhemUserWidget::SetAnimationTranslation(const FVector2D& NewPosition)
+/*void UMayhemUserWidget::SetAnimationTranslation(const FVector2D& NewPosition)
 {
 	if (!NewAnimation) return;
 
@@ -64,7 +64,7 @@ void UMayhemUserWidget::SetAnimationTranslation(const FVector2D& NewPosition)
 		}
 	}
 
-	/*if (MovieScene->GetTracks().Num() == 0)
+	if (MovieScene->GetTracks().Num() == 0)
 	{
 		//No tracks exist, let's try creating one
 		UMovieScenePropertyTrack* TransformTrack = MovieScene->AddTrack<UMovieScene2DTransformTrack>();
@@ -123,7 +123,7 @@ void UMayhemUserWidget::SetAnimationTranslation(const FVector2D& NewPosition)
 				FloatSection->GetChannel().GetData().AddKey(FrameNumber, FloatValue);
 			}
 		}
-	}*/
+	}
 
 	//ModifyAnimationTrack(Animation, NewPosition)
 }
@@ -158,12 +158,7 @@ void UMayhemUserWidget::CreateMoveAnimation(FVector2D TargetPosition)
 	//WidgetAnimation = NewObject<UWidgetAnimation>(this, UWidgetAnimation::StaticClass());
 	//WidgetAnimation->MovieScene = MovieScene;
 	//WidgetAnimation->SetDisplayLabel(TEXT("MoveAnimation"));
-}
-
-void UMayhemUserWidget::ModifyAnimationTrack(UWidgetAnimation* Animation, const FVector2D& NewPosition)
-{
-
-}
+}*/
 
 //The purpose of this function is to retrieve any relevant data from the model
 /*void UMayhemUserWidget::WidgetControllerSet()

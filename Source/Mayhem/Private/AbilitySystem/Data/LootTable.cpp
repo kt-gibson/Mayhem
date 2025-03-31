@@ -60,6 +60,33 @@ void ULootTable::AddRandomSpellLoot(TArray<FSpellLootTable>& SpellLoot)
         LoopCount++;
     }*/
 
+    /*if (SpellLoot.Num() == 0)
+    {
+        SpellLoot.Add(LootTable.SpellTable[RandomDraw]);
+    }
+    else
+    {
+        bool bDuplicateNotFound = true;
+        while (bDuplicateNotFound)
+        {
+            checkf(InfiniteLoopGuardCap > LoopCount, TEXT("Infinite loop detected when drawing spell loot!"));
+
+            for (int32 i = 0; i < SpellLoot.Num() - 1; i++)
+            {
+                if (SpellLoot[i].SpellTag.MatchesTagExact(LootTable.SpellTable[RandomDraw].SpellTag))
+                {
+                    int32 RandomDraw = GetRandomLootIndex(NumSpells);
+                }
+                else
+                {
+                    SpellLoot.Add(LootTable.SpellTable[RandomDraw]);
+                    bDuplicateNotFound = false;
+                }
+            }
+            LoopCount++;
+        }
+    }*/
+
     SpellLoot.Add(LootTable.SpellTable[RandomDraw]); //TODO: Add unique-ness validator. No EXACT duplicates desired!
 }
 
