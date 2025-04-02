@@ -125,7 +125,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		//Handle relevant resistance calculations
 		float Resistance = 0.f;
 		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(CaptureDef, EvaluationParameters, Resistance);
-		Resistance = FMath::Clamp(Resistance, 0.f, 100.f); //Note: In the future if I want values past 100% to actually heal damage then this will have to change
+		//Resistance = FMath::Clamp(Resistance, 0.f, 100.f); //Note: In the future if I want values past 100% to actually heal damage then this will have to change
 
 		//Modify DamageTypeValue
 		DamageTypeValue *= (100.f - Resistance) / 100.f;
