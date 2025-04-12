@@ -122,7 +122,8 @@ void UMayhemBeamSpell::MultiLineBeamTrace(const FVector& CenterLocation, const F
 				UEngineTypes::ConvertToTraceType(ECC_Visibility),
 				false,
 				TArray<AActor*>(),
-				EDrawDebugTrace::ForDuration,
+				//EDrawDebugTrace::ForDuration,
+				EDrawDebugTrace::None,
 				OutHits,
 				true);
 
@@ -172,7 +173,8 @@ void UMayhemBeamSpell::MultiBoxBeamTrace(TArray<AActor*>& OutHitActors, FVector 
 			UEngineTypes::ConvertToTraceType(ECC_Visibility),
 			false,
 			ActorsToIgnore,
-			EDrawDebugTrace::ForDuration,
+			//EDrawDebugTrace::ForDuration,
+			EDrawDebugTrace::None,
 			OutHits,
 			true);
 
