@@ -205,6 +205,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Fire.PlasmaBeam"),
 		FString("PlasmaBeam ability tag"));
 
+	GameplayTags.Abilities_Fire_Fireball = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Fire.Fireball"),
+		FString("Fireball ability tag"));
+
 	// Passive spells
 	GameplayTags.Abilities_Passive_FlamesOfChaos = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.FlamesOfChaos"),
@@ -286,6 +290,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Cooldown_Dash = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Cooldown.Dash"),
 		FString("Dash cooldown tag"));
+
+	GameplayTags.Cooldown_Fireball = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Cooldown.Fire.Fireball"),
+		FString("Fireball cooldown tag"));
 
 	GameplayTags.Abilities_Channeling = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Channeling"),

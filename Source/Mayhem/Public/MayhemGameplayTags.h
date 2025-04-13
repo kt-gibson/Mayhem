@@ -96,12 +96,14 @@ public:
 	FGameplayTag Abilities_Fire_Meteor;
 	FGameplayTag Abilities_Fire_Fireblast;
 	FGameplayTag Abilities_Fire_PlasmaBeam;
+	FGameplayTag Abilities_Fire_Fireball;
 
 	//Cooldowns
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator
 	FGameplayTag Cooldown_Fire_Fireblast;
 	FGameplayTag Cooldown_Fire_Meteor;
 	FGameplayTag Cooldown_Dash;
+	FGameplayTag Cooldown_Fireball;
 
 	//Ability granted tags
 	FGameplayTag Abilities_Channeling; // This tag denotes whether an ability might be channelling (eg. meteor). Used to help check stuck abilities

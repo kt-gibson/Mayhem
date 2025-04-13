@@ -87,6 +87,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
 	void SetInSwirlLoop(bool bInLoop);
 
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable)
+	void SetUseTwoHandAnimation(bool bUseTwoHandAnim);
+
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable)
 	void SetIsBlocking(bool bInIsBlocking);
 
