@@ -159,7 +159,48 @@ void AMayhemProjectile::OnSphereOverlap(UPrimitiveComponent* OverlappedComponent
 
 			//TargetASC->ApplyGameplayEffectSpecToSelf(*DamageEffectSpecHandle.Data.Get()); //Other Actor applies the effect to themself
 			DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
+			
+			//Certain projectiles will have radial damage applied. However, we need to apply hit damage first. This means set bIsRadialDamage
+			//to false, process the hit, then reset it back to true and do the area of effect logic
+			const bool bIsRadialDamage = DamageEffectParams.bIsRadialDamage;
+			DamageEffectParams.bIsRadialDamage = false;
+
 			UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
+
+			//Fireball and similar abilities - if this projectile is flagged as having radial damage, process it
+			//NOTE: Since this is done inside of an attempt to get target ASC, this will not do radial damage if we hit a static mesh
+			if (bIsRadialDamage)
+			{
+				DamageEffectParams.bIsRadialDamage = true;
+				TArray<AActor*> HitActors;
+				const TArray<AActor*> IgnoreActors = { SourceAvatarActor }; //Consider ignoring hit actor but leaving for now
+				UMayhemAbilitySystemBPLibrary::GetLivePlayersWithinRadius(this, HitActors, IgnoreActors, DamageEffectParams.RadialDamageOuterRadius, GetActorLocation());
+
+				for (AActor* HitActor : HitActors)
+				{
+					if (UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor))
+					{
+						DamageEffectParams.TargetAbilitySystemComponent = HitActorASC;
+						UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
+					}
+				}
+			}
+		}
+		//If we failed to do the ASC cast still try to get live actors in radius (only do this if we have radial damage)
+		else if (DamageEffectParams.bIsRadialDamage)
+		{
+			TArray<AActor*> HitActors;
+			const TArray<AActor*> IgnoreActors = { SourceAvatarActor }; //Consider ignoring hit actor but leaving for now
+			UMayhemAbilitySystemBPLibrary::GetLivePlayersWithinRadius(this, HitActors, IgnoreActors, DamageEffectParams.RadialDamageOuterRadius, GetActorLocation());
+
+			for (AActor* HitActor : HitActors)
+			{
+				if (UAbilitySystemComponent* HitActorASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(HitActor))
+				{
+					DamageEffectParams.TargetAbilitySystemComponent = HitActorASC;
+					UMayhemAbilitySystemBPLibrary::ApplyDamageEffect(DamageEffectParams);
+				}
+			}
 		}
 		
 		Destroy(); //Note: Currently my sphere's are overlapping with character. Need to implement an owner check
