@@ -25,7 +25,7 @@ UCLASS()
 class MAYHEM_API UMayhemAbilitySystemBPLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
-	
+
 
 public:
 	/*
@@ -34,9 +34,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
 	static bool MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD); //MayhemHUD is a pointer passed by ref
-	
+
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject")) //BlueprintPure - no execution pins, just does its logic
-	static UOverlayWidgetController* GetOverlayWidgetController(const UObject* WorldContextObject); //Static functions don't have any world context so need one passed in.
+		static UOverlayWidgetController* GetOverlayWidgetController(const UObject* WorldContextObject); //Static functions don't have any world context so need one passed in.
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
 	static UAttributeMenuWidgetController* GetAttributeMenuWidgetController(const UObject* WorldContextObject);
@@ -49,12 +49,12 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "MayhemAbilitySystemBPLibrary|WidgetController", meta = (DefaultToSelf = "WorldContextObject"))
 	static ULevelSelectWidgetController* GetLevelSelectWidgetController(const UObject* WorldContextObject);
-	
+
 	/*
 	*  Ability System Class Defaults
 	*/
 
-	UFUNCTION(BlueprintCallable, Category="MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
 	static void InitializeDefaultAttributes(const UObject* WorldContextObject, ECharacterClass CharacterClass, float Level, UAbilitySystemComponent* ASC);
 
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|CharacterClassDefaults")
@@ -148,6 +148,9 @@ public:
 	static float GetChaosGain(const FGameplayEffectContextHandle& EffectContextHandle);
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static void SetChaosGain(UPARAM(ref) FGameplayEffectContextHandle& EffectContextHandle, float InChaosGain);
+
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
+	static void SetTargetASCDamageEffectParam(UPARAM(ref) FDamageEffectParams& DamageEffectParams, UAbilitySystemComponent* TargetASC);
 
 	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
 	/*
