@@ -22,6 +22,7 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitChance);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitDamage);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitResist);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(SpellPenetration);
 
 	//TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
@@ -36,6 +37,7 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitChance, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitDamage, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitResist, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, SpellPenetration, Source, false);
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
 		/*const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
@@ -63,6 +65,7 @@ UExecCalc_Damage::UExecCalc_Damage()
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitChanceDef);
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitDamageDef);
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitResistDef);
+	RelevantAttributesToCapture.Add(DamageStatics().SpellPenetrationDef);
 }
 
 void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
@@ -78,6 +81,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitChance, DamageStatics().CriticalHitChanceDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitDamage, DamageStatics().CriticalHitDamageDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitResist, DamageStatics().CriticalHitResistDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_SpellPenetration, DamageStatics().SpellPenetrationDef);
 
 	const UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
 	const UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
@@ -109,6 +113,11 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	//Debuff determination
 	DetermineDebuff(Spec, ExecutionParams, EvaluationParameters, TagsToCaptureDefs);
 
+	//Get source spell penetration
+	float SpellPenetration = 0.f;
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Secondary_SpellPenetration], EvaluationParameters, SpellPenetration);
+	SpellPenetration = SpellPenetration / 100.f; //Convert this to decimal percentage for simple math later
+
 	//Get damage set by caller magnitude
 	float Damage = 0.f;
 	for (const TTuple<FGameplayTag, FGameplayTag>& Pair : FMayhemGameplayTags::Get().DamageTypesToResistances)
@@ -126,6 +135,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		float Resistance = 0.f;
 		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(CaptureDef, EvaluationParameters, Resistance);
 		//Resistance = FMath::Clamp(Resistance, 0.f, 100.f); //Note: In the future if I want values past 100% to actually heal damage then this will have to change
+
+		//Current spell penetration calc is to reduce resistance by percentage spell pen * resistance
+		if (SpellPenetration > 0.f)
+			Resistance = Resistance - (Resistance * SpellPenetration);
 
 		//Modify DamageTypeValue
 		DamageTypeValue *= (100.f - Resistance) / 100.f;
