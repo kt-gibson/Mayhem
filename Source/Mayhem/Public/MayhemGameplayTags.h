@@ -37,6 +37,11 @@ public:
 	FGameplayTag Attributes_Secondary_SpellPenetration;
 
 	FGameplayTag Attributes_Meta_IncomingXP;
+
+	//Background Attributes
+	FGameplayTag Attributes_Background_IgniteChance;
+	FGameplayTag Attributes_Background_IgniteDamageBonus;
+	FGameplayTag Attributes_Background_IgniteSpreadChance;
 	
 	//Input Attributes
 	FGameplayTag InputTag_LMB;

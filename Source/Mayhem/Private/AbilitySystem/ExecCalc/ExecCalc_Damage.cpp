@@ -24,6 +24,9 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(CriticalHitResist);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(SpellPenetration);
 
+	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteChance);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteDamageBonus);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteSpreadChance);
 	//TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
 	MayhemDamageStatics()
@@ -38,6 +41,10 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitDamage, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, CriticalHitResist, Target, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, SpellPenetration, Source, false);
+
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteChance, Source, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteDamageBonus, Source, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteSpreadChance, Source, false);
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
 		/*const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
@@ -66,6 +73,10 @@ UExecCalc_Damage::UExecCalc_Damage()
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitDamageDef);
 	RelevantAttributesToCapture.Add(DamageStatics().CriticalHitResistDef);
 	RelevantAttributesToCapture.Add(DamageStatics().SpellPenetrationDef);
+
+	RelevantAttributesToCapture.Add(DamageStatics().IgniteChanceDef);
+	RelevantAttributesToCapture.Add(DamageStatics().IgniteDamageBonusDef);
+	RelevantAttributesToCapture.Add(DamageStatics().IgniteSpreadChanceDef);
 }
 
 void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
@@ -82,6 +93,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitDamage, DamageStatics().CriticalHitDamageDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_CriticalHitResist, DamageStatics().CriticalHitResistDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Secondary_SpellPenetration, DamageStatics().SpellPenetrationDef);
+
+	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteChance, DamageStatics().IgniteChanceDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteDamageBonus, DamageStatics().IgniteDamageBonusDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteSpreadChance, DamageStatics().IgniteSpreadChanceDef);
 
 	const UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
 	const UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
@@ -117,6 +132,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	float SpellPenetration = 0.f;
 	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Secondary_SpellPenetration], EvaluationParameters, SpellPenetration);
 	SpellPenetration = SpellPenetration / 100.f; //Convert this to decimal percentage for simple math later
+
+	//TEST BLOCK - Capture one of the background attributes
+	float IgniteChance = 0.f;
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Background_IgniteChance], EvaluationParameters, IgniteChance);
 
 	//Get damage set by caller magnitude
 	float Damage = 0.f;
@@ -260,6 +279,7 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 				UMayhemAbilitySystemBPLibrary::SetDebuffDamage(ContextHandle, DebuffDamage);
 				UMayhemAbilitySystemBPLibrary::SetDebuffDuration(ContextHandle, DebuffDuration);
 				UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(ContextHandle, DebuffFrequency);
+				//TODO: Add another ability type capture def for the Debuff.Burn tag to add
 			}
 		}
 	}

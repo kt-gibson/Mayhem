@@ -47,6 +47,19 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Attributes.Meta.IncomingXP"),
 		FString("Incoming XP meta attribute."));
 
+	//Background Attributes
+	GameplayTags.Attributes_Background_IgniteChance = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Background.IgniteChance"),
+		FString("Chance to ignite the target."));
+
+	GameplayTags.Attributes_Background_IgniteDamageBonus = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Background.IgniteDamageBonus"),
+		FString("Bonus damage granted against ignited targets."));
+
+	GameplayTags.Attributes_Background_IgniteSpreadChance = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Attributes.Background.IgniteSpreadChance"),
+		FString("Chance that ignite spreads to nearby targets."));
+
 	//Input Tags
 	GameplayTags.InputTag_LMB = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("InputTag.LMB"),

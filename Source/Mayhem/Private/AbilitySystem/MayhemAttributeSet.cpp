@@ -36,6 +36,11 @@ UMayhemAttributeSet::UMayhemAttributeSet()
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitChance, GetCriticalHitChanceAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_CriticalHitDamage, GetCriticalHitDamageAttribute);
 	TagsToAttributes.Add(GameplayTags.Attributes_Secondary_SpellPenetration, GetSpellPenetrationAttribute);
+
+	//Map background attribute tags
+	TagsToAttributes.Add(GameplayTags.Attributes_Background_IgniteChance, GetIgniteChanceAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Background_IgniteDamageBonus, GetIgniteDamageBonusAttribute);
+	TagsToAttributes.Add(GameplayTags.Attributes_Background_IgniteSpreadChance, GetIgniteSpreadChanceAttribute);
 }
 
 //This function registers variables for replication
@@ -60,6 +65,11 @@ void UMayhemAttributeSet::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, CriticalHitDamage, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, CriticalHitResist, COND_None, REPNOTIFY_Always);
 	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, SpellPenetration, COND_None, REPNOTIFY_Always);
+
+	//Background attributes
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, IgniteChance, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, IgniteDamageBonus, COND_None, REPNOTIFY_Always);
+	DOREPLIFETIME_CONDITION_NOTIFY(UMayhemAttributeSet, IgniteSpreadChance, COND_None, REPNOTIFY_Always);
 }
 
 //This is triggered before an attribute change - this function is basically only used for clamping values
@@ -224,7 +234,10 @@ void UMayhemAttributeSet::Debuff(const FEffectProperties& Props)
 	Effect->Period = DebuffFrequency;
 	Effect->DurationMagnitude = FScalableFloat(DebuffDuration);
 
-	Effect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageTypesToDebuffs[DamageType]);//Apply the relevant debuff tag mapped to damage type to GE
+	/** These tags are applied to the actor I am applied to */
+	//UE_DEPRECATED(5.3, "Inheritable Owned Tags Container is deprecated. To configure, add a UTargetTagsGameplayEffectComponent. To access, use GetGrantedTags.")
+	//Effect->InheritableOwnedTagsContainer.AddTag(GameplayTags.DamageTypesToDebuffs[DamageType]);//Apply the relevant debuff tag mapped to damage type to GE
+	Effect->CachedGrantedTags.AddTag(GameplayTags.DamageTypesToDebuffs[DamageType]); //Hacky work around to Effect->InheritableOwnedTagsContainer not working with 5.4
 
 	Effect->StackingType = EGameplayEffectStackingType::AggregateBySource;
 	Effect->StackLimitCount = 1;
@@ -383,4 +396,19 @@ void UMayhemAttributeSet::OnRep_CriticalHitResist(const FGameplayAttributeData& 
 void UMayhemAttributeSet::OnRep_SpellPenetration(const FGameplayAttributeData& OldSpellPenetration) const
 {
 	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, SpellPenetration, OldSpellPenetration);
+}
+
+void UMayhemAttributeSet::OnRep_IgniteChance(const FGameplayAttributeData& OldIgniteChance) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, IgniteChance, OldIgniteChance);
+}
+
+void UMayhemAttributeSet::OnRep_IgniteDamageBonus(const FGameplayAttributeData& OldIgniteDamage) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, IgniteDamageBonus, OldIgniteDamage);
+}
+
+void UMayhemAttributeSet::OnRep_IgniteSpreadChance(const FGameplayAttributeData& OldIgniteSpreadChance) const
+{
+	GAMEPLAYATTRIBUTE_REPNOTIFY(UMayhemAttributeSet, IgniteSpreadChance, OldIgniteSpreadChance);
 }

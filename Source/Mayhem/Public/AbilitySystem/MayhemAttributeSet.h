@@ -130,6 +130,19 @@ public:
 	FGameplayAttributeData SpellPenetration;
 	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, SpellPenetration);
 
+	//Background attributes - Mainly used for calculating chance based statuses such as ignite, detonate, etc.
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_IgniteChance, Category = "Background Attributes")
+	FGameplayAttributeData IgniteChance;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IgniteChance);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_IgniteDamageBonus, Category = "Background Attributes")
+	FGameplayAttributeData IgniteDamageBonus;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IgniteDamageBonus);
+
+	UPROPERTY(BlueprintReadOnly, ReplicatedUsing = OnRep_IgniteSpreadChance, Category = "Background Attributes")
+	FGameplayAttributeData IgniteSpreadChance;
+	ATTRIBUTE_ACCESSORS(UMayhemAttributeSet, IgniteSpreadChance);
+
 	//Meta Attributes - Meta attributes are not replicated so no need to build in replication code
 	UPROPERTY(BlueprintReadOnly, Category = "Meta Attributes")
 	FGameplayAttributeData IncomingDamage;
@@ -170,6 +183,12 @@ public:
 	void OnRep_CriticalHitResist(const FGameplayAttributeData& OldCriticalHitResist) const;
 	UFUNCTION()
 	void OnRep_SpellPenetration(const FGameplayAttributeData& OldSpellPenetration) const;
+	UFUNCTION()
+	void OnRep_IgniteChance(const FGameplayAttributeData& OldIgniteChance) const;
+	UFUNCTION()
+	void OnRep_IgniteDamageBonus(const FGameplayAttributeData& OldIgniteDamage) const;
+	UFUNCTION()
+	void OnRep_IgniteSpreadChance(const FGameplayAttributeData& OldIgniteSpreadChance) const;
 
 private:
 	void SetEffectProperties(const FGameplayEffectModCallbackData& Data, FEffectProperties& Props) const;
