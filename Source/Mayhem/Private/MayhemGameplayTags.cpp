@@ -287,6 +287,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Type.Passive"),
 		FString("Passive ability type"));
 
+	GameplayTags.Abilities_Type_CorePassive = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Type.CorePassive"),
+		FString("Core Passive ability type"));
+
 	GameplayTags.Abilities_Type_None = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Type.None"),
 		FString("None ability type"));

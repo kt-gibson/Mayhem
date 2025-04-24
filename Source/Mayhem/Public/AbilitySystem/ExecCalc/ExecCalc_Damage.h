@@ -19,4 +19,8 @@ public:
 	virtual void Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const override; //Inherited from UGameplayEffectExecutionCalculation
 	void DetermineDebuff(const FGameplayEffectSpec& Spec, const FGameplayEffectCustomExecutionParameters& ExecutionParams, FAggregatorEvaluateParameters& EvaluationParameters, 
 		const TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition>& InTagsToDefs) const;
+
+private:
+	void ProcessIgniteDamageBonus(const float& InDamageBonus, float& InDamage) const;
+	void ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams) const;
 };

@@ -133,9 +133,9 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Secondary_SpellPenetration], EvaluationParameters, SpellPenetration);
 	SpellPenetration = SpellPenetration / 100.f; //Convert this to decimal percentage for simple math later
 
-	//TEST BLOCK - Capture one of the background attributes
-	float IgniteChance = 0.f;
-	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Background_IgniteChance], EvaluationParameters, IgniteChance);
+	//Get background attributes for ignite damage bonus and ignite spread chance. Only process if we have fire based damage
+	float IgniteDamageBonus = 0.f;
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Background_IgniteDamageBonus], EvaluationParameters, IgniteDamageBonus);
 
 	//Get damage set by caller magnitude
 	float Damage = 0.f;
@@ -149,6 +149,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		float DamageTypeValue = Spec.GetSetByCallerMagnitude(Pair.Key);
 		if (DamageTypeValue <= 0.f)
 			continue; //Ignore binding delegates and applying damage if it's zero
+
+		//Test block for ignite bonus damage
+		if (DamageTypeTag.MatchesTagExact(Tags.Damage_Fire) && TargetTags->HasTag(Tags.Debuff_Burn))
+			ProcessIgniteDamageBonus(IgniteDamageBonus, DamageTypeValue);
 
 		//Handle relevant resistance calculations
 		float Resistance = 0.f;
@@ -247,6 +251,10 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 	const TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition>& InTagsToDefs) const
 {
 	const FMayhemGameplayTags& GameplayTags = FMayhemGameplayTags::Get();
+
+	float IgniteSpreadChance = 0.f;
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(InTagsToDefs[GameplayTags.Attributes_Background_IgniteSpreadChance], EvaluationParameters, IgniteSpreadChance);
+
 	for (TTuple<FGameplayTag, FGameplayTag> Pair : GameplayTags.DamageTypesToDebuffs)
 	{
 		const FGameplayTag& DamageType = Pair.Key;
@@ -255,7 +263,15 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 		if (TypeDamage > -.5f) //.5 padding for floating point imprecision
 		{
 			//Determine if there was a successful debuff
-			const float SourceDebuffChance = Spec.GetSetByCallerMagnitude(GameplayTags.Debuff_Chance, false, -1.f);
+			float SourceDebuffChance = Spec.GetSetByCallerMagnitude(GameplayTags.Debuff_Chance, false, -1.f);
+
+			//Get the ignite based attributes
+			if (DamageType.MatchesTagExact(GameplayTags.Damage_Fire))
+			{
+				float IgniteChance = 0.f;
+				ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(InTagsToDefs[GameplayTags.Attributes_Background_IgniteChance], EvaluationParameters, IgniteChance);
+				SourceDebuffChance += IgniteChance;
+			}
 
 			//Get the resistance tag to the damage type of the debuff and calculate debuff chance
 			float TargetDebuffResistance = 0.f;
@@ -279,8 +295,38 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 				UMayhemAbilitySystemBPLibrary::SetDebuffDamage(ContextHandle, DebuffDamage);
 				UMayhemAbilitySystemBPLibrary::SetDebuffDuration(ContextHandle, DebuffDuration);
 				UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(ContextHandle, DebuffFrequency);
-				//TODO: Add another ability type capture def for the Debuff.Burn tag to add
+
+				//Test block for spreading ignite
+				ProcessIgniteSpreadChance(IgniteSpreadChance, ExecutionParams);
 			}
+		}
+	}
+}
+
+void UExecCalc_Damage::ProcessIgniteDamageBonus(const float& InDamageBonus, float& InDamage) const
+{
+	if (InDamageBonus >= 0.05f)
+	{
+		InDamage += InDamage * InDamageBonus;
+	}
+}
+
+/*
+	This function will check whether ignite should spread to nearby actors. Right now it will rely on creating manual GEs,
+	however it's likely going to be a much better idea at a later date to refactor this to be a GE made in blueprint that is
+	stored in a data asset and this exec calc is given access to. Better yet, it could be an event driven gameplay ability.
+*/
+void UExecCalc_Damage::ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams) const
+{
+	if (InSpreadChance > 0.5f)
+	{
+		const bool bSuccessfulSpread = FMath::RandRange(0, 100) <= InSpreadChance;
+
+		if (bSuccessfulSpread)
+		{
+			AActor* OriginActor = ExecutionParams.GetTargetAbilitySystemComponent()->GetAvatarActor();
+			DrawDebugSphere(OriginActor->GetWorld(), OriginActor->GetActorLocation(), 500.f, 12, FColor::Red, false, 5.f, 0, 2.f);
+			//UMayhemAbilitySystemBPLibrary::GetLivePlayersWithinRadius(OriginActor->GetWorld(), )
 		}
 	}
 }

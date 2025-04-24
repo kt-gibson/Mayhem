@@ -89,6 +89,7 @@ public:
 	FGameplayTag Abilities_Type_Hand_Left;
 	FGameplayTag Abilities_Type_Hand_Right;
 	FGameplayTag Abilities_Type_Passive;
+	FGameplayTag Abilities_Type_CorePassive;
 	FGameplayTag Abilities_Type_None;
 
 	FGameplayTag Abilities_Passive_FlamesOfChaos;
