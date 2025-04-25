@@ -226,6 +226,15 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Fire.Implosion"),
 		FString("Implosion ability tag"));
 
+	//Triggered abilities
+	GameplayTags.Abilities_Triggered_Detonate = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Triggered.Detonate"),
+		FString("Detonate ability tag"));
+
+	GameplayTags.Abilities_Triggered_IgniteSpread = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Triggered.IgniteSpread"),
+		FString("Ignite Spread ability tag"));
+
 	// Passive spells
 	GameplayTags.Abilities_Passive_FlamesOfChaos = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.FlamesOfChaos"),

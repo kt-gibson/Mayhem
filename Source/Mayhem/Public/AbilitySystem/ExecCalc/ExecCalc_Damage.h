@@ -6,6 +6,8 @@
 #include "GameplayEffectExecutionCalculation.h"
 #include "ExecCalc_Damage.generated.h"
 
+struct FMayhemGameplayTags;
+
 /**
  * 
  */
@@ -22,5 +24,8 @@ public:
 
 private:
 	void ProcessIgniteDamageBonus(const float& InDamageBonus, float& InDamage) const;
-	void ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams) const;
+	void ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams,
+		const FMayhemGameplayTags& Tags) const;
+	void ProcessOverpowerDetonate(const float& InDamage, const float& InTargetHealth, const FGameplayEffectCustomExecutionParameters& ExecutionParams,
+		const FGameplayTag& Tag) const;
 };

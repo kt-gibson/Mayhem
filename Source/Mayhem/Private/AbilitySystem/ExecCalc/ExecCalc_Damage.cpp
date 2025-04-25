@@ -9,6 +9,7 @@
 #include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "Interaction/CombatInterface.h"
 #include "Kismet/GameplayStatics.h"
+#include "AbilitySystemBlueprintLibrary.h"
 
 //Raw internal struct. Not exposed to reflection system (Also why F isn't at the start of the name)
 struct MayhemDamageStatics
@@ -27,6 +28,8 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteChance);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteDamageBonus);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteSpreadChance);
+
+	DECLARE_ATTRIBUTE_CAPTUREDEF(Health);
 	//TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
 	MayhemDamageStatics()
@@ -45,6 +48,8 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteChance, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteDamageBonus, Source, false);
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteSpreadChance, Source, false);
+
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Health, Target, false);
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
 		/*const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
@@ -77,6 +82,8 @@ UExecCalc_Damage::UExecCalc_Damage()
 	RelevantAttributesToCapture.Add(DamageStatics().IgniteChanceDef);
 	RelevantAttributesToCapture.Add(DamageStatics().IgniteDamageBonusDef);
 	RelevantAttributesToCapture.Add(DamageStatics().IgniteSpreadChanceDef);
+
+	RelevantAttributesToCapture.Add(DamageStatics().HealthDef);
 }
 
 void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
@@ -97,6 +104,8 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteChance, DamageStatics().IgniteChanceDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteDamageBonus, DamageStatics().IgniteDamageBonusDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteSpreadChance, DamageStatics().IgniteSpreadChanceDef);
+
+	TagsToCaptureDefs.Add(Tags.Attributes_Core_Health, DamageStatics().HealthDef);
 
 	const UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
 	const UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
@@ -232,6 +241,14 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	//Apply critical hit damage if applicable
 	Damage = bCriticalHit ? (2.f + SourceCriticalHitDamage) * Damage : Damage;
 
+	//Handle scenario where source has Overpower perk and they are doing damage past 0
+	if (SourceTags->HasTag(Tags.Abilities_Passive_Overpower))
+	{
+		float TargetHealth = 0.f;
+		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Health], EvaluationParameters, TargetHealth);
+		ProcessOverpowerDetonate(Damage, TargetHealth, ExecutionParams, Tags.Abilities_Triggered_Detonate);
+	}
+
 	//After all modifications are complete add the damage value to the output execution
 	const FGameplayModifierEvaluatedData EvaluatedData(UMayhemAttributeSet::GetIncomingDamageAttribute(), EGameplayModOp::Additive, Damage);
 	OutExecutionOutput.AddOutputModifier(EvaluatedData);
@@ -284,6 +301,8 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 			if (bDebuff)
 			{
 				//If debuff is found set the relevant debuff params (Damage type, damage, duration, frequency)
+				//TODO: Make ignite a triggered gameplay ability that simply applies the damage over time effect.
+				//This way it's no longer needed to go through the trouble of applying it manually and having it avoid resistances
 				FGameplayEffectContextHandle ContextHandle = Spec.GetContext();
 				UMayhemAbilitySystemBPLibrary::SetIsSuccessfulDebuff(ContextHandle, true);
 				UMayhemAbilitySystemBPLibrary::SetDamageType(ContextHandle, DamageType);
@@ -297,7 +316,7 @@ void UExecCalc_Damage::DetermineDebuff(const FGameplayEffectSpec& Spec, const FG
 				UMayhemAbilitySystemBPLibrary::SetDebuffFrequency(ContextHandle, DebuffFrequency);
 
 				//Test block for spreading ignite
-				ProcessIgniteSpreadChance(IgniteSpreadChance, ExecutionParams);
+				ProcessIgniteSpreadChance(IgniteSpreadChance, ExecutionParams, GameplayTags);
 			}
 		}
 	}
@@ -316,17 +335,52 @@ void UExecCalc_Damage::ProcessIgniteDamageBonus(const float& InDamageBonus, floa
 	however it's likely going to be a much better idea at a later date to refactor this to be a GE made in blueprint that is
 	stored in a data asset and this exec calc is given access to. Better yet, it could be an event driven gameplay ability.
 */
-void UExecCalc_Damage::ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams) const
+void UExecCalc_Damage::ProcessIgniteSpreadChance(const float& InSpreadChance, const FGameplayEffectCustomExecutionParameters& ExecutionParams,
+	const FMayhemGameplayTags& Tags) const
 {
 	if (InSpreadChance > 0.5f)
 	{
-		const bool bSuccessfulSpread = FMath::RandRange(0, 100) <= InSpreadChance;
+		AActor* OriginActor = ExecutionParams.GetTargetAbilitySystemComponent()->GetAvatarActor();
+		//DrawDebugSphere(OriginActor->GetWorld(), OriginActor->GetActorLocation(), 500.f, 12, FColor::Red, false, 5.f, 0, 2.f);
+		TArray<AActor*> OverlappedActors;
+		TArray<AActor*> ActorsToIgnore = { ExecutionParams.GetSourceAbilitySystemComponent()->GetAvatarActor(), ExecutionParams.GetTargetAbilitySystemComponent()->GetAvatarActor() };
+		UMayhemAbilitySystemBPLibrary::GetLivePlayersWithinRadius(OriginActor->GetWorld(), OverlappedActors, ActorsToIgnore,
+			500.f, OriginActor->GetActorLocation());
 
-		if (bSuccessfulSpread)
+		for (AActor* OverlappedActor : OverlappedActors)
 		{
-			AActor* OriginActor = ExecutionParams.GetTargetAbilitySystemComponent()->GetAvatarActor();
-			DrawDebugSphere(OriginActor->GetWorld(), OriginActor->GetActorLocation(), 500.f, 12, FColor::Red, false, 5.f, 0, 2.f);
-			//UMayhemAbilitySystemBPLibrary::GetLivePlayersWithinRadius(OriginActor->GetWorld(), )
+			const bool bSuccessfulSpread = FMath::RandRange(0, 100) <= InSpreadChance;
+			const bool bHasDebuff = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(OverlappedActor)->HasMatchingGameplayTag(Tags.Debuff_Burn);
+
+			if (bSuccessfulSpread && !bHasDebuff)
+			{
+				FGameplayEventData EventData;
+				EventData.Instigator = ExecutionParams.GetSourceAbilitySystemComponent()->GetAvatarActor();
+				EventData.Target = OverlappedActor;
+				EventData.EventMagnitude = 5.f; //Hard code for now but this should be calculated
+				ExecutionParams.GetSourceAbilitySystemComponent()->HandleGameplayEvent(Tags.Abilities_Triggered_IgniteSpread, &EventData);
+			}
 		}
+	}
+}
+
+void UExecCalc_Damage::ProcessOverpowerDetonate(const float& InDamage, const float& InTargetHealth,
+	const FGameplayEffectCustomExecutionParameters& ExecutionParams, const FGameplayTag& Tag) const
+{
+	//Detonate only allowed if damage goes past zero
+	if (InTargetHealth - InDamage < 0.f)
+	{
+		const int32 Roll = FMath::RandRange(0, 100);
+		//if (Roll <= 25) //25% chance to detonate - Later todo will be adding modifiers to this
+		//{
+			AActor* SourceActor = ExecutionParams.GetSourceAbilitySystemComponent()->GetAvatarActor();
+			AActor* TargetActor = ExecutionParams.GetTargetAbilitySystemComponent()->GetAvatarActor();
+			FGameplayEventData EventData;
+			EventData.Instigator = SourceActor;
+			EventData.Target = TargetActor;
+			EventData.EventMagnitude = FMath::Abs(InTargetHealth - InDamage); //Currently just remainder damage
+			//const FGameplayEventData ConstEventData = FGameplayEventData(EventData); //Have to copy as const for use with HandleGameplayEvent
+			ExecutionParams.GetSourceAbilitySystemComponent()->HandleGameplayEvent(Tag, &EventData);
+		//}
 	}
 }

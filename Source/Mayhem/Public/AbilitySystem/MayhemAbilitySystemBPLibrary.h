@@ -152,6 +152,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
 	static void SetTargetASCDamageEffectParam(UPARAM(ref) FDamageEffectParams& DamageEffectParams, UAbilitySystemComponent* TargetASC);
 
+	UFUNCTION(BlueprintCallable, Category = "MayhemAbilitySystemBPLibrary|GameplayEffects")
+	static void SetDamageOverrideDamageEffectParam(UPARAM(ref) FDamageEffectParams& DamageEffectParams, float InDamageOverride);
+
 	//Note - In the attribute widget section there are additional functions housed here. May need to add those later but not dealing with attribute UI at the moment
 	/*
 	*  Gameplay Mechanics

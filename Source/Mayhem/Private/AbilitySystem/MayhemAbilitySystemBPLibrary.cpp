@@ -463,6 +463,11 @@ void UMayhemAbilitySystemBPLibrary::SetTargetASCDamageEffectParam(UPARAM(ref)FDa
 	DamageEffectParams.TargetAbilitySystemComponent = TargetASC;
 }
 
+void UMayhemAbilitySystemBPLibrary::SetDamageOverrideDamageEffectParam(UPARAM(ref)FDamageEffectParams& DamageEffectParams, float InDamageOverride)
+{
+	DamageEffectParams.BaseDamage = InDamageOverride;
+}
+
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the setter for critical hits
 void UMayhemAbilitySystemBPLibrary::SetIsCriticalHit(FGameplayEffectContextHandle& EffectContextHandle, bool bInIsCriticalHit)
 {
