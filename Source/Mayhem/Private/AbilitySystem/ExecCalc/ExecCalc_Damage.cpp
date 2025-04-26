@@ -30,6 +30,7 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteSpreadChance);
 
 	DECLARE_ATTRIBUTE_CAPTUREDEF(Health);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(Chaos);
 	//TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
 	MayhemDamageStatics()
@@ -50,6 +51,7 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteSpreadChance, Source, false);
 
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Health, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Chaos, Source, false);
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
 		/*const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
@@ -84,6 +86,7 @@ UExecCalc_Damage::UExecCalc_Damage()
 	RelevantAttributesToCapture.Add(DamageStatics().IgniteSpreadChanceDef);
 
 	RelevantAttributesToCapture.Add(DamageStatics().HealthDef);
+	RelevantAttributesToCapture.Add(DamageStatics().ChaosDef);
 }
 
 void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecutionParameters& ExecutionParams, FGameplayEffectCustomExecutionOutput& OutExecutionOutput) const
@@ -106,8 +109,9 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteSpreadChance, DamageStatics().IgniteSpreadChanceDef);
 
 	TagsToCaptureDefs.Add(Tags.Attributes_Core_Health, DamageStatics().HealthDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Core_Chaos, DamageStatics().ChaosDef);
 
-	const UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
+	UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
 	const UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
 
 	AActor* SourceAvatar = SourceASC ? SourceASC->GetAvatarActor() : nullptr;
@@ -247,6 +251,23 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		float TargetHealth = 0.f;
 		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Health], EvaluationParameters, TargetHealth);
 		ProcessOverpowerDetonate(Damage, TargetHealth, ExecutionParams, Tags.Abilities_Triggered_Detonate);
+	}
+
+	//Handle source chaos gain
+	float ChaosGain = UMayhemAbilitySystemBPLibrary::GetChaosGain(EffectContextHandle);
+	if (ChaosGain > 0.f)
+	{
+		UGameplayEffect* GEChaosGain = NewObject<UGameplayEffect>(GetTransientPackage(), FName(TEXT("ChaosGain")));
+		GEChaosGain->DurationPolicy = EGameplayEffectDurationType::Instant;
+
+		int32 Idx = GEChaosGain->Modifiers.Num();
+		GEChaosGain->Modifiers.SetNum(Idx + 1);
+		FGameplayModifierInfo& Info = GEChaosGain->Modifiers[Idx];
+		Info.ModifierMagnitude = FScalableFloat(ChaosGain);
+		Info.ModifierOp = EGameplayModOp::Additive;
+		Info.Attribute = UMayhemAttributeSet::GetChaosAttribute();
+
+		SourceASC->ApplyGameplayEffectToSelf(GEChaosGain, 1.0f, SourceASC->MakeEffectContext());
 	}
 
 	//After all modifications are complete add the damage value to the output execution
