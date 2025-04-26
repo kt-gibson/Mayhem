@@ -50,16 +50,7 @@ void ULootTable::AddRandomSpellLoot(TArray<FSpellLootTable>& SpellLoot)
     int32 RandomDraw = GetRandomLootIndex(NumSpells);
     int32 LoopCount = 0;
 
-    //Only add in duplicate validator when more than one spell exists - also need to handle cases where they might have *everything*
-    /*while (IsDuplicateSpellLoot(LootTable.SpellTable[RandomDraw].SpellTag, SpellLoot))
-    {
-        //TODO: Add in code that will instead of crashing disable further attempts to add this loot type and will instead try adding other types. Basically reroll the loot category
-        checkf(InfiniteLoopGuardCap > LoopCount, TEXT("Infinite loop detected when drawing spell loot!"));
-
-        RandomDraw = GetRandomLootIndex(NumSpells);
-        LoopCount++;
-    }*/
-
+    //Make sure we're not drawing a bunch of duplicates
     if (SpellLoot.Num() == 0)
     {
         SpellLoot.Add(LootTable.SpellTable[RandomDraw]);
@@ -87,8 +78,6 @@ void ULootTable::AddRandomSpellLoot(TArray<FSpellLootTable>& SpellLoot)
             LoopCount++;
         }
     }
-
-    //SpellLoot.Add(LootTable.SpellTable[RandomDraw]); //TODO: Add unique-ness validator. No EXACT duplicates desired!
 }
 
 void ULootTable::AddRandomPerkLoot(TArray<FPerkLootTable>& PerkLoot)
@@ -97,17 +86,34 @@ void ULootTable::AddRandomPerkLoot(TArray<FPerkLootTable>& PerkLoot)
     int32 RandomDraw = GetRandomLootIndex(NumPerks);
     int32 LoopCount = 0;
 
-    //Only add in duplicate validator when more than one perk exists - also need to handle cases where they might have *everything*
-    /*while (IsDuplicatePerkLoot(LootTable.PerkTable[RandomDraw].PerkTag, PerkLoot))
+    //Make sure we're not drawing a bunch of duplicates
+    if (PerkLoot.Num() == 0)
     {
-        //TODO: Add in code that will instead of crashing disable further attempts to add this loot type and will instead try adding other types. Basically reroll the loot category
-        checkf(InfiniteLoopGuardCap > LoopCount, TEXT("Infinite loop detected when drawing perk loot!"));
+        PerkLoot.Add(LootTable.PerkTable[RandomDraw]);
+    }
+    else
+    {
+        bool bDuplicateNotFound = true;
+        while (bDuplicateNotFound)
+        {
+            checkf(LoopCount <= InfiniteLoopGuardCap, TEXT("Infinite loop detected when drawing spell loot!"));
 
-        RandomDraw = GetRandomLootIndex(NumPerks);
-        LoopCount++;
-    }*/
-
-    PerkLoot.Add(LootTable.PerkTable[RandomDraw]); //TODO: Add unique-ness validator. No EXACT duplicates desired!
+            for (int32 i = 0; i < PerkLoot.Num(); i++)
+            {
+                if (PerkLoot[i].PerkTag.MatchesTagExact(LootTable.PerkTable[RandomDraw].PerkTag))
+                {
+                    RandomDraw = GetRandomLootIndex(NumPerks);
+                }
+                else
+                {
+                    PerkLoot.Add(LootTable.PerkTable[RandomDraw]);
+                    bDuplicateNotFound = false;
+                    break;
+                }
+            }
+            LoopCount++;
+        }
+    }
 }
 
 void ULootTable::AddRandomEffectLoot(TArray<FEffectLootTable>& EffectLoot)
@@ -116,16 +122,34 @@ void ULootTable::AddRandomEffectLoot(TArray<FEffectLootTable>& EffectLoot)
     int32 RandomDraw = GetRandomLootIndex(NumEffects);
     int32 LoopCount = 0;
 
-    while (IsDuplicateEffectLoot(LootTable.EffectTable[RandomDraw].EffectTag, EffectLoot))
+    //Make sure we're not drawing a bunch of duplicates
+    if (EffectLoot.Num() == 0)
     {
-        //TODO: Add in code that will instead of crashing disable further attempts to add this loot type and will instead try adding other types. Basically reroll the loot category
-        checkf(InfiniteLoopGuardCap > LoopCount, TEXT("Infinite loop detected when drawing effect loot!"));
-
-        RandomDraw = GetRandomLootIndex(NumEffects);
-        LoopCount++;
+        EffectLoot.Add(LootTable.EffectTable[RandomDraw]);
     }
+    else
+    {
+        bool bDuplicateNotFound = true;
+        while (bDuplicateNotFound)
+        {
+            checkf(LoopCount <= InfiniteLoopGuardCap, TEXT("Infinite loop detected when drawing spell loot!"));
 
-    EffectLoot.Add(LootTable.EffectTable[RandomDraw]); //TODO: Add unique-ness validator. No EXACT duplicates desired!
+            for (int32 i = 0; i < EffectLoot.Num(); i++)
+            {
+                if (EffectLoot[i].EffectTag.MatchesTagExact(LootTable.EffectTable[RandomDraw].EffectTag))
+                {
+                    RandomDraw = GetRandomLootIndex(NumEffects);
+                }
+                else
+                {
+                    EffectLoot.Add(LootTable.EffectTable[RandomDraw]);
+                    bDuplicateNotFound = false;
+                    break;
+                }
+            }
+            LoopCount++;
+        }
+    }
 }
 
 void ULootTable::AddRandomModifierLoot(TArray<FModifiersLootTable>& ModifierLoot)
