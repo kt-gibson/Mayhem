@@ -96,6 +96,7 @@ public:
 	FGameplayTag Abilities_Passive_GlassCannon;
 	FGameplayTag Abilities_Passive_ElementalResilience;
 	FGameplayTag Abilities_Passive_Overpower;
+	FGameplayTag Abilities_Passive_ArcaneAegis;
 	FGameplayTag Abilities_Passive_ListenForEvent;
 
 	FGameplayTag Abilities_Fire_Firebolt;

@@ -252,6 +252,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Passive.Overpower"),
 		FString("Overpower passive ability tag"));
 
+	GameplayTags.Abilities_Passive_ArcaneAegis = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.ArcaneAegis"),
+		FString("Arcane Aegis passive ability tag"));
+
 	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.ListenForEvent"),
 		FString("ListenForEvent passive ability tag"));

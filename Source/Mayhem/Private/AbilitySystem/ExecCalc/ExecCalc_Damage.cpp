@@ -10,6 +10,7 @@
 #include "Interaction/CombatInterface.h"
 #include "Kismet/GameplayStatics.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystem/MayhemAbilitySystemComponent.h"
 
 //Raw internal struct. Not exposed to reflection system (Also why F isn't at the start of the name)
 struct MayhemDamageStatics
@@ -51,7 +52,7 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteSpreadChance, Source, false);
 
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Health, Target, false);
-		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Chaos, Source, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Chaos, Target, false); //Using target to handle Arcane Aegis, which is damage reduction relying on chaos of target (eg. player)
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
 		/*const FMayhemGameplayTags& Tags = FMayhemGameplayTags::Get();
@@ -112,7 +113,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Core_Chaos, DamageStatics().ChaosDef);
 
 	UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
-	const UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
+	UAbilitySystemComponent* TargetASC = ExecutionParams.GetTargetAbilitySystemComponent();
 
 	AActor* SourceAvatar = SourceASC ? SourceASC->GetAvatarActor() : nullptr;
 	AActor* TargetAvatar = TargetASC ? TargetASC->GetAvatarActor() : nullptr;
@@ -251,6 +252,46 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 		float TargetHealth = 0.f;
 		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Health], EvaluationParameters, TargetHealth);
 		ProcessOverpowerDetonate(Damage, TargetHealth, ExecutionParams, Tags.Abilities_Triggered_Detonate);
+	}
+
+	//Handle scenario where player has Arcane Aegis perk and we need to reduce damage and spend chaos
+	if (TargetTags->HasTag(Tags.Abilities_Passive_ArcaneAegis))
+	{
+		float TargetChaos = 0.f;
+		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Chaos], EvaluationParameters, TargetChaos);
+
+		if (TargetChaos > 0)
+		{
+			//If target has chaos we take the least of TargetChaos vs. DamageReduction amount
+			if (UMayhemAbilitySystemComponent* MayhemTargetASC = Cast<UMayhemAbilitySystemComponent>(TargetASC))
+			{
+				FGameplayAbilitySpec* TargetSpec = MayhemTargetASC->GetSpecFromAbilityTag(Tags.Abilities_Passive_ArcaneAegis);
+				if (TargetSpec && TargetSpec->Ability)
+				{
+					const int32 AbilityLevel = TargetSpec->Ability->GetAbilityLevel();
+					float DamageReduction = FMath::Min(TargetChaos, (Damage * ((5.f * AbilityLevel) / 100))); //Rather than making a new attribute do a forced calculation. It's 5 * Ability Level, maxxing at 15.f
+
+					if (DamageReduction > 0.5f) //Avoiding subtracting trivial amounts due to precision error
+					{
+						//1. Reduce damage amount
+						Damage -= DamageReduction;
+
+						//2. Reduce chaos amount
+						UGameplayEffect* GEChaosLoss = NewObject<UGameplayEffect>(GetTransientPackage(), FName(TEXT("ChaosLoss")));
+						GEChaosLoss->DurationPolicy = EGameplayEffectDurationType::Instant;
+
+						int32 Idx = GEChaosLoss->Modifiers.Num();
+						GEChaosLoss->Modifiers.SetNum(Idx + 1);
+						FGameplayModifierInfo& Info = GEChaosLoss->Modifiers[Idx];
+						Info.ModifierMagnitude = FScalableFloat(-DamageReduction); //Subtract the final reduction amount from chaos
+						Info.ModifierOp = EGameplayModOp::Additive;
+						Info.Attribute = UMayhemAttributeSet::GetChaosAttribute();
+
+						TargetASC->ApplyGameplayEffectToSelf(GEChaosLoss, 1.0f, SourceASC->MakeEffectContext());
+					}
+				}
+			}
+		}
 	}
 
 	//Handle source chaos gain
