@@ -31,6 +31,7 @@ struct MayhemDamageStatics
 	DECLARE_ATTRIBUTE_CAPTUREDEF(IgniteSpreadChance);
 
 	DECLARE_ATTRIBUTE_CAPTUREDEF(Health);
+	DECLARE_ATTRIBUTE_CAPTUREDEF(MaxHealth);
 	DECLARE_ATTRIBUTE_CAPTUREDEF(Chaos);
 	//TMap<FGameplayTag, FGameplayEffectAttributeCaptureDefinition> TagsToCaptureDefs;
 
@@ -52,6 +53,7 @@ struct MayhemDamageStatics
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, IgniteSpreadChance, Source, false);
 
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Health, Target, false);
+		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, MaxHealth, Target, false); //Using target to handle enemy max HP for soul harvest healing but may change to source if healing is too much
 		DEFINE_ATTRIBUTE_CAPTUREDEF(UMayhemAttributeSet, Chaos, Target, false); //Using target to handle Arcane Aegis, which is damage reduction relying on chaos of target (eg. player)
 
 		//Map the attributes to the capture definitions - used to find the associated damage resistance to a damage type
@@ -87,6 +89,7 @@ UExecCalc_Damage::UExecCalc_Damage()
 	RelevantAttributesToCapture.Add(DamageStatics().IgniteSpreadChanceDef);
 
 	RelevantAttributesToCapture.Add(DamageStatics().HealthDef);
+	RelevantAttributesToCapture.Add(DamageStatics().MaxHealthDef);
 	RelevantAttributesToCapture.Add(DamageStatics().ChaosDef);
 }
 
@@ -110,6 +113,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	TagsToCaptureDefs.Add(Tags.Attributes_Background_IgniteSpreadChance, DamageStatics().IgniteSpreadChanceDef);
 
 	TagsToCaptureDefs.Add(Tags.Attributes_Core_Health, DamageStatics().HealthDef);
+	TagsToCaptureDefs.Add(Tags.Attributes_Core_MaxHealth, DamageStatics().MaxHealthDef);
 	TagsToCaptureDefs.Add(Tags.Attributes_Core_Chaos, DamageStatics().ChaosDef);
 
 	UAbilitySystemComponent* SourceASC = ExecutionParams.GetSourceAbilitySystemComponent();
@@ -246,12 +250,20 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	//Apply critical hit damage if applicable
 	Damage = bCriticalHit ? (2.f + SourceCriticalHitDamage) * Damage : Damage;
 
+	float TargetHealth = 0.f;
+	ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Health], EvaluationParameters, TargetHealth);
 	//Handle scenario where source has Overpower perk and they are doing damage past 0
 	if (SourceTags->HasTag(Tags.Abilities_Passive_Overpower))
 	{
-		float TargetHealth = 0.f;
-		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_Health], EvaluationParameters, TargetHealth);
 		ProcessOverpowerDetonate(Damage, TargetHealth, ExecutionParams, Tags.Abilities_Triggered_Detonate);
+	}
+
+	//Handle scenario where enemy is going to be destroyed and player has Soul Harvest Perk
+	if (SourceTags->HasTag(Tags.Abilities_Passive_SoulHarvest))
+	{
+		float TargetMaxHealth = 0.f;
+		ExecutionParams.AttemptCalculateCapturedAttributeMagnitude(TagsToCaptureDefs[Tags.Attributes_Core_MaxHealth], EvaluationParameters, TargetMaxHealth);
+		ProcessSoulHarvest(Damage, TargetHealth, TargetMaxHealth, ExecutionParams, SourceASC, Tags.Abilities_Passive_SoulHarvest);
 	}
 
 	//Handle scenario where player has Arcane Aegis perk and we need to reduce damage and spend chaos
@@ -269,9 +281,10 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 				if (TargetSpec && TargetSpec->Ability)
 				{
 					const int32 AbilityLevel = TargetSpec->Ability->GetAbilityLevel();
-					float DamageReduction = FMath::Min(TargetChaos, (Damage * ((5.f * AbilityLevel) / 100))); //Rather than making a new attribute do a forced calculation. It's 5 * Ability Level, maxxing at 15.f
+					//Rather than making a new attribute do a forced calculation. It's 5 * Ability Level + 1, maxxing at 20.f (Currently 10%, 15%, 20%)
+					float DamageReduction = FMath::Min(TargetChaos, (Damage * ((5.f * (AbilityLevel + 1)) / 100))); 
 
-					if (DamageReduction > 0.5f) //Avoiding subtracting trivial amounts due to precision error
+					if (DamageReduction > 0.1f) //Avoiding subtracting trivial amounts due to precision error
 					{
 						//1. Reduce damage amount
 						Damage -= DamageReduction;
@@ -287,7 +300,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 						Info.ModifierOp = EGameplayModOp::Additive;
 						Info.Attribute = UMayhemAttributeSet::GetChaosAttribute();
 
-						TargetASC->ApplyGameplayEffectToSelf(GEChaosLoss, 1.0f, SourceASC->MakeEffectContext());
+						TargetASC->ApplyGameplayEffectToSelf(GEChaosLoss, 1.0f, TargetASC->MakeEffectContext());//Note - this used to be SourceASC so retest if buggy
 					}
 				}
 			}
@@ -444,5 +457,36 @@ void UExecCalc_Damage::ProcessOverpowerDetonate(const float& InDamage, const flo
 			//const FGameplayEventData ConstEventData = FGameplayEventData(EventData); //Have to copy as const for use with HandleGameplayEvent
 			ExecutionParams.GetSourceAbilitySystemComponent()->HandleGameplayEvent(Tag, &EventData);
 		//}
+	}
+}
+
+void UExecCalc_Damage::ProcessSoulHarvest(const float& InDamage, const float& InTargetHealth, const float& InTargetMaxHealth,
+	const FGameplayEffectCustomExecutionParameters& ExecutionParams, UAbilitySystemComponent* ASC, const FGameplayTag& AbilityTag) const
+{
+	//If we know that the target is about to get killed just add their max hp to source
+	if (InTargetHealth - InDamage < 0.f)
+	{
+		if (UMayhemAbilitySystemComponent* MayhemTargetASC = Cast<UMayhemAbilitySystemComponent>(ASC))
+		{
+			FGameplayAbilitySpec* TargetSpec = MayhemTargetASC->GetSpecFromAbilityTag(AbilityTag);
+			if (TargetSpec && TargetSpec->Ability)
+			{
+				UGameplayEffect* GEHealthGain = NewObject<UGameplayEffect>(GetTransientPackage(), FName(TEXT("HealthGain")));
+				GEHealthGain->DurationPolicy = EGameplayEffectDurationType::Instant;
+
+				//Heal amount is intended to be 3%/4%/5% of enemy max HP. May later refactor to be some percentage of player HP instead as enemies might end up with huge health numbers
+				const int32 AbilityLevel = TargetSpec->Ability->GetAbilityLevel();
+				const float HealAmount = InTargetMaxHealth * ((3.f + (AbilityLevel - 1)) / 100);
+
+				int32 Idx = GEHealthGain->Modifiers.Num();
+				GEHealthGain->Modifiers.SetNum(Idx + 1);
+				FGameplayModifierInfo& Info = GEHealthGain->Modifiers[Idx];
+				Info.ModifierMagnitude = FScalableFloat(HealAmount);
+				Info.ModifierOp = EGameplayModOp::Additive;
+				Info.Attribute = UMayhemAttributeSet::GetHealthAttribute();
+
+				ASC->ApplyGameplayEffectToSelf(GEHealthGain, 1.0f, ASC->MakeEffectContext());
+			}
+		}
 	}
 }

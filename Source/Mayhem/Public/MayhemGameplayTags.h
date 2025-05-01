@@ -92,11 +92,12 @@ public:
 	FGameplayTag Abilities_Type_CorePassive;
 	FGameplayTag Abilities_Type_None;
 
-	FGameplayTag Abilities_Passive_FlamesOfChaos;
-	FGameplayTag Abilities_Passive_GlassCannon;
-	FGameplayTag Abilities_Passive_ElementalResilience;
-	FGameplayTag Abilities_Passive_Overpower;
-	FGameplayTag Abilities_Passive_ArcaneAegis;
+	FGameplayTag Abilities_Passive_FlamesOfChaos; //Core fire mage perk
+	FGameplayTag Abilities_Passive_GlassCannon; //Increase spell pen and reduce life
+	FGameplayTag Abilities_Passive_ElementalResilience; //General increase to elemental resistance
+	FGameplayTag Abilities_Passive_Overpower; //Chance to detonate enemies if you do more than their remaining HP
+	FGameplayTag Abilities_Passive_ArcaneAegis; //Absorb incoming damage with chaos
+	FGameplayTag Abilities_Passive_SoulHarvest; //Gain x% of enemies max health back when they are destroyed
 	FGameplayTag Abilities_Passive_ListenForEvent;
 
 	FGameplayTag Abilities_Fire_Firebolt;

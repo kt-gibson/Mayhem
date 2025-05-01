@@ -28,4 +28,6 @@ private:
 		const FMayhemGameplayTags& Tags) const;
 	void ProcessOverpowerDetonate(const float& InDamage, const float& InTargetHealth, const FGameplayEffectCustomExecutionParameters& ExecutionParams,
 		const FGameplayTag& Tag) const;
+	void ProcessSoulHarvest(const float& InDamage, const float& InTargetHealth, const float& InTargetMaxHealth,
+		const FGameplayEffectCustomExecutionParameters& ExecutionParams, UAbilitySystemComponent* ASC, const FGameplayTag& AbilityTag) const;
 };
