@@ -201,13 +201,30 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 				});
 			}
 
+			float InnerDamageRadius = UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(EffectContextHandle);
+			const float OuterDamageRadius = UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(EffectContextHandle);
+			if (SourceTags->HasTag(Tags.Abilities_Passive_WitheringBlast))
+			{
+				if (UMayhemAbilitySystemComponent* MayhemSourceASC = Cast<UMayhemAbilitySystemComponent>(SourceASC))
+				{
+					FGameplayAbilitySpec* SourceSpec = MayhemSourceASC->GetSpecFromAbilityTag(Tags.Abilities_Passive_WitheringBlast);
+					if (SourceSpec && SourceSpec->Ability)
+					{
+						const int32 AbilityLevel = FMath::Min(SourceSpec->Ability->GetAbilityLevel(), 3); //Guard to cap this at 3 and prevent weird math
+						InnerDamageRadius += (OuterDamageRadius - InnerDamageRadius) * (.25f + (AbilityLevel * .25f)); //This equation basically means multiply radii delta by 50%/75%/100% and add to inner radius
+					}
+				}
+			}
+
 			UGameplayStatics::ApplyRadialDamageWithFalloff(
 				TargetAvatar,
 				DamageTypeValue,
 				0.f,
 				UMayhemAbilitySystemBPLibrary::GetRadialDamageOrigin(EffectContextHandle),
-				UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(EffectContextHandle),
-				UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(EffectContextHandle),
+				//UMayhemAbilitySystemBPLibrary::GetRadialDamageInnerRadius(EffectContextHandle),
+				InnerDamageRadius,
+				//UMayhemAbilitySystemBPLibrary::GetRadialDamageOuterRadius(EffectContextHandle),
+				OuterDamageRadius,
 				1.f,
 				UDamageType::StaticClass(),
 				TArray<AActor*>(),
@@ -280,7 +297,7 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 				FGameplayAbilitySpec* TargetSpec = MayhemTargetASC->GetSpecFromAbilityTag(Tags.Abilities_Passive_ArcaneAegis);
 				if (TargetSpec && TargetSpec->Ability)
 				{
-					const int32 AbilityLevel = TargetSpec->Ability->GetAbilityLevel();
+					const int32 AbilityLevel = FMath::Min(TargetSpec->Ability->GetAbilityLevel(), 3); //Guard to cap this at 3 and prevent weird math
 					//Rather than making a new attribute do a forced calculation. It's 5 * Ability Level + 1, maxxing at 20.f (Currently 10%, 15%, 20%)
 					float DamageReduction = FMath::Min(TargetChaos, (Damage * ((5.f * (AbilityLevel + 1)) / 100))); 
 
@@ -475,7 +492,7 @@ void UExecCalc_Damage::ProcessSoulHarvest(const float& InDamage, const float& In
 				GEHealthGain->DurationPolicy = EGameplayEffectDurationType::Instant;
 
 				//Heal amount is intended to be 3%/4%/5% of enemy max HP. May later refactor to be some percentage of player HP instead as enemies might end up with huge health numbers
-				const int32 AbilityLevel = TargetSpec->Ability->GetAbilityLevel();
+				const int32 AbilityLevel = FMath::Min(TargetSpec->Ability->GetAbilityLevel(), 3); //Guard to cap this at 3 and prevent weird math
 				const float HealAmount = InTargetMaxHealth * ((3.f + (AbilityLevel - 1)) / 100);
 
 				int32 Idx = GEHealthGain->Modifiers.Num();

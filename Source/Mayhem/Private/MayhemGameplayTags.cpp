@@ -260,6 +260,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Passive.SoulHarvest"),
 		FString("Soul Harvest passive ability tag"));
 
+	GameplayTags.Abilities_Passive_WitheringBlast = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Passive.WitheringBlast"),
+		FString("Withering Blast passive ability tag"));
+
 	GameplayTags.Abilities_Passive_ListenForEvent = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Passive.ListenForEvent"),
 		FString("ListenForEvent passive ability tag"));

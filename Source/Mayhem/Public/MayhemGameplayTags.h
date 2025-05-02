@@ -98,6 +98,7 @@ public:
 	FGameplayTag Abilities_Passive_Overpower; //Chance to detonate enemies if you do more than their remaining HP
 	FGameplayTag Abilities_Passive_ArcaneAegis; //Absorb incoming damage with chaos
 	FGameplayTag Abilities_Passive_SoulHarvest; //Gain x% of enemies max health back when they are destroyed
+	FGameplayTag Abilities_Passive_WitheringBlast; //Incrementally remove the damage drop off penalty from AoE attacks
 	FGameplayTag Abilities_Passive_ListenForEvent;
 
 	FGameplayTag Abilities_Fire_Firebolt;
