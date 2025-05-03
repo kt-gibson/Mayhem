@@ -107,6 +107,7 @@ public:
 	FGameplayTag Abilities_Fire_PlasmaBeam;
 	FGameplayTag Abilities_Fire_Fireball;
 	FGameplayTag Abilities_Fire_Implosion;
+	FGameplayTag Abilities_Fire_FireWall;
 
 	//Triggered abilities
 	FGameplayTag Abilities_Triggered_Detonate;

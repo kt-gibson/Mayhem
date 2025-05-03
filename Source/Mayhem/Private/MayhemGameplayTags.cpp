@@ -226,6 +226,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 		FName("Abilities.Fire.Implosion"),
 		FString("Implosion ability tag"));
 
+	GameplayTags.Abilities_Fire_FireWall = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Fire.FireWall"),
+		FString("Fire Wall ability tag"));
+
 	//Triggered abilities
 	GameplayTags.Abilities_Triggered_Detonate = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Triggered.Detonate"),
