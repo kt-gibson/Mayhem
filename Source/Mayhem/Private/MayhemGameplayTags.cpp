@@ -433,6 +433,9 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Golem_FrostShield = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Golem.FrostShield"),
 		FString("Golem frost shield ability"));
+	GameplayTags.Abilities_Golem_FrostBoltStorm = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Golem.FrostBoltStorm"),
+		FString("Golem Frost Bolt Storm ability"));
 
 	//Loot
 	GameplayTags.Loot_Spell = UGameplayTagsManager::Get().AddNativeGameplayTag(

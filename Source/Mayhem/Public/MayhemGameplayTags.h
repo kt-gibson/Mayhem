@@ -167,6 +167,7 @@ public:
 	FGameplayTag Abilities_Golem_FrostBursts;
 	FGameplayTag Abilities_Golem_FrostBolt;
 	FGameplayTag Abilities_Golem_FrostShield;
+	FGameplayTag Abilities_Golem_FrostBoltStorm;
 
 	//Loot Tags
 	FGameplayTag Loot_Spell;
