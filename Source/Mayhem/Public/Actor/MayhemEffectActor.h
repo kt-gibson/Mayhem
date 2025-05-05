@@ -10,6 +10,7 @@
 
 class UGameplayEffect;
 class UAbilitySystemComponent;
+class AMayhemProjectile;
 
 UENUM(BlueprintType)
 enum class EEffectApplicationPolicy : uint8
@@ -45,6 +46,9 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	FDamageEffectParams DamageEffectParams; //Need a method of applying damage from this actor instead of simply adding a Gameplay Effect
 
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TSubclassOf<AMayhemProjectile> ProjectileClass;
+
 protected:
 	virtual void BeginPlay() override;
 	UFUNCTION(BlueprintCallable)
@@ -54,6 +58,9 @@ protected:
 	void OnOverlap(AActor* TargetActor);
 	UFUNCTION(BlueprintCallable)
 	void OnEndOverlap(AActor* TargetActor);
+
+	UFUNCTION(BlueprintCallable)
+	void SpawnProjectile(const FVector& SpawnLocation, bool bRandomizeTarget = false); //Note: This likely SHOULD be in its own class but developed here for simplicity of testing the concept. Consider refactoring later.
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects")
 	bool bApplyEffectsToEnemies = false;

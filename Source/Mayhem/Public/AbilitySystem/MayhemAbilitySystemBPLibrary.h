@@ -15,6 +15,7 @@ class UAbilityInfo;
 class ULoadScreenSaveGame;
 class ULootMenuWidgetController;
 class ULevelSelectWidgetController;
+class AMayhemProjectile;
 
 /**
  *	UMayhemAbilitySystemBPLibrary
@@ -178,5 +179,7 @@ public:
 	static int32 GetXPRewardForClassAndLevel(ECharacterClass CharacterClass, int32 CharacterLevel, const UObject* WorldContextObject);
 
 	static void ApplyGameplayEffect(const AActor* AvatarActor, TSubclassOf<UGameplayEffect> EffectToApply, UAbilitySystemComponent* ASC, const FGameplayTag& TagToApply, float Magnitude);
+
+	static void SpawnProjectile(const FVector& SpawnLocation, const FDamageEffectParams& DamageEffectParams, const TSubclassOf<AMayhemProjectile> ProjectileClass, bool bRandomizeTarget = false);
 
 };

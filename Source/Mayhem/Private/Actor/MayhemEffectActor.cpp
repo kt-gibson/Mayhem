@@ -4,6 +4,7 @@
 #include "Actor/MayhemEffectActor.h"
 #include "AbilitySystemInterface.h"
 #include "AbilitySystemBlueprintLibrary.h"
+#include "AbilitySystem/MayhemAbilitySystemBPLibrary.h"
 #include "AbilitySystemComponent.h"
 
 //This actor is going to have a bunch of flexibility so BP side design can be used
@@ -102,5 +103,10 @@ void AMayhemEffectActor::OnEndOverlap(AActor* TargetActor)
 			ActiveEffectHandles.FindAndRemoveChecked(Handle); //This performs the remove safely.
 		}
 	}
+}
+
+void AMayhemEffectActor::SpawnProjectile(const FVector& SpawnLocation, bool bRandomizeTarget)
+{
+	UMayhemAbilitySystemBPLibrary::SpawnProjectile(SpawnLocation, DamageEffectParams, ProjectileClass, true);
 }
 

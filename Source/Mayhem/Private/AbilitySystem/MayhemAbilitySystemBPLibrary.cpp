@@ -13,6 +13,7 @@
 #include "MayhemGameplayTags.h"
 #include "Game/LoadScreenSaveGame.h"
 #include "Engine/OverlapResult.h"
+#include "Actor/MayhemProjectile.h"
 
 bool UMayhemAbilitySystemBPLibrary::MakeWidgetControllerParams(const UObject* WorldContextObject, FWidgetControllerParams& OutWCParams, AMayhemHUD*& OutMayhemHUD)
 {
@@ -200,6 +201,35 @@ void UMayhemAbilitySystemBPLibrary::ApplyGameplayEffect(const AActor* AvatarActo
 	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, TagToApply, Magnitude);
 
 	ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data);
+}
+
+void UMayhemAbilitySystemBPLibrary::SpawnProjectile(const FVector& SpawnLocation, const FDamageEffectParams& DamageEffectParams, const TSubclassOf<AMayhemProjectile> ProjectileClass, bool bRandomizeTarget)
+{
+	const FVector TargetLocation = DamageEffectParams.TargetAbilitySystemComponent->GetAvatarActor()->GetActorLocation();
+
+	FRotator Rotation;
+	if (bRandomizeTarget)
+	{
+		const float RandY = FMath::RandRange(-300.f, 300.f); //3 Meters left and right of target
+		FVector RandomizedTargetLocation = FVector(TargetLocation.X, TargetLocation.Y + RandY, TargetLocation.Z);
+		Rotation = (RandomizedTargetLocation - SpawnLocation).Rotation();
+	}
+	else
+		Rotation = (TargetLocation - SpawnLocation).Rotation();
+
+	FTransform SpawnTransform;
+	SpawnTransform.SetLocation(SpawnLocation);
+	SpawnTransform.SetRotation(Rotation.Quaternion()); //Set the spawn transform rotation
+
+	AMayhemProjectile* Projectile = DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor()->GetWorld()->SpawnActorDeferred<AMayhemProjectile>(ProjectileClass,
+		SpawnTransform,
+		DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor(),
+		Cast<APawn>(DamageEffectParams.SourceAbilitySystemComponent->GetAvatarActor()),
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn); //Spawn deferred is super useful when needing to apply attributes (eg. gameplay effects) before actually spawning the actor
+
+	Projectile->DamageEffectParams = DamageEffectParams;
+
+	Projectile->FinishSpawning(SpawnTransform);
 }
 
 //This function takes a gameplay effect context handle and casts to Mayhem Effect Context so that it can call the getter to see if a hit was critical
