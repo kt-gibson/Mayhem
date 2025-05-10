@@ -42,6 +42,9 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	bool bAcceptDelegateBroadcast = true;
 
+	UPROPERTY(EditAnywhere)
+	FString OverrideMapName;
+
 protected:
 	virtual void BeginPlay() override;
 

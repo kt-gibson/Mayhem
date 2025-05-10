@@ -47,7 +47,7 @@ void AMayhemLevelActor::HandleMapSelection(FString MapName)
 	if (!bAcceptDelegateBroadcast) return; // Some instances of this actor will be a player exit with no selection needed. Don't bother with the delegate handling if this is the case
 
 	AMayhemGameModeBase* MayhemGM = Cast<AMayhemGameModeBase>(UGameplayStatics::GetGameMode(this)); //Ignoring checks because this should be valid.
-	TSoftObjectPtr<UWorld> World = MayhemGM->GetMapToLoad(MapName);
+	TSoftObjectPtr<UWorld> World = OverrideMapName.IsEmpty() ? MayhemGM->GetMapToLoad(MapName) : MayhemGM->GetMapToLoad(OverrideMapName);
 
 	MapToLoad = World;
 	EnableCollisionDelegate.Broadcast();
