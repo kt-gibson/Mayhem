@@ -61,6 +61,7 @@ public:
 	FGameplayTag Damage_Lightning;
 	FGameplayTag Damage_Poison;
 	FGameplayTag Damage_Physical;
+	FGameplayTag Damage_Immune;
 
 	//Debuffs - TODO: Add Physical damage type - will need to do gameplay tag, slot in attribute menu, and any other relevant things in BP
 	FGameplayTag Debuff_Burn;
@@ -112,6 +113,7 @@ public:
 	//Triggered abilities
 	FGameplayTag Abilities_Triggered_Detonate;
 	FGameplayTag Abilities_Triggered_IgniteSpread;
+	FGameplayTag Abilities_Triggered_FrostShield;
 
 	//Cooldowns
 	FGameplayTag Cooldown_Fire_Firebolt; //Note: Remove this when I make other abilities as firebolt should have minimal cooldown and no cost. It's a resource generator

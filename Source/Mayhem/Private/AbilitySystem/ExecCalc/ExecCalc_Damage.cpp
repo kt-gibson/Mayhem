@@ -143,6 +143,14 @@ void UExecCalc_Damage::Execute_Implementation(const FGameplayEffectCustomExecuti
 	EvaluationParameters.SourceTags = SourceTags;
 	EvaluationParameters.TargetTags = TargetTags;
 	
+	//Test for target invulnerability - currently specific to golem. Can later refactor to use a different trigger tag.
+	if (TargetTags->HasTag(Tags.Damage_Immune))
+	{
+		FGameplayEventData EventData;
+		TargetASC->HandleGameplayEvent(Tags.Abilities_Triggered_FrostShield, &EventData);
+		return;
+	}
+
 	//Debuff determination
 	DetermineDebuff(Spec, ExecutionParams, EvaluationParameters, TagsToCaptureDefs);
 

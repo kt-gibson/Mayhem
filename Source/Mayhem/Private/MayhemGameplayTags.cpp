@@ -122,6 +122,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Damage_Physical = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Damage.Physical"),
 		FString("Physical damage type"));
+
+	GameplayTags.Damage_Immune = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Damage.Immune"),
+		FString("Immune to damage type"));
 	
 	//Damage Resistances
 	GameplayTags.Attributes_Secondary_FireResist = UGameplayTagsManager::Get().AddNativeGameplayTag(
@@ -238,6 +242,10 @@ void FMayhemGameplayTags::InitializeNativeGameplayTags()
 	GameplayTags.Abilities_Triggered_IgniteSpread = UGameplayTagsManager::Get().AddNativeGameplayTag(
 		FName("Abilities.Triggered.IgniteSpread"),
 		FString("Ignite Spread ability tag"));
+
+	GameplayTags.Abilities_Triggered_FrostShield = UGameplayTagsManager::Get().AddNativeGameplayTag(
+		FName("Abilities.Triggered.FrostShield"),
+		FString("Frost Shield ability tag"));
 
 	// Passive spells
 	GameplayTags.Abilities_Passive_FlamesOfChaos = UGameplayTagsManager::Get().AddNativeGameplayTag(
